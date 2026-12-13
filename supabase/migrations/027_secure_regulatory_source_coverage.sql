@@ -63,6 +63,9 @@ begin
         and storage_path = p_payload->>'storage_path'
         and module_key = 'regulatory' and status = 'processing'
       for update;
+    if not public.user_has_app_permission(v_job.uploaded_by,'regulatory_upload') then
+      raise exception 'Regulatory upload permission required' using errcode='42501';
+    end if;
     if jsonb_typeof(p_payload->'clauses') is distinct from 'array'
        or coalesce((p_payload->'metadata'->>'page_count')::integer,0) < 1
        or p_payload->'metadata'->>'processed_page_count' is distinct from p_payload->'metadata'->>'page_count'
@@ -313,6 +316,9 @@ begin
   select * into v_job from public.secure_upload_jobs where id=p_job_id for update;
   if not found then raise exception 'Upload job not found'; end if;
   if v_job.uploaded_by is distinct from p_user_id then raise exception 'Upload job owner mismatch'; end if;
+  if v_job.module_key='regulatory' and not public.user_has_app_permission(p_user_id,'regulatory_upload') then
+    raise exception 'Regulatory upload permission required' using errcode='42501';
+  end if;
   if (v_job.module_key='regulatory' and v_job.status <> 'uploaded') or v_job.status not in ('uploaded','processing') then raise exception 'Upload job cannot be claimed from status %',v_job.status; end if;
   update public.secure_upload_jobs set status='processing',claimed_at=coalesce(claimed_at,now()),updated_at=now()
     where id=p_job_id returning * into v_job;
@@ -343,7 +349,8 @@ begin
   end if;
   return new;
 end $$;
-create trigger secure_regulatory_reviewer before update on public.regulatory_clauses
+create trigger secure_regulatory_reviewer before update of review_status, reviewed_by, reviewed_at,
+  applicability_status, applicability_rationale, classification, requirement_text on public.regulatory_clauses
   for each row when (new.review_status in ('confirmed','rejected'))
   execute function public.check_secure_regulatory_reviewer();
 revoke execute on function public.check_secure_regulatory_reviewer() from public, anon, authenticated;

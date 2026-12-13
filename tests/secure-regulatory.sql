@@ -28,6 +28,12 @@ begin
     perform public.claim_secure_upload_job_v1(job,checker);
     raise exception 'Foreign claim succeeded';
   exception when raise_exception then if sqlerrm <> 'Upload job owner mismatch' then raise; end if; end;
+  begin
+    perform public.claim_secure_upload_job_v1(job,maker);
+    raise exception 'Claim without upload permission succeeded';
+  exception when insufficient_privilege then null; end;
+  insert into auth.users(id) values(maker),(checker);
+  insert into public.user_roles(user_id,role) values(maker,'compliance_executive');
   perform public.claim_secure_upload_job_v1(job,maker);
   begin
     perform public.claim_secure_upload_job_v1(job,maker);
@@ -41,6 +47,12 @@ begin
     perform public.ingest_regulatory_document_v1(jsonb_set(payload,'{metadata,processed_page_count}','1'));
     raise exception 'Incomplete payload accepted';
   exception when raise_exception then if sqlerrm <> 'Incomplete secure extraction' then raise; end if; end;
+  update public.user_roles set is_active=false where user_id=maker;
+  begin
+    perform public.ingest_regulatory_document_v1(payload);
+    raise exception 'Ingestion after role revocation succeeded';
+  exception when insufficient_privilege then null; end;
+  update public.user_roles set is_active=true where user_id=maker;
   result := public.ingest_regulatory_document_v1(payload);
   if result#>>'{upload_job,status}' is distinct from 'completed' or result->>'review_required' is distinct from '1'
     then raise exception 'Invalid ingestion result %',result; end if;
@@ -48,13 +60,13 @@ begin
     and page_start=1 and page_end=2 and classification='S' and review_status='review_required';
   if not exists(select 1 from public.audit_events where actor_user_id=maker and action='regulatory_document_ingested'
     and entity_id=result->>'document_id') then raise exception 'Missing maker audit'; end if;
-  perform set_config('request.jwt.claim.sub',maker::text,true);
+  perform set_config('request.jwt.claim.sub',checker::text,true);
   begin
     perform public.get_regulatory_library_v2((result->>'document_id')::uuid,false);
     raise exception 'Unassigned account read the library';
   exception when insufficient_privilege then null; end;
-  insert into auth.users(id) values(maker),(checker);
-  insert into public.user_roles(user_id,role) values(maker,'compliance_executive'),(checker,'compliance_manager');
+  insert into public.user_roles(user_id,role) values(checker,'compliance_manager');
+  perform set_config('request.jwt.claim.sub',maker::text,true);
   if public.get_regulatory_upload_status_v1(job)->>'status' is distinct from 'completed' then raise exception 'Missing owner status'; end if;
   library := public.get_regulatory_library_v2((result->>'document_id')::uuid,false);
   if library#>>'{clauses,0,page_end}' is distinct from '2' or library#>>'{clauses,0,classification}' is distinct from 'S'
