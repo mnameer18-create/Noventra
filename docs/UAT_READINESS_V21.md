@@ -24,6 +24,8 @@ This report separates code and automated evidence from live acceptance. A requir
 | Immutable audit history and retention | PASS (code) / NOT VERIFIED (operations) | Append-only trigger is present | Run tamper attempt, retention, backup/restore and independent audit review |
 | Internal UAT environment isolation | NOT VERIFIED | DEV is the only known Supabase project and is not suitable as client UAT | Provision separate staging Supabase and n8n with separate credentials |
 
+Supabase advisors on DEV reported no health lints. Security advisors reported 40 RLS-enabled tables without policies, including the BNM staging tables and core compliance tables. The current design relies on revoked browser table grants and controlled security-definer RPCs, so this is not treated as proof of exposure. It is a required tenant-isolation review item before shared UAT.
+
 ## Defect register
 
 | ID | Severity | Defect | Disposition |
