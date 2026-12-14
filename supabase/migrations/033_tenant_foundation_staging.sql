@@ -1,5 +1,5 @@
 -- Noventra Compliance v2.1: TENANT FOUNDATION (STAGING ONLY)
--- Depends on approved/reconciled migrations 027–031 and source-grounded ingestion PR #7.
+-- Depends on approved/reconciled migrations 027–032 and source-grounded ingestion PR #7.
 -- DO NOT apply to aegis-ai-test until historical rows have an approved tenant ownership plan.
 -- This only creates isolated NEW tenancy metadata. It does not expose or migrate legacy compliance rows.
 begin;

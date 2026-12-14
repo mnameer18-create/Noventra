@@ -22,8 +22,11 @@ jobs:
         with:
           node-version: '22'
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: node --test tests/migration_lineage.test.mjs
       - run: node --test tests/secure-regulatory.test.mjs
       - run: |
           python3 tests/secure-regulatory-bootstrap.py | psql -v ON_ERROR_STOP=1
-          psql -v ON_ERROR_STOP=1 -f supabase/migrations/027_secure_regulatory_source_coverage.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/032_secure_regulatory_source_coverage.sql
           psql -v ON_ERROR_STOP=1 -f tests/secure-regulatory.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/033_tenant_foundation_staging.sql
+          psql -v ON_ERROR_STOP=1 -f tests/tenant_foundation_default_deny.sql

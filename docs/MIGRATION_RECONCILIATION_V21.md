@@ -1,0 +1,38 @@
+# v2.1 migration reconciliation
+
+**Branch:** \`phase-21-uat-reconciliation\`  
+**Gate:** HOLD until an isolated staging database applies and verifies the reconciled sequence.
+
+## Evidence
+
+The DEV Supabase project reports these applied migration names and timestamps:
+
+| Applied version | Applied name | Repository source restored in this branch |
+| --- | --- | --- |
+| 20261204094522 | \`bnm_source_text_staging_027\` | \`027_bnm_source_text_staging.sql\` |
+| 20261204102758 | \`bnm_source_archive_readonly_rpc_028\` | \`028_bnm_source_archive_readonly_rpc.sql\` |
+| 20261204102958 | \`bnm_source_clause_candidate_index_029\` | \`029_bnm_source_clause_candidate_index.sql\` |
+| 20261204103017 | \`bnm_source_clause_candidates_rpc_030\` | \`030_bnm_source_clause_candidates_rpc.sql\` |
+| 20261204103142 | \`dashboard_verified_relationships_rpc_031\` | \`031_dashboard_verified_relationships_rpc.sql\` |
+
+The source files were recovered from the trusted PR #4 branch and match the names recorded in DEV. No migration was applied, altered, rolled back or deleted in DEV during this work.
+
+## Reconciled repository sequence
+
+- \`027\`–\`031\` are the historical BNM source/archive/dashboard migrations already applied in DEV.
+- PR #7 secure source-grounded ingestion is now \`032_secure_regulatory_source_coverage.sql\`.
+- PR #8 tenant metadata foundation is now \`033_tenant_foundation_staging.sql\`.
+
+The rename is a repository lineage correction. It does not claim that either 032 or 033 has been applied to DEV. The migration runner must compare its ledger and hashes before applying them to a disposable staging project.
+
+## Safety checks before any apply
+
+1. Export the target migration ledger, table definitions, function definitions, trigger definitions and row counts.
+2. Confirm the target already has the five historical migrations by name and checksum. If a name or checksum differs, stop and obtain an owner-approved recovery plan.
+3. Apply 032 and 033 only to an isolated staging project. Run \`tests/secure-regulatory.sql\` and \`tests/tenant_foundation_default_deny.sql\` with \`ON_ERROR_STOP\`.
+4. Run Supabase advisors and inspect grants, RLS, FORCE RLS, storage policies and security-definer functions.
+5. Record the migration ledger and test output with the commit SHA. No production or DEV apply is authorized by this branch.
+
+## Compatibility correction
+
+The reconciled 032 migration preserves legacy callers of \`ingest_regulatory_document_v1\`. Secure uploads set the maker actor from the claimed upload job. Legacy server-side ingestion continues with a null actor instead of dereferencing an unassigned secure-upload row. Secure rows remain \`review_required\` and retain the uploader for independent checker enforcement.

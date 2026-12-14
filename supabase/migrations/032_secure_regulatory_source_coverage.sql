@@ -21,6 +21,7 @@ declare
   v_publication_date date;
   v_document_id uuid;
   v_version_id uuid;
+  v_actor_id uuid;
   v_clause_count integer;
   v_review_count integer;
   v_existing_id uuid;
@@ -66,6 +67,7 @@ begin
     if not public.user_has_app_permission(v_job.uploaded_by,'regulatory_upload') then
       raise exception 'Regulatory upload permission required' using errcode='42501';
     end if;
+    v_actor_id := v_job.uploaded_by;
     if jsonb_typeof(p_payload->'clauses') is distinct from 'array'
        or coalesce((p_payload->'metadata'->>'page_count')::integer,0) < 1
        or p_payload->'metadata'->>'processed_page_count' is distinct from p_payload->'metadata'->>'page_count'
@@ -177,7 +179,7 @@ begin
       v_checksum,
       true,
       'review_required',
-      v_job.uploaded_by,
+      v_actor_id,
       jsonb_build_object(
         'request_id', p_payload->>'request_id',
         'model', p_payload->>'extraction_model',
@@ -260,7 +262,7 @@ begin
       after_state,
       metadata
     ) values (
-      v_job.uploaded_by,
+      v_actor_id,
       'workflow',
       'regulatory_document_ingested',
       'regulatory_document',

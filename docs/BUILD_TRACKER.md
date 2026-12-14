@@ -30,6 +30,10 @@
 
 # Noventra Compliance — Master Build Tracker
 
+## v2.1 UAT preparation — 14 December 2026
+
+**Status: 🟡 HOLD / NOT VERIFIED.** Historical DEV migrations 027–031 were restored to the repository, PR #7 secure ingestion was renumbered to 032, and PR #8 tenant foundation to 033 on branch `phase-21-uat-reconciliation`. Automated ingestion and default-deny tests remain passing. Existing compliance data and workers are not yet tenant-scoped, the five authorized BNM PDFs have not completed live staging acceptance, and no DEV or production migration was applied. See [migration reconciliation](MIGRATION_RECONCILIATION_V21.md) and [UAT readiness](UAT_READINESS_V21.md).
+
 Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Blocked
 
 ## W0 verified baseline — 3 December 2026

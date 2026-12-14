@@ -1,4 +1,4 @@
--- Run ONLY on a disposable Supabase staging database after the 032 migration.
+-- Run ONLY on a disposable Supabase staging database after the 033 migration.
 -- No synthetic users/tenants created here; validates the safest default-deny posture.
 do $$
 declare

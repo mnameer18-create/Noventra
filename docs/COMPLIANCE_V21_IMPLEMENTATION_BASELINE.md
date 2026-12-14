@@ -18,13 +18,13 @@
 1. Existing frontend: HTML/JavaScript shell with React + TypeScript dashboard. Keep stable interface; migrate other modules incrementally, not as a blocker.
 2. Existing platform: Supabase DEV, Hostinger n8n, OpenAI integration. No new architecture.
 3. PR #7 `fix-bnm-source-coverage`: source-grounded secure upload extraction and matching SQL, CI successful but live BNM PDF acceptance not verified. This branch is BASED ON PR #7, not merged to `main`.
-4. New `032_tenant_foundation_staging.sql`: NEW tables for tenancy metadata, active membership status, tenant-specific role grants and immutable settings, with FORCE RLS and explicit browser default deny. It intentionally makes no migration of legacy compliance rows.
-5. Blocking migration drift: DEV has migrations named 027–031 (BNM source archive) but `main` only stores files through 026; PR #7 also adds a different 027. Reconstruct and verify the applied migration files from trusted code and database metadata, reconcile numbering, then safely evaluate 032. **Never apply 027 or 032 blindly to current DEV.**
+4. New `033_tenant_foundation_staging.sql`: NEW tables for tenancy metadata, active membership status, tenant-specific role grants and immutable settings, with FORCE RLS and explicit browser default deny. It intentionally makes no migration of legacy compliance rows.
+5. Migration drift is reconciled in this v2.1 branch: DEV's applied 027–031 source/archive migrations are restored to the repository, PR #7 secure ingestion is numbered 032, and the tenant foundation is numbered 033. **Neither 032 nor 033 has been applied to DEV.**
 
 ## Tenant staging milestones
 | Milestone | Required implementation and acceptance | State |
 | --- | --- | --- |
-| T0 | Reconcile historical migrations 027–031 and PR #7 027, prove no destructive drift | BLOCKED |
+| T0 | Reconcile historical migrations 027–031 and PR #7 027, prove no destructive drift | CODE COMPLETE / LIVE APPLY NOT VERIFIED |
 | T1 | Provision tenant identity, membership, scoped grants, immutable settings with denied browser writes | CODED (not deployed) |
 | T2 | Map existing live Noventra tables to five canonical logical entities; inventory and quarantine ambiguous legacy ownership | NOT STARTED |
 | T3 | Add tenant_id + composite same-tenant FK to all owned rows, uploads, control tests, forms, reminders, AI responses, audit | NOT STARTED |

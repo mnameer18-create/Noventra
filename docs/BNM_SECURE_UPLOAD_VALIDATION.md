@@ -1,6 +1,6 @@
 # BNM secure upload validation
 
-**Release gate — NOT VERIFIED.** This branch builds on draft PR #6 at `78fba19`. Its 8 December deployment record describes the earlier export. This revision requires migration 027 and the matching workflow and UI. The operator runs the following steps in an isolated staging project. Record the exact Git SHA, migration history, n8n version, workflow revision and date with the results.
+**Release gate — NOT VERIFIED.** This branch builds on draft PR #6 at `78fba19` and PR #7. Its 8 December deployment record describes the earlier export. This revision requires reconciled migrations 027–031, migration 032 and the matching workflow and UI. The operator runs the following steps in an isolated staging project. Record the exact Git SHA, migration history, n8n version, workflow revision and date with the results.
 
 ## Automated evidence
 
@@ -10,7 +10,7 @@
 
 ## Prepare the staging copy
 
-1. Check out the PR head. Use a separate Supabase project with migrations through 026, a private `noventra-compliance-files` bucket, and test users assigned Compliance Executive (maker), Compliance Manager (checker), and BU Maker. Apply `supabase/migrations/027_secure_regulatory_source_coverage.sql` through the staging project's migration runner. Verify 027 appears in migration history and run the SQL test above.
+1. Check out the PR head. Use a separate Supabase project with migrations through 031, a private `noventra-compliance-files` bucket, and test users assigned Compliance Executive (maker), Compliance Manager (checker), and BU Maker. Apply `supabase/migrations/032_secure_regulatory_source_coverage.sql` through the staging project's migration runner. Verify 032 appears in migration history and run the SQL test above.
 2. In a separate staging n8n instance, choose **Import from File** and select `n8n/workflows/Noventra_Secure_Upload_Intake_v1.json`. Open **Authenticated Secure Upload Webhook** and confirm POST, response via Respond to Webhook and zero pinned items. Use a staging-only path such as `bnm-acceptance-upload`. Keep the Hostinger workflow identified in PR #6 out of this exercise.
 3. In the imported workflow replace the checked-in Supabase host in every URL, including the expression in **Download Regulatory File**. Set the staging publishable key on **Verify Supabase Session** and **Download Regulatory File**, retaining the incoming Authorization header. Map the Supabase RPC HTTP Header credential to the staging server credential, and the AI node to an approved staging OpenAI Bearer credential. Point the internal/evidence downstream webhook nodes at staging equivalents. Inspect the export for production hosts before execution. Limit access and execution retention since n8n execution data can include session headers and source text.
 4. Activate only this staging workflow and copy its webhook URL. In a disposable local copy of `index.html`, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `UPLOAD_WEBHOOK_URL` and `AI_URL` to their staging values. Run `python3 -m http.server 5179 --bind 127.0.0.1` in the checkout and open `http://127.0.0.1:5179/`. Confirm the browser's network destinations and sign in as the maker. Keep environment-specific edits and credentials outside the PR.
