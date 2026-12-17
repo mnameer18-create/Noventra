@@ -1,0 +1,30 @@
+<!-- @dsCard group="Status" height=260 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escalation badge</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-glass">
+<div class="spec-row"><span class="nv-escalation nv-escalation--0"><span class="nv-lvl">L0</span>With BU owner</span><span class="nv-escalation nv-escalation--1"><span class="nv-lvl">L1</span>Escalated to HOD</span><span class="nv-escalation nv-escalation--2"><span class="nv-lvl">L2</span>Escalated to Head of Compliance</span></div>
+<div class="nv-pane" style="margin-top:16px"><div class="spec-row" style="justify-content:space-between"><span class="text-body-strong">Daily backup completion log</span><span class="nv-escalation nv-escalation--2"><span class="nv-lvl">L2</span>Escalated to Head of Compliance</span></div>
+<p class="text-caption nv-muted" style="margin:6px 0 0">Due 31 Dec 2026 · Overdue 1–7 days stays with the BU owner, 8–21 days goes to the HOD (Level 1), over 21 days to the Head of Compliance (Level 2). Next escalation: 17 Jan 2027.</p></div>
+</div>
+</div>
+
+</body>
+</html>

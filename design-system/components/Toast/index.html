@@ -1,0 +1,32 @@
+<!-- @dsCard group="Feedback" height=300 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toast</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-stack" style="align-items:center">
+<div class="nv-toast nv-toast--success" role="status" style="animation:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg><span>Gap assigned to IT Operations</span><span style="width:8px"></span></div>
+<div class="nv-toast nv-toast--info" role="status" style="animation:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/></svg><span>Widget removed</span><button type="button" class="nv-toast-action">Undo</button></div>
+<div class="nv-toast nv-toast--error" role="alert" style="animation:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17.2v.1"/></svg><span>Upload failed. The file is over 20 MB.</span><button type="button" class="nv-toast-action">Retry</button></div>
+<div class="spec-row" style="margin-top:8px"><button type="button" class="nv-btn" id="go">Show a toast</button></div></div>
+<div class="nv-toast-region" id="reg" aria-live="polite" style="position:fixed"></div>
+</div>
+<script>
+document.getElementById('go').addEventListener('click',function(){var t=document.createElement('div');t.className='nv-toast nv-toast--success';t.setAttribute('role','status');t.innerHTML='<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5 10 17.5 19 7\"/></svg><span>Reminder sent to the HOD</span><span style="width:8px"></span>';document.getElementById('reg').appendChild(t);setTimeout(function(){t.remove();},3500);});</script>
+</body>
+</html>

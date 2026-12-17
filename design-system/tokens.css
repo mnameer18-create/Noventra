@@ -1,0 +1,271 @@
+/* Noventra — generated from tokens.json */
+:root, [data-theme="light"] {
+  --bg: #eef3f8; /* Page background under the colour washes. Never place body text directly on a wash without a glass card. */
+  --bg-tint-blue: #d5e3ff; /* Top-left radial wash on the page background. Decorative only. */
+  --bg-tint-violet: #e1d9f8; /* Top-right radial wash. Decorative only. */
+  --bg-tint-teal: #d5f0ed; /* Bottom radial wash. Decorative only. */
+  --glass: rgba(255,255,255,0.67); /* Frosted card fill, always with backdrop blur `blur-card` and a `glass-border` hairline. */
+  --glass-strong: rgba(255,255,255,0.88); /* Dock, sheets, popovers and tooltips: glass that must stay legible over busy content. */
+  --glass-border: rgba(255,255,255,0.92); /* 1px hairline on every glass surface. */
+  --surface: #ffffff; /* Solid fill for inputs, selected queue items, source panes and secondary buttons. */
+  --surface-sunken: #f5f8fb; /* Recessed panels inside a card: source comparison panes, read-only fields, table stripes. */
+  --surface-hover: #f2f6fa; /* Hover fill for secondary buttons, list rows and dock items. */
+  --line: #dde5ee; /* Dividers and table rules. Decorative: never the only boundary of a control. */
+  --control-border: #7d8ca2; /* Border of inputs, selects, textareas and secondary buttons. 3.2:1 on `surface`, 3.1:1 on `glass` (light); 3.8:1 on `surface` (dark). */
+  --ink: #202b3f; /* Primary text and headings on `bg`, `glass`, `surface` and every `*-soft` fill. 14:1 light, 13.6:1 dark. */
+  --ink-secondary: #55657c; /* Secondary text, eyebrows and small grey labels on `bg`, `glass` and `surface`. 5.3:1+ light (was #738198, which failed), 7:1+ dark. */
+  --ink-inverse: #ffffff; /* Text on `heat-4`, `heat-5` and the toast fill. */
+  --link: #2b6596; /* Inline links on `surface`, `glass` and `bg`. Underline on hover; 6.2:1 light, 8.3:1 dark. */
+  --accent: #2f6d9f; /* Primary buttons, active dock item, selected segment and charts' single highlight series. Text on it is `on-accent`. */
+  --accent-hover: #275d89; /* Primary button hover and pressed. */
+  --accent-soft: #dde8f7; /* Active dock item fill, selected chips, info pills. */
+  --accent-ink: #24476e; /* Text and icons on `accent-soft`. 7.7:1 light, 8.2:1 dark. */
+  --on-accent: #ffffff; /* Text on `accent` and `accent-hover`. 5.5:1 light, 7.9:1 dark. */
+  --focus-ring: #2f6d9f; /* 2px solid keyboard focus outline with 2px offset, on every interactive element. 4.9:1+ on all grounds. */
+  --brand-navy: #2c4567; /* Brand mark gradient start. Mark only. */
+  --brand-steel: #4b7e9b; /* Brand mark gradient end. Mark only. */
+  --success: #347765; /* Solid success marks: done steps, verified icons. Text on it is `on-success`. */
+  --on-success: #ffffff; /* Text and icons on `success`. */
+  --success-soft: #dcefe7; /* Fill for Verified, Pass and Done pills. */
+  --success-ink: #1f5446; /* Text on `success-soft`. 7.3:1 light, 8:1 dark. */
+  --warning: #8a6526; /* Solid warning marks: Overdue Level 1, Returned icons, extension warnings. Darkened from #997333 so it holds 5.3:1 as text on white. */
+  --on-warning: #ffffff; /* Text and icons on `warning`. */
+  --warning-soft: #f6ead2; /* Fill for Returned and Overdue Level 1 pills. */
+  --warning-ink: #634a17; /* Text on `warning-soft`. 7:1 light, 8.4:1 dark. */
+  --danger: #a6424d; /* Destructive buttons and solid danger marks: Fail, Rejected, Overdue Level 2. Text on it is `on-danger`. */
+  --on-danger: #ffffff; /* Text and icons on `danger`. 6:1 light, 7.1:1 dark. */
+  --danger-soft: #f7e0e2; /* Fill for Fail, Overdue Level 2 pills and the error state of fields. */
+  --danger-ink: #7c2a34; /* Text on `danger-soft`, and field error messages on `surface`. 7.5:1 light, 8.2:1 dark. */
+  --info-soft: #dde8f7; /* Fill for Open and Awaiting Compliance pills. */
+  --info-ink: #24476e; /* Text on `info-soft`. */
+  --ai: #6a5bb5; /* AI sparkle icon and AI verdict accent. Never used for anything a human decided. */
+  --ai-soft: #ebe6f9; /* Fill for the AI suggested badge, AI verdict and Awaiting HOD pill. */
+  --ai-ink: #463a84; /* Text on `ai-soft`. 7.8:1 light, 8.4:1 dark. */
+  --neutral-soft: #e6edf5; /* Fill for Closed, Not applicable, plain metadata pills and segmented control tracks. */
+  --neutral-ink: #3f5269; /* Text on `neutral-soft`. 6.8:1 light, 8:1 dark. */
+  --disabled-bg: #eef2f6; /* Fill of disabled controls. */
+  --disabled-ink: #7d8a9c; /* Text of disabled controls (exempt from 4.5:1; kept at 3:1 so it stays readable). */
+  --disabled-border: #d3dbe5; /* Border of disabled controls. */
+  --scrim: rgba(15,24,40,0.32); /* Backdrop behind sheets and modals. */
+  --toast: #1f2a3d; /* Toast fill. Text on it is `ink-inverse` (light) or `ink-inverse` (dark). */
+  --chart-compliant: #1f5f74; /* Compliant and Pass series. Darkest series, so it separates from the others by lightness. */
+  --chart-partial: #b27a17; /* Partially compliant series. Always labelled; 3.7:1 on white. */
+  --chart-noncompliant: #c0533f; /* Non-compliant and Fail series. 4.6:1 on white. */
+  --chart-na: #7f8ea5; /* Not applicable series, drawn with a diagonal hatch so it never relies on colour. */
+  --chart-grid: #dde5ee; /* Chart gridlines and axes. */
+  --heat-0: #eef3f8; /* Heatmap cell, zero items. Text `ink`. */
+  --heat-1: #d3e2ef; /* Heatmap cell, lowest band. Text `ink`. */
+  --heat-2: #a9c7df; /* Heatmap cell. Text `ink`. */
+  --heat-3: #7fadd0; /* Heatmap cell. Text `ink` (light) or `ink` (dark). */
+  --heat-4: #2f6d9f; /* Heatmap cell. Text `ink-inverse`. */
+  --heat-5: #1d4a72; /* Heatmap cell, highest band. Text `ink-inverse`. */
+  --shadow-card: 0 18px 55px rgba(38,61,96,0.075); /* Glass cards and metric tiles. */
+  --shadow-raised: 0 24px 70px rgba(38,61,96,0.14); /* Hovered interactive cards, sheets, popovers. */
+  --shadow-dock: 0 12px 40px rgba(38,61,96,0.16); /* The bottom dock and toasts. */
+  --shadow-control: 0 1px 2px rgba(38,61,96,0.08); /* Selected segment, secondary buttons. */
+}
+[data-theme="dark"] {
+  --bg: #0d1420;
+  --bg-tint-blue: #16264a;
+  --bg-tint-violet: #231d42;
+  --bg-tint-teal: #0f2e2c;
+  --glass: rgba(27,39,64,0.66);
+  --glass-strong: rgba(30,43,70,0.94);
+  --glass-border: rgba(255,255,255,0.09);
+  --surface: #172236;
+  --surface-sunken: #121b2b;
+  --surface-hover: #1e2b43;
+  --line: #2a3850;
+  --control-border: #6b7d99;
+  --ink: #e8eef7;
+  --ink-secondary: #a7b4c8;
+  --ink-inverse: #0d1420;
+  --link: #8fc0ea;
+  --accent: #7fb3e0;
+  --accent-hover: #9cc6ea;
+  --accent-soft: #1d3350;
+  --accent-ink: #b4d3f0;
+  --on-accent: #0d1a2a;
+  --focus-ring: #8fc0ea;
+  --brand-navy: #3a5a84;
+  --brand-steel: #6a9cb8;
+  --success: #6cc3a5;
+  --on-success: #0b2a21;
+  --success-soft: #173a31;
+  --success-ink: #9fdcc6;
+  --warning: #d4a85a;
+  --on-warning: #2a1d05;
+  --warning-soft: #3a2e15;
+  --warning-ink: #ecc987;
+  --danger: #e58891;
+  --on-danger: #2a0d12;
+  --danger-soft: #40202a;
+  --danger-ink: #f2b3b9;
+  --info-soft: #1d3350;
+  --info-ink: #b4d3f0;
+  --ai: #a598e6;
+  --ai-soft: #2b2650;
+  --ai-ink: #cbc2f4;
+  --neutral-soft: #24324a;
+  --neutral-ink: #c2cede;
+  --disabled-bg: #1a2537;
+  --disabled-ink: #6d7c93;
+  --disabled-border: #26334a;
+  --scrim: rgba(0,0,0,0.55);
+  --toast: #e8eef7;
+  --chart-compliant: #5fb0c8;
+  --chart-partial: #e8c06e;
+  --chart-noncompliant: #f08a76;
+  --chart-na: #7d8ea9;
+  --chart-grid: #2a3850;
+  --heat-0: #172236;
+  --heat-1: #1d3350;
+  --heat-2: #28507a;
+  --heat-3: #3a6f9f;
+  --heat-4: #6aa3d2;
+  --heat-5: #a6cdef;
+  --shadow-card: 0 18px 55px rgba(0,0,0,0.35);
+  --shadow-raised: 0 24px 70px rgba(0,0,0,0.5);
+  --shadow-dock: 0 12px 40px rgba(0,0,0,0.55);
+  --shadow-control: 0 1px 2px rgba(0,0,0,0.4);
+}
+:root {
+  --space-1: 4px; /* Icon-to-text gap inside pills. */
+  --space-2: 8px; /* Gap between pills and between buttons in a group. */
+  --space-3: 12px; /* Gap between metric tiles; queue list gap. */
+  --space-4: 16px; /* Inner pane padding; gap between cards on phones. */
+  --space-5: 20px; /* Glass card padding on phones. */
+  --space-6: 24px; /* Glass card padding; page side padding on phones. */
+  --space-8: 32px; /* Gap between page sections. */
+  --space-10: 40px; /* Page side padding on desktop. */
+  --space-12: 48px; /* Space above the page title. */
+  --space-16: 64px; /* Clearance above the dock at the bottom of a page. */
+  --radius-xs: 8px; /* Heatmap cells, checkboxes, segment inner corners. */
+  --radius-sm: 12px; /* Buttons, inputs, selects, textareas. */
+  --radius-md: 16px; /* Inner panes, queue items, drop zone, steps. */
+  --radius-lg: 18px; /* Metric tiles and KPI cards. */
+  --radius-xl: 24px; /* Glass cards. */
+  --radius-2xl: 28px; /* Dock, sheets and modals. */
+  --radius-pill: 999px; /* Pills, chips, clause tags, toasts. */
+  --blur-card: 30px; /* Glass cards. */
+  --blur-dock: 40px; /* Dock and toasts. */
+  --blur-sheet: 24px; /* Sheets, popovers, tooltips. */
+  --duration-fast: 120ms; /* Hover and press feedback. */
+  --duration-base: 200ms; /* Segment and dock indicator moves, chip toggles. */
+  --duration-slow: 320ms; /* Sheets entering, toasts, widget reflow in Customize. */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1); /* Default for every transition. */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* Elements leaving: sheets closing, toasts dismissing. */
+  --size-touch: 44px; /* Minimum height and width of every hit target. */
+  --size-dock: 64px; /* Dock height on desktop and phone. */
+  --size-content: 1220px; /* Max content width. */
+  --z-dock: 40; /* Bottom dock. */
+  --z-popover: 50; /* Menus, tooltips, date picker. */
+  --z-sheet: 60; /* Sheets and modals with their scrim. */
+  --z-toast: 80; /* Toasts sit above everything. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-text-display: 690 53px/56px var(--font-sans); /* Dashboard hero number line only. One per screen. */
+  --text-text-title-1: 685 44px/48px var(--font-sans); /* Page title on desktop. Drops to `text-title-2` under 640px. */
+  --text-text-title-2: 685 32px/36px var(--font-sans); /* Page title on phones; sheet titles on desktop. */
+  --text-text-title-3: 660 22px/28px var(--font-sans); /* Section headings inside a page. */
+  --text-text-headline: 650 17px/23px var(--font-sans); /* Card and widget titles. */
+  --text-text-body: 400 14px/1.65 var(--font-sans); /* Default body copy. */
+  --text-text-body-strong: 600 14px/1.5 var(--font-sans); /* Values in metadata grids, queue item titles. */
+  --text-text-callout: 400 13px/1.55 var(--font-sans); /* Helper text in cards, button labels, table cells. */
+  --text-text-caption: 400 12px/1.5 var(--font-sans); /* Meta lines, field help, timestamps. Always `ink-secondary` or darker. */
+  --text-text-label: 600 12px/1.35 var(--font-sans); /* Form labels, metric tile labels, pill text. */
+  --text-text-eyebrow: 700 11px/1.3 var(--font-sans); /* Uppercase kicker above a page title. Uppercase is applied by the `.text-eyebrow` class in bundle.css. */
+  --text-text-metric-lg: 700 40px/44px var(--font-sans); /* KPI card headline value. Tabular figures. */
+  --text-text-metric: 700 28px/32px var(--font-sans); /* Metric tile value. Tabular figures. */
+}
+.text-display {
+  font-family: var(--font-sans);
+  font-size: 53px;
+  line-height: 56px;
+  font-weight: 690;
+  letter-spacing: -2.4px;
+}
+.text-title-1 {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 685;
+  letter-spacing: -1.8px;
+}
+.text-title-2 {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 685;
+  letter-spacing: -1.1px;
+}
+.text-title-3 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 660;
+  letter-spacing: -0.5px;
+}
+.text-headline {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 23px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+.text-body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-body-strong {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.text-callout {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.text-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.text-metric-lg {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -1.4px;
+}
+.text-metric {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}

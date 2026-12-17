@@ -1,0 +1,42 @@
+<!-- @dsCard group="Charts" height=260 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter chips</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-glass">
+<p class="spec-h">Toggle chips · default, selected, hover, focus, disabled</p>
+<div class="nv-chip-row" id="t">
+<button type="button" class="nv-chip" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>High</button>
+<button type="button" class="nv-chip" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>Medium</button>
+<button type="button" class="nv-chip is-hover" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>Low</button>
+<button type="button" class="nv-chip is-focus" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>S · Standard</button>
+<button type="button" class="nv-chip" aria-pressed="false" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>G · Guidance</button></div>
+<p class="spec-h" style="margin-top:18px">Active filters (removable) · try it</p>
+<div class="nv-chip-row" id="a"></div>
+</div>
+</div>
+<script>
+document.querySelectorAll('#t .nv-chip:not(:disabled)').forEach(function(c){c.addEventListener('click',function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});});
+var F=['PD: RMiT','BU: IT Operations','Status: Awaiting HOD','1 Jul 2026 – 17 Dec 2026'];
+function r(){var a=document.getElementById('a');a.innerHTML=F.length?F.map(function(f,i){return '<span class="nv-chip nv-chip--active"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16l-6.2 7.6V19l-3.6-1.8v-4.6z\"/></svg>'+f+'<button type="button" class="nv-chip-x" data-i="'+i+'" aria-label="Remove filter '+f+'"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg></button></span>';}).join('')+'<button type="button" class="nv-btn nv-btn--ghost nv-btn--sm" id="cl">Clear all filters</button>':'<span class="text-caption nv-muted">No filters applied</span> <button type="button" class="nv-btn nv-btn--sm" id="rs">Restore</button>';
+a.querySelectorAll('[data-i]').forEach(function(b){b.addEventListener('click',function(){F.splice(+b.dataset.i,1);r();var n=a.querySelector('button');if(n)n.focus();});});
+var cl=document.getElementById('cl');if(cl)cl.addEventListener('click',function(){F=[];r();});var rs=document.getElementById('rs');if(rs)rs.addEventListener('click',function(){F=['PD: RMiT','BU: IT Operations','Status: Awaiting HOD','1 Jul 2026 – 17 Dec 2026'];r();});}
+r();</script>
+</body>
+</html>

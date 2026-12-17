@@ -1,0 +1,41 @@
+<!-- @dsCard group="Actions" height=360 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buttons</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-glass" style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:12px 14px;margin:-14px -12px">
+<thead><tr><td></td><th class="spec-cap" style="text-align:left">Default</th><th class="spec-cap" style="text-align:left">Hover</th><th class="spec-cap" style="text-align:left">Focus</th><th class="spec-cap" style="text-align:left">Disabled</th><th class="spec-cap" style="text-align:left">Loading</th></tr></thead>
+<tbody><tr><th scope="row" class="spec-cap" style="text-align:left;padding-right:12px">primary</th>
+<td><button type="button" class="nv-btn nv-btn--primary">Confirm and assign</button></td><td><button type="button" class="nv-btn nv-btn--primary is-hover">Confirm and assign</button></td><td><button type="button" class="nv-btn nv-btn--primary is-focus">Confirm and assign</button></td>
+<td><button type="button" class="nv-btn nv-btn--primary" disabled>Confirm and assign</button></td>
+<td><button type="button" class="nv-btn nv-btn--primary" aria-busy="true" aria-disabled="true"><span class="nv-spinner" aria-hidden="true"></span>Saving…</button></td></tr><tr><th scope="row" class="spec-cap" style="text-align:left;padding-right:12px">secondary</th>
+<td><button type="button" class="nv-btn">Change AI outcome</button></td><td><button type="button" class="nv-btn is-hover">Change AI outcome</button></td><td><button type="button" class="nv-btn is-focus">Change AI outcome</button></td>
+<td><button type="button" class="nv-btn" disabled>Change AI outcome</button></td>
+<td><button type="button" class="nv-btn" aria-busy="true" aria-disabled="true"><span class="nv-spinner" aria-hidden="true"></span>Saving…</button></td></tr><tr><th scope="row" class="spec-cap" style="text-align:left;padding-right:12px">destructive</th>
+<td><button type="button" class="nv-btn nv-btn--destructive">Reject with comment</button></td><td><button type="button" class="nv-btn nv-btn--destructive is-hover">Reject with comment</button></td><td><button type="button" class="nv-btn nv-btn--destructive is-focus">Reject with comment</button></td>
+<td><button type="button" class="nv-btn nv-btn--destructive" disabled>Reject with comment</button></td>
+<td><button type="button" class="nv-btn nv-btn--destructive" aria-busy="true" aria-disabled="true"><span class="nv-spinner" aria-hidden="true"></span>Saving…</button></td></tr><tr><th scope="row" class="spec-cap" style="text-align:left;padding-right:12px">ghost</th>
+<td><button type="button" class="nv-btn nv-btn--ghost">View audit log</button></td><td><button type="button" class="nv-btn nv-btn--ghost is-hover">View audit log</button></td><td><button type="button" class="nv-btn nv-btn--ghost is-focus">View audit log</button></td>
+<td><button type="button" class="nv-btn nv-btn--ghost" disabled>View audit log</button></td>
+<td><button type="button" class="nv-btn nv-btn--ghost" aria-busy="true" aria-disabled="true"><span class="nv-spinner" aria-hidden="true"></span>Saving…</button></td></tr></tbody></table>
+<div class="spec-row" style="margin-top:12px"><button type="button" class="nv-btn nv-btn--primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New gap assessment</button><button type="button" class="nv-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11.5M7.5 11 12 15.5 16.5 11M4.5 20h15"/></svg>Export CSV</button><button type="button" class="nv-btn nv-btn--icon" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+</div>
+
+</body>
+</html>

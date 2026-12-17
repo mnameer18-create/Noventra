@@ -1,0 +1,43 @@
+<!-- @dsCard group="Forms" height=640 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF upload</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-glass"><div class="spec" style="--min:100%">
+<div class="spec-cell" style=""><span class="spec-cap">Default · try it: drop or choose a file</span><div id="live"><div class="nv-drop"><span class="nv-drop-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title">Drop a PDF here, or <button type="button" id="browse" class="nv-btn nv-btn--ghost nv-btn--sm" style="padding:0 4px;min-height:32px;vertical-align:baseline">browse</button></span><span class="text-caption nv-muted">PDF only · up to 20 MB · one file per evidence item</span></div></div></div><input type="file" id="fi" accept="application/pdf,.pdf" hidden></div>
+<div class="spec-cell" style=""><span class="spec-cap">Drag over</span><div class="nv-drop is-dragover"><span class="nv-drop-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title">Release to upload MFA_rollout_report.pdf</span><span class="text-caption" style="color:var(--accent-ink)">PDF detected · 2.4 MB</span></div></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Uploading</span><div class="nv-drop is-done" aria-busy="true"><span class="nv-drop-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title">MFA_rollout_report.pdf</span><span class="text-caption nv-muted">Uploading · 62% · 1.5 of 2.4 MB</span><div class="nv-progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Upload progress"><i style="width:62%"></i></div></div><button type="button" class="nv-btn nv-btn--ghost">Cancel</button></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Uploaded</span><div class="nv-drop is-done"><span class="nv-drop-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title">MFA_rollout_report.pdf</span><span class="text-caption nv-muted">2.4 MB · uploaded 17 Dec 2026, 22:12 MYT · 14 pages</span></div><button type="button" class="nv-btn nv-btn--ghost">Replace</button><button type="button" class="nv-btn nv-btn--ghost nv-btn--icon" aria-label="Remove MFA_rollout_report.pdf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Error · not a PDF</span><div class="nv-drop is-error" role="alert"><span class="nv-drop-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17.2v.1"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title" style="color:var(--danger-ink)">Only PDF files are accepted</span><span class="text-caption" style="color:var(--danger-ink)">“evidence_Q4.docx” is a Word file. Save it as PDF and try again.</span></div><button type="button" class="nv-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg>Choose another file</button></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Disabled</span><div class="nv-drop" aria-disabled="true"><span class="nv-drop-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title">Uploads are closed</span><span class="text-caption">Evidence is locked after Compliance verifies the item.</span></div></div></div>
+</div></div>
+</div>
+<script>
+(function(){var live=document.getElementById('live'),fi=document.getElementById('fi');
+function z(){return live.querySelector('.nv-drop');}
+function show(f){var ok=/\.pdf$/i.test(f.name)&&(f.type===''||f.type==='application/pdf');
+live.innerHTML=ok?'<div class="nv-drop is-done" role="status"><span class="nv-drop-icon"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5 10 17.5 19 7\"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title"></span><span class="text-caption nv-muted"></span></div></div>':'<div class="nv-drop is-error" role="alert"><span class="nv-drop-icon"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z\"/><path d=\"M12 10v4M12 17.2v.1\"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title" style="color:var(--danger-ink)">Only PDF files are accepted</span><span class="text-caption" style="color:var(--danger-ink)"></span></div></div>';
+var cap=live.querySelector('.text-caption');if(ok){live.querySelector('.nv-drop-title').textContent=f.name;cap.textContent=(f.size/1048576).toFixed(1)+' MB · ready to submit';}else{cap.textContent='“'+f.name+'” is not a PDF. Save it as PDF and try again.';}}
+live.addEventListener('dragover',function(e){e.preventDefault();z().classList.add('is-dragover');});
+live.addEventListener('dragleave',function(){z().classList.remove('is-dragover');});
+live.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer.files[0])show(e.dataTransfer.files[0]);});
+document.getElementById('browse').addEventListener('click',function(){fi.click();});
+fi.addEventListener('change',function(){if(fi.files[0])show(fi.files[0]);});})();</script>
+</body>
+</html>

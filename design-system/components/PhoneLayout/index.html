@@ -1,0 +1,39 @@
+<!-- @dsCard group="Screens" height=900 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone width</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+.phone{width:390px;border-radius:44px;overflow:hidden;box-shadow:var(--shadow-raised);border:8px solid var(--ink)}.nv-block{width:100%}</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center">
+<div class="phone"><div class="nv-canvas" style="padding:16px 16px 0;min-height:820px;position:relative">
+<div class="nv-appbar"><div class="nv-brand" style="font-size:18px"><span class="nv-mark" style="width:32px;height:32px" aria-hidden="true">N</span>Noventra</div><span class="nv-avatar" role="img" aria-label="Signed in as BU owner">FI</span></div>
+<div class="nv-header" style="margin-top:28px"><div class="text-eyebrow">Phase 5 · Remediation</div><h1 class="text-title-2" style="margin:10px 0 6px">Remediation &amp; Evidence</h1></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><div class="nv-glass nv-metric "><span class="nv-metric-label">Open actions</span><span class="nv-metric-value">18</span></div><div class="nv-glass nv-metric "><span class="nv-metric-label">Awaiting HOD</span><span class="nv-metric-value">4</span></div></div>
+<section class="nv-glass" style="margin-top:14px;padding:18px"><span class="nv-pill nv-pill--ai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Awaiting HOD</span><h2 class="text-headline" style="margin:10px 0 4px">Enforce MFA for privileged accounts</h2><p class="text-caption nv-muted" style="margin:0 0 12px">IT Operations · Due 31 Jan 2027</p>
+<fieldset class="nv-segmented nv-segmented--block"><legend>BU response</legend><label><input type="radio" name="pr" value="Remediate" checked><span>Remediate</span></label><label><input type="radio" name="pr" value="Claim compliant"><span>Claim compliant</span></label></fieldset>
+<div style="margin-top:12px"><ol class="nv-trail nv-trail--vertical" aria-label="Approval trail"><li class="nv-step nv-step--done"><span class="nv-step-state"><span class="nv-step-dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span>Done</span><span class="nv-step-role">BU owner</span><span class="nv-step-meta">10 Jan 2027</span></li><li class="nv-step nv-step--now" aria-current="step"><span class="nv-step-state"><span class="nv-step-dot"></span>Now</span><span class="nv-step-role">HOD verify</span><span class="nv-step-meta">Farid Ismail</span></li><li class="nv-step nv-step--next"><span class="nv-step-state"><span class="nv-step-dot"></span>Next</span><span class="nv-step-role">Compliance</span><span class="nv-step-meta">—</span></li></ol></div>
+<div class="nv-stack" style="margin-top:14px;gap:8px"><button type="button" class="nv-btn nv-btn--primary nv-block">Submit evidence</button></div></section>
+<div style="position:absolute;left:8px;right:8px;bottom:8px"><nav class="nv-dock nv-dock--phone" aria-label="Main"><a href="#"><svg class="nv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a href="#"><svg class="nv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/><path d="M5.5 8h2.5M5.5 11h2.5M16 8h2.5M16 11h2.5"/></svg><span>Gap</span></a><a href="#" aria-current="page"><svg class="nv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.3-.5-.5-2.3z"/></svg><span>Remediate</span></a><a href="#"><svg class="nv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.5V3"/><path d="M7.5 15h9"/></svg><span>CET</span></a><button type="button" aria-haspopup="menu" aria-label="More: Reminders, Builder, Intelligence, Audit, Users"><svg class="nv-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span>More</span></button></nav></div>
+</div></div>
+<div class="nv-glass" style="max-width:420px;align-self:flex-start"><h3 class="text-headline" style="margin:0 0 8px">Under 640px</h3>
+<ul class="text-callout" style="margin:0;padding-left:18px;line-height:1.7"><li>Page title drops to <code>text-title-2</code> (32px).</li><li>Dock spans the width: four primary destinations plus More.</li><li>Metric tiles go two across; queue and detail stack.</li><li>Source panes and approval trail stack vertically.</li><li>Segmented choices go full width; buttons stay 44px tall.</li><li>Sheets open as bottom sheets.</li><li>Tables scroll inside their card, never the page.</li></ul></div>
+</div>
+</div>
+
+</body>
+</html>

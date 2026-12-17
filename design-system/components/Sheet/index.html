@@ -1,0 +1,37 @@
+<!-- @dsCard group="Feedback" height=560 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet and modal</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-scrim nv-scrim--static"><div class="nv-sheet" role="dialog" aria-labelledby="st1" style="animation:none">
+<div class="nv-sheet-head"><div><span class="text-eyebrow">Head of Compliance only</span><h2 class="text-title-2" id="st1">Record BNM submission</h2></div><button type="button" class="nv-btn nv-btn--icon" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="nv-sheet-body"><div class="spec" style="--min:200px"><div class="nv-field"><label class="nv-label">Submission date</label><input class="nv-input" value="31 Jan 2027"><span class="nv-help">Malaysia time (MYT).</span></div><div class="nv-field"><label class="nv-label">BNM reference</label><input class="nv-input is-focus" value="BNM/RH/PD 028-98"></div></div><div style="margin-top:14px"><div class="nv-drop is-done"><span class="nv-drop-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span><div class="nv-drop-body"><span class="nv-drop-title">MFA_rollout_report.pdf</span><span class="text-caption nv-muted">2.4 MB · uploaded 17 Dec 2026, 22:12 MYT · 14 pages</span></div><button type="button" class="nv-btn nv-btn--ghost">Replace</button><button type="button" class="nv-btn nv-btn--ghost nv-btn--icon" aria-label="Remove MFA_rollout_report.pdf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div></div>
+<div class="nv-sheet-foot"><button type="button" class="nv-btn">Cancel</button><button type="button" class="nv-btn nv-btn--primary">Record submission</button></div></div></div>
+<div class="spec-row" style="margin-top:16px"><button type="button" class="nv-btn nv-btn--primary" id="open">Open a live modal</button><span class="text-caption nv-muted">Esc closes · focus returns to the button · Tab stays inside</span></div>
+<div id="root"></div>
+</div>
+<script>
+(function(){var o=document.getElementById('open'),r=document.getElementById('root');
+o.addEventListener('click',function(){r.innerHTML='<div class="nv-scrim" id="m"><div class="nv-sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="nv-sheet-head"><div><span class="text-eyebrow">Confirm</span><h2 class="text-title-2" id="mt">Reject this evidence?</h2></div><button type="button" class="nv-btn nv-btn--icon" data-c aria-label="Close"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg></button></div><div class="nv-sheet-body"><p class="text-body" style="margin:0">The item returns to the BU owner with your comment. This is recorded in the audit log.</p></div><div class="nv-sheet-foot"><button type="button" class="nv-btn" data-c>Cancel</button><button type="button" class="nv-btn nv-btn--destructive" data-c>Reject with comment</button></div></div></div>';
+var m=document.getElementById('m');function c(){r.innerHTML='';o.focus();}
+m.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',c);});m.addEventListener('click',function(e){if(e.target===m)c();});
+m.addEventListener('keydown',function(e){if(e.key==='Escape')c();if(e.key==='Tab'){var f=m.querySelectorAll('button'),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+m.querySelector('[data-c]').focus();});})();</script>
+</body>
+</html>
