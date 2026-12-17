@@ -1,0 +1,32 @@
+<!-- @dsCard group="Actions" height=300 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segmented choice</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+#focus-demo .nv-segmented label:first-child span{outline:2px solid var(--focus-ring);outline-offset:2px}</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-glass"><div class="spec" style="--min:300px">
+<div class="spec-cell" style=""><span class="spec-cap">BU response</span><fieldset class="nv-segmented"><legend>BU response</legend><label><input type="radio" name="resp" value="Remediate" checked><span>Remediate</span></label><label><input type="radio" name="resp" value="Claim compliant"><span>Claim compliant</span></label></fieldset></div>
+<div class="spec-cell" style=""><span class="spec-cap">Applicability</span><fieldset class="nv-segmented"><legend>Applicability</legend><label><input type="radio" name="app" value="Applicable"><span>Applicable</span></label><label><input type="radio" name="app" value="Not applicable" checked><span>Not applicable</span></label></fieldset></div>
+<div class="spec-cell" style=""><span class="spec-cap">Full width (phone)</span><fieldset class="nv-segmented nv-segmented--block"><legend>CET result</legend><label><input type="radio" name="cmp" value="Pass, next cycle" checked><span>Pass, next cycle</span></label><label><input type="radio" name="cmp" value="Fail"><span>Fail</span></label></fieldset></div>
+<div class="spec-cell" style=""><span class="spec-cap">One option disabled</span><fieldset class="nv-segmented"><legend>Compliance decision</legend><label><input type="radio" name="dis" value="Verified" checked><span>Verified</span></label><label><input type="radio" name="dis" value="Verified + CET" disabled><span>Verified + CET</span></label><label><input type="radio" name="dis" value="Reject"><span>Reject</span></label></fieldset></div>
+<div class="spec-cell" style=""><span class="spec-cap">Focus (Tab into the group)</span><div id="focus-demo"><fieldset class="nv-segmented"><legend>Frequency</legend><label><input type="radio" name="foc" value="Quarterly" checked><span>Quarterly</span></label><label><input type="radio" name="foc" value="Monthly"><span>Monthly</span></label><label><input type="radio" name="foc" value="Yearly"><span>Yearly</span></label></fieldset></div></div>
+</div></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!-- @dsCard group="Compliance" height=470 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval trail</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-glass">
+<p class="spec-h">In progress</p>
+<ol class="nv-trail" aria-label="Approval trail"><li class="nv-step nv-step--done"><span class="nv-step-state"><span class="nv-step-dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span>Done</span><span class="nv-step-role">BU owner submitted</span><span class="nv-step-meta">10 Jan 2027 · PDF + note</span></li><li class="nv-step nv-step--done"><span class="nv-step-state"><span class="nv-step-dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span>Done</span><span class="nv-step-role">HOD verified</span><span class="nv-step-meta">12 Jan 2027 · Farid Ismail</span></li><li class="nv-step nv-step--now" aria-current="step"><span class="nv-step-state"><span class="nv-step-dot"></span>Now</span><span class="nv-step-role">Compliance review</span><span class="nv-step-meta">Reject, Verified, or Verified + CET</span></li><li class="nv-step nv-step--next"><span class="nv-step-state"><span class="nv-step-dot"></span>Next</span><span class="nv-step-role">Head of Compliance</span><span class="nv-step-meta">Final approval, then MARCC report</span></li></ol>
+<p class="spec-h" style="margin-top:20px">Rejected and returned</p>
+<ol class="nv-trail" aria-label="Approval trail"><li class="nv-step nv-step--done"><span class="nv-step-state"><span class="nv-step-dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span>Done</span><span class="nv-step-role">BU owner submitted</span><span class="nv-step-meta">10 Jan 2027</span></li><li class="nv-step nv-step--rejected"><span class="nv-step-state"><span class="nv-step-dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span>Rejected</span><span class="nv-step-role">HOD returned</span><span class="nv-step-meta">11 Jan 2027 · “Evidence is for November only.”</span></li><li class="nv-step nv-step--next"><span class="nv-step-state"><span class="nv-step-dot"></span>Next</span><span class="nv-step-role">Compliance review</span><span class="nv-step-meta">After resubmission</span></li><li class="nv-step nv-step--next"><span class="nv-step-state"><span class="nv-step-dot"></span>Next</span><span class="nv-step-role">Head of Compliance</span><span class="nv-step-meta">—</span></li></ol>
+</div>
+<div class="nv-glass" style="margin-top:16px;max-width:360px"><p class="spec-h">Vertical (phones, side panels)</p>
+<ol class="nv-trail nv-trail--vertical" aria-label="Extension approval"><li class="nv-step nv-step--done"><span class="nv-step-state"><span class="nv-step-dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span>Done</span><span class="nv-step-role">BU requested extension</span><span class="nv-step-meta">to 28 Feb 2027</span></li><li class="nv-step nv-step--done"><span class="nv-step-state"><span class="nv-step-dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span>Done</span><span class="nv-step-role">HOD approved</span><span class="nv-step-meta">12 Jan 2027</span></li><li class="nv-step nv-step--now" aria-current="step"><span class="nv-step-state"><span class="nv-step-dot"></span>Now</span><span class="nv-step-role">Compliance accept</span><span class="nv-step-meta">Warning: after PD effective date</span></li><li class="nv-step nv-step--next"><span class="nv-step-state"><span class="nv-step-dot"></span>Next</span><span class="nv-step-role">Head of Compliance</span><span class="nv-step-meta">Then MARCC report</span></li></ol></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!-- @dsCard group="Forms" height=400 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textarea</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-glass"><div class="spec" style="--min:300px">
+<div class="spec-cell" style=""><span class="spec-cap">Default</span><div class="nv-field"><label class="nv-label">Root cause</label><textarea class="nv-textarea" placeholder="What caused the control to fail?"></textarea><span class="nv-counter">0 / 2,000</span></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Focus · filled</span><div class="nv-field"><label class="nv-label">Corrective and preventive action</label><textarea class="nv-textarea is-focus">Backup job alerts now page the on-call engineer. Weekly completion report added to the IT Ops checklist.</textarea><span class="nv-counter">118 / 2,000</span></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Disabled</span><div class="nv-field"><label class="nv-label">Compliance fail comment</label><textarea class="nv-textarea" disabled>Evidence covers November only.</textarea></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Error</span><div class="nv-field"><label class="nv-label">Reason for Not applicable</label><textarea class="nv-textarea" aria-invalid="true"></textarea><span class="nv-error-text" id="e9049"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17.2v.1"/></svg>A written reason is required to mark a clause Not applicable.</span></div></div>
+</div></div>
+</div>
+
+</body>
+</html>

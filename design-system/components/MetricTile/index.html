@@ -1,0 +1,36 @@
+<!-- @dsCard group="Surfaces" height=300 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metric tile</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+.nv-grid-5{grid-template-columns:repeat(5,minmax(0,1fr))}</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-grid-5">
+<div class="nv-glass nv-metric "><span class="nv-metric-label">Findings</span><span class="nv-metric-value">34</span><span class=nv-metric-foot>Phase 4 · RMiT</span></div>
+<button class="nv-glass nv-metric nv-glass--interactive is-hover" type="button" aria-label="Pending review: 12. Show list"><span class="nv-metric-label">Pending review</span><span class="nv-metric-value">12</span></button>
+<button class="nv-glass nv-metric nv-glass--interactive is-focus" type="button"><span class="nv-metric-label">Material gaps (S)</span><span class="nv-metric-value">7</span></button>
+<div class="nv-glass nv-metric" aria-busy="true"><span class="nv-metric-label">Guidance (G)</span><span class="nv-skel" style="height:28px;width:50%"></span></div>
+<div class="nv-glass nv-metric"><span class="nv-metric-label">Not applicable</span><span class="nv-metric-value nv-muted">—</span><span class="nv-metric-foot">No data for this period</span></div>
+</div>
+<div class="spec" style="--min:220px;margin-top:16px">
+<div class="spec-cell" style=""><span class="spec-cap">Error</span><div class="nv-glass nv-metric" role="alert"><span class="nv-metric-label">Overdue · HoC</span><span class="nv-metric-foot" style="color:var(--danger-ink);font-weight:600;display:flex;gap:6px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17.2v.1"/></svg>Couldn’t load</span><button type="button" class="nv-btn nv-btn--ghost nv-btn--sm" style="align-self:flex-start;padding:0 6px">Retry</button></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Disabled (no access)</span><div class="nv-glass nv-metric" aria-disabled="true" style="opacity:.6"><span class="nv-metric-label">Extensions approved</span><span class="nv-metric-value">—</span><span class="nv-metric-foot">Head of Compliance only</span></div></div>
+</div>
+</div>
+
+</body>
+</html>

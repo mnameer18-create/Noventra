@@ -1,0 +1,34 @@
+<!-- @dsCard group="Forms" height=430 -->
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text input</title>
+<style>
+.spec{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(var(--min,200px),1fr));align-items:start}
+.spec-cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spec-cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink-secondary)}
+.spec-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spec-h{font-size:12px;font-weight:700;color:var(--ink-secondary);margin:0 0 10px;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<div class="nv-canvas">
+
+<div class="nv-glass"><div class="spec" style="--min:240px">
+<div class="spec-cell" style=""><span class="spec-cap">Default</span><div class="nv-field"><label class="nv-label">BNM reference</label><input class="nv-input" placeholder="e.g. BNM/RH/PD 028-98"><span class="nv-help">From the BNM acknowledgement letter.</span></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Hover</span><div class="nv-field"><label class="nv-label">BNM reference</label><input class="nv-input is-hover" placeholder="e.g. BNM/RH/PD 028-98"></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Focus · filled</span><div class="nv-field"><label class="nv-label">BNM reference</label><input class="nv-input is-focus" value="BNM/RH/PD 028-98"></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Disabled</span><div class="nv-field"><label class="nv-label">Submission date</label><input class="nv-input" value="31 Jan 2027" disabled><span class="nv-help">Recorded by the Head of Compliance only.</span></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Read-only</span><div class="nv-field"><label class="nv-label">Accountable senior officer</label><input class="nv-input" value="Chief Technology Officer" readonly><span class="nv-help">From the Responsibility Map.</span></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Loading (checking)</span><div class="nv-field"><label class="nv-label">Control ID</label><div class="nv-input-wrap"><input class="nv-input" value="CET-104" aria-busy="true"><span class="nv-spinner" aria-hidden="true"></span></div><span class="nv-help">Checking the control register…</span></div></div>
+<div class="spec-cell" style=""><span class="spec-cap">Error</span><div class="nv-field"><label class="nv-label">Target date</label><input class="nv-input" value="31 Feb 2027" aria-invalid="true"><span class="nv-error-text" id="e7511"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17.2v.1"/></svg>Enter a real date, for example 28 Feb 2027.</span></div></div>
+</div></div>
+</div>
+
+</body>
+</html>
