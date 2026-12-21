@@ -60,8 +60,8 @@ body.noventra-react-home #view.content{max-width:1280px;margin:26px auto 0;anima
 <link rel="stylesheet" href="./design-system/tokens.css">
 <link rel="stylesheet" href="./design-system/components/bundle.css">
 <link rel="stylesheet" href="./modules/app-design-system.css?v=ui-v1">
-<script defer src="./src/api/environment.js"></script>
-<script defer src="./src/api/client.js"></script>
+<script src="./src/api/environment.js"></script>
+<script src="./src/api/client.js"></script>
 </head>
 <body class="nv-canvas">
 <div id="auth-root"></div>
@@ -229,7 +229,8 @@ const canPage=k=>{
  const listed=state.access?.pages;
  if(!Array.isArray(listed)||!listed.length)return allowedByPermission;
  // Respect the backend's page list AND its permission grant.
- return allowedByPermission&&listed.some(p=>(typeof p==='string'?p:(p?.key||p?.page||p?.id))===k);
+ const keys=listed.map(p=>typeof p==='string'?p:(p?.key||p?.page||p?.page_key||p?.id)).filter(Boolean);
+ return allowedByPermission&&(!keys.length||keys.includes(k));
 };
 function applyAccessClasses(){const b=document.body;[...b.classList].filter(c=>c.startsWith('can-')).forEach(c=>b.classList.remove(c));(state.access?.permissions||[]).forEach(p=>b.classList.add('can-'+String(p).replace(/[^a-z0-9_]/gi,'_')));const label=state.access?.role_label||'No role assigned';const chip=document.getElementById('rolechip');if(chip)chip.textContent='◈ '+label;const av=document.querySelector('.avatar');if(av){av.textContent=(label.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3)||'–').toUpperCase();av.title=label}}
 async function loadAccess(){const {data,error}=await api.rpc('get_my_access_v1');state.access=error||!data?{role:null,role_label:'Access check failed',pages:[],permissions:[],error:error?.message||'No access data'}:data;applyAccessClasses();if(!canPage(state.page))state.page=state.access.default_page||''}
