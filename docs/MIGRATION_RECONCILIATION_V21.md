@@ -49,3 +49,11 @@ Isolated Dev project `noventra-dev` (ref `voqqwowlkxpokbhjpfsv`, ap-southeast-1)
 ## Set aside (n8n freeze, DEC-038 / DEC-039)
 
 Not included here and kept on the PR #7 branch (`fix-bnm-source-coverage`) for reference only: the updated n8n `Noventra_Secure_Upload_Intake_v1.json`, its test `tests/secure-regulatory.test.mjs`, the `index.html` upload changes and matching `dashboard-react/tests/integration-smoke.mjs`, and the PR #7 n8n-related docs. Regulatory ingestion moves to the worker pipeline (DEC-039). The database side (032) is kept because it secures the upload job and reviewer checks for any caller.
+
+## Dev/Live alignment (22 Dec 2026, owner approved)
+
+- 032 and 033 applied to `aegis-ai-test` (Live/Staging). 033 creates empty, default-deny tenant tables; no legacy row is mapped.
+- `034_explicit_function_grants.sql` and `035_explicit_table_grants.sql` record Live's function and table grants explicitly. Live had been hardened outside migrations; a fresh project got Supabase default grants instead (row-level security still blocked reads). Both are no-ops on Live.
+- Result: Dev and Live produce the same schema fingerprint (functions, views, triggers, policies, grants, RLS, columns, indexes, constraints, buckets, extensions; 1,439 items) and both record migrations 027–035.
+- Live tidy-up: 7 stale `processing` upload jobs marked failed (NOV-039); 5 workflow errors acknowledged. Audit log untouched (append-only).
+- Follow-up: leftover service_role TRUNCATE/TRIGGER/REFERENCES grants (both environments); 37 unindexed foreign keys; `auth_rls_initplan` on `secure_upload_jobs`.
