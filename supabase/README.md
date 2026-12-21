@@ -22,3 +22,7 @@ Before 30 Nov 2026 the SQL was applied manually through the SQL editor, so the d
 
 ## Migration 021 candidate
 `021_reg_library_gap_cleanup.sql` adds the permission-gated document-first Regulatory Library, audited S/G correction, AI-versus-human gap review and confirmed-gap remediation assignment. It is committed to `main` but must be applied to the live Supabase project and independently verified before Phase 3/4 status can return to ✅.
+
+## Migration history note (RA-08)
+
+Migrations `001`–`014` and `017` were applied through the SQL editor, so they are not in Supabase's migration history table. The repository files match the live function bodies (checked by independent assurance). From `015` onwards, apply every change as a numbered migration from this folder, never by hand.

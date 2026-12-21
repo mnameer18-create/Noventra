@@ -237,3 +237,14 @@ A phase is marked ✅ only when its backend/workflow capability, Noventra UI int
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.
 
 - **v0.10.1 — Reg Library / Gap cleanup candidate** — document-first Regulatory Library, button/sheet uploads, exact clause presentation, reviewer-correctable audited S/G classification, test-data filter, side-by-side regulatory/internal Gap Assessment, AI-vs-human verdicts, rationale-required overrides, and confirmed-gap assignment to Business Units. Status remains 🟡 pending independent assurance and live migration/workflow verification.
+
+
+## W0 live follow-up — 3 December 2026
+
+**W0 status: 🔴 HOLD.** The current live check confirms the app is signed out, so G4 actions using distinct test users were not run. Supabase structural access findings were refreshed; no table writes, workflow executions, schema changes, uploads or account logins were performed.
+
+The deployed BNM PDF ingestion workflow has 23 canvas nodes versus 12 in its GitHub export; 11 legacy AEGIS RAG nodes remain in the deployed canvas. The header-auth credential reference name matches the export; its value was not read. The n8n instance contains 15 workflows (nine Noventra; eight published, with the one-off C4 loader unpublished) and reports two production failures across the instance, with no workflow attribution. Full parity for other workflows and error handling remain unverified.
+
+Live Supabase shows 38 RLS-enabled public tables, no anon table grants, only authenticated SELECT on `secure_upload_jobs`, 0 anon-executable public functions, and current security-advisor findings including disabled leaked-password protection. These are structural observations, not proof of two-user role, Business Unit or maker-checker behavior.
+
+No G4 lifecycle tests were performed: regulatory review, gap review, remediation evidence, extensions, closure, CET, audit, role restrictions, Business Unit isolation and error behavior are all still open. No test records/documents were created or uploaded and no existing business data was changed. The historical phase statuses below remain historical and do not override this W0 HOLD. Do not start W1–W8; the conditional backlog is not promoted because W0 did not pass.
