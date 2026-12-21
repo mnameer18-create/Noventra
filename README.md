@@ -1,4 +1,4 @@
-# Noventra Compliance v0.10.1
+# Noventra Compliance v0.11.1
 
 AI-first compliance management in an iOS-style liquid-glass product shell. Powered by AI.
 
@@ -8,9 +8,11 @@ AI-first compliance management in an iOS-style liquid-glass product shell. Power
 
 | Path | Contents |
 |---|---|
-| `index.html` | The canonical Noventra application (single page) |
-| `modules/` | Workspaces embedded by `index.html` (Requirements Library, Gap Assessment, Remediation & Evidence, Reminders) |
-| `supabase/migrations/` | Ordered database schema and functions, `001`–`020` |
+| `index.html` | The canonical Noventra application (single page shell) |
+| `dashboard-react/` | React + TypeScript dashboard (v0.11.0), built by CI and loaded by `index.html` |
+| `design-system/` | Design system preview for flow v8, sample data only, not connected: https://mnameer18-create.github.io/aegis-grc/design-system/ |
+| `modules/` | Legacy standalone pages, **not referenced by `index.html`** (kept for reference; candidates for `archive/`) |
+| `supabase/migrations/` | Ordered database schema and functions. `main` holds `001`–`026`; `027`–`031` are applied live and restored in PR #9 (see `docs/ROLLBACK_POINTS.md`) |
 | `supabase/functions/` | Edge Function source |
 | `n8n/workflows/` | n8n workflow exports (no secrets) |
 | `docs/BUILD_TRACKER.md` | Master build tracker with verified phase status |
