@@ -8,7 +8,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public, extensions
-as $
+as $$
 declare
   v_existing_id uuid;
   v_document_id uuid;
