@@ -3,7 +3,7 @@
 Project: `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, region ap-northeast-1). This is currently the only environment.
 
 ## migrations/
-Ordered SQL files `001`–`021`. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`033` (027–031 match live; 032 secure regulatory coverage and 033 tenant foundation verified on Dev only). Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
@@ -26,3 +26,7 @@ Before 30 Nov 2026 the SQL was applied manually through the SQL editor, so the d
 ## Migration history note (RA-08)
 
 Migrations `001`–`014` and `017` were applied through the SQL editor, so they are not in Supabase's migration history table. The repository files match the live function bodies (checked by independent assurance). From `015` onwards, apply every change as a numbered migration from this folder, never by hand.
+
+## Rebuild check (22 Dec 2026)
+
+A fresh database was built from `001`–`033` on the Dev project. `006` needed a one-character quoting fix (NOV-040), now in the file. Any new environment should be built from this folder in order.
