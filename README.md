@@ -12,7 +12,7 @@ AI-first compliance management in an iOS-style liquid-glass product shell. Power
 | `dashboard-react/` | React + TypeScript dashboard (v0.11.0), built by CI and loaded by `index.html` |
 | `design-system/` | Design system preview for flow v8, sample data only, not connected: https://mnameer18-create.github.io/aegis-grc/design-system/ |
 | `modules/` | Legacy standalone pages, **not referenced by `index.html`** (kept for reference; candidates for `archive/`) |
-| `supabase/migrations/` | Ordered database schema and functions. `main` holds `001`–`026`; `027`–`031` are applied live and restored in PR #9 (see `docs/ROLLBACK_POINTS.md`) |
+| `supabase/migrations/` | Ordered database schema and functions `001`–`033`. `027`–`031` match the live database; `032`–`033` verified on Dev only (see `docs/MIGRATION_RECONCILIATION_V21.md`) |
 | `supabase/functions/` | Edge Function source |
 | `n8n/workflows/` | n8n workflow exports (no secrets) |
 | `docs/BUILD_TRACKER.md` | Master build tracker with verified phase status |
