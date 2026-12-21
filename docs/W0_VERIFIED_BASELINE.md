@@ -130,3 +130,36 @@ The read-only Browser connection listed a Claude conversation, GitHub, Noventra 
 ### Decision
 
 **Source/structure checks: PASS WITH G4 CONDITIONS for documenting the baseline only. Full W0 gate: HOLD.** Next verification is a Work-mode or controlled independent browser G4 run against signed-in distinct roles (plus n8n published-node/export parity). Use synthetic test records, ensure tenant/environment separation before accepting any live client uploads, and save evidence in this report. No authorisation to begin W1–W8 coding arises from this read-only result.
+
+
+## W0 continued — 3 December 2026: live n8n, Supabase and G4 availability
+
+**Method:** Read-only inspection through the connected Hostinger n8n editor, the deployed GitHub Pages application, GitHub exports on `main`, and the Supabase read-only connector. No workflow was executed or changed; no credential values were opened; no database writes, migrations, seed calls or test-user logins were made.
+
+### Verified live results
+
+- **Application:** The deployed page identifies Noventra v0.10.2 and displayed only the sign-in form in the available browser session. No test-user session was active. The app-level G4 flows and role screens could not be exercised without separate authorised logins.
+- **Supabase migrations and permissions:** Live migration history lists 11 entries through `match_chunks_exclude_test_docs` (functional equivalents of the later 018–026 changes; numbering is not a complete 001–026 ledger). Live schema has 38 public base tables, all with RLS enabled. Current grants show no `anon` table privileges and one `authenticated` table privilege: SELECT on `secure_upload_jobs`; no direct authenticated table write grants. Current function ACL query reports 84 public functions, 79 SECURITY DEFINER, 31 executable by `authenticated`, and 0 executable by `anon`. This validates the structural permission snapshot only; it does not prove the function guards under separate JWT identities.
+- **Supabase security advisors:** Current read-only advisor output reports 37 RLS-enabled tables with no direct policies (consistent with the RPC-only/table-grant design but requiring conscious review), 31 authenticated SECURITY DEFINER functions, and leaked-password protection disabled. The SECURITY DEFINER warning is not itself proof of a defect; the endpoint guard behavior still needs live role tests. Leaked-password protection remains an unresolved security configuration finding.
+- **n8n inventory:** The Hostinger instance lists 15 workflows. Nine are named Noventra workflows; eight show Published, and the one-off C4 clause embedding loader is unpublished. Legacy AEGIS and ReplyFlow workflows also reside on the same instance. The n8n overview reports 20 production executions and 2 failures (10%); this is instance-wide, and no workflow-level execution attribution or alert delivery was checked.
+- **n8n/GitHub drift:** The deployed published “Automatic BNM PDF Ingestion” canvas showed 23 node boxes. Its GitHub `main` export has 12 nodes. The extra 11 deployed boxes are a legacy AEGIS RAG ingestion path (including nodes visibly marked deactivated); the expected 12 Noventra PDF-ingestion nodes are also present. The deployed webhook configuration showed POST, the expected path, Header Auth and the credential name `Noventra Operator Key`, matching the export by name. No credential value was read. This is a verified workflow-canvas drift; wiring/activation behavior and production webhook URL were not tested. A complete node/config/credential-reference comparison for every deployed workflow was not completed, so overall n8n parity remains unverified.
+- **Workflow errors:** Supabase currently contains 0 `workflow_error_events` rows per the existing live snapshot. The n8n error workflow was not executed; error capture, alert delivery and recovery therefore remain unverified. The overview’s two failures were not attributed to Noventra.
+
+### G4 test outcomes
+
+| G4 area | Outcome | Evidence / limitation |
+|---|---|---|
+| Regulatory review and clause applicability | NOT RUN | No authenticated Compliance test user session available. |
+| Gap assessment review | NOT RUN | No authenticated reviewer session; no synthetic assessment created. |
+| Remediation evidence submit/review | NOT RUN | No maker/checker sessions; no evidence uploaded. |
+| Extension request and independent decision | NOT RUN | No two-user session; date behavior and audit event not exercised. |
+| Closure with and without approved evidence | NOT RUN | No mutation attempted; maker-checker effect not proven live. |
+| CET result, independent review and completion | NOT RUN | No author/reviewer sessions; existing records were not changed. |
+| Business Unit isolation and role restrictions | NOT RUN | No separate JWT/user sessions; previous code/SQL findings remain structural only. |
+| Audit history and negative/error handling | NOT RUN | No controlled action or failure injection; append-only triggers and error workflow were not behaviorally tested. |
+
+**Safety:** No synthetic rows were created, no existing business records were modified, and no documents were uploaded. No destructive or additional-authorization test was attempted.
+
+### W0 decision
+
+**W0 status: HOLD.** Supabase structural findings are refreshed, but G4 cannot pass without live, separate test-user sessions. The published BNM ingestion workflow also contains verified canvas drift, the full deployed workflow parity check is incomplete, and error behavior remains untested. Existing demo blockers NOV-030 / REG-02 and GAP-03 and the leaked-password protection finding remain open. Do not mark the product or G4 features complete from code, stored rows, workflow presence or schema alone. Since W0 did not pass, the conditional W1–W8 backlog is not being promoted as approved work.

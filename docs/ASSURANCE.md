@@ -243,3 +243,32 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | 2 Dec 2026 | Owner created `Noventra Internal Call Key` and `Noventra Operator Key`; Claude moved 7 webhooks + 2 callers onto them. Old shared credential kept for legacy AEGIS workflows until A8/A12 | Owner / Claude |
 | 3 Dec 2026 | Product Blueprint v1.0 locked by owner; development frozen pending reconciliation. Claude's independent review accepts it as the baseline with observations (NOV-030, NOV-031, ORG-05 hosting, REG-02 measurability, demo scope size) | Owner / Claude |
 | 3 Dec 2026 | Reconciliation v1 / W0 baseline independently checked as accurate; W0 HOLD confirmed; role-less access lead resolved server-side; NOV-032–035 added | Claude |
+
+
+## W0 continuation — live verification follow-up (3 December 2026, MYT)
+
+### Scope and evidence
+
+Read-only checks covered the deployed Noventra page, Hostinger n8n workflow inventory/editor, GitHub workflow exports on `main`, and live Supabase migration/table/function/advisor metadata. No app code, Supabase schema/data, n8n workflow, credential, or existing business record was changed. No secrets were opened or copied.
+
+### Results
+
+- The deployed app loaded as v0.10.2 and showed the sign-in form. The browser had no authenticated test-user session. Regulatory review, gap assessment, remediation/evidence/extension/closure and CET G4 flows were not run.
+- Live Supabase reports 38 public base tables with RLS; no `anon` table privileges; authenticated SELECT on `secure_upload_jobs` only; 84 public functions, 79 SECURITY DEFINER, 31 authenticated-executable, 0 anon-executable. Existing RLS/RPC findings are structural; maker-checker, BU scope and role restrictions still require real separate-user behavior tests.
+- Current security advisors show 37 RLS-enabled tables without direct policies, 31 authenticated SECURITY DEFINER warnings, and leaked-password protection disabled. Review the first two in context of the RPC-only access design; treat disabled leaked-password protection as an open security configuration finding.
+- The n8n list shows 15 total workflows, including nine Noventra flows (eight Published, one-off C4 loader unpublished), legacy AEGIS flows and ReplyFlow flows. The published BNM PDF ingestion canvas contains 23 node boxes against 12 in the GitHub export: an additional legacy AEGIS RAG path remains in the deployed canvas. Its Header Auth credential reference name matches the export; no secret value was read. Other workflow config parity and the production endpoint were not fully checked.
+- The n8n overview shows 20 production executions and 2 failures instance-wide; no attribution or failed-run details were inspected. The error-capture/alert path remains unverified.
+
+### G4 status and disposition
+
+All user-facing G4 lifecycle, maker-checker, BU isolation, audit, role-restriction and negative/error tests are **NOT RUN** because no authorized separate test-user sessions were available. No synthetic test rows were created, no documents uploaded and no existing business data modified. Do not count prior static inspection, past rollback tests, or database row presence as current live acceptance evidence.
+
+**W0 remains HOLD.** Required next evidence: owner-operated or otherwise authorized distinct test sessions for Compliance maker/checker and BU users; controlled synthetic records; persisted row/audit evidence; full n8n export-to-deployed config comparison; attributable error workflow test; and review of the live security findings. W1–W8 remain unapproved and no implementation work is authorized by this result.
+
+### Current unresolved errors / issues
+
+1. Deployed BNM ingestion flow has 11 extra legacy canvas nodes relative to the GitHub export.
+2. Two n8n production failures are visible at instance level; ownership/workflow and impact are unknown.
+3. Supabase leaked-password protection is disabled.
+4. G4 behavior remains unverified; no test users were logged in.
+5. Existing NOV-030 / REG-02 extraction completeness and GAP-03 evidence-state semantics remain documented blockers.
