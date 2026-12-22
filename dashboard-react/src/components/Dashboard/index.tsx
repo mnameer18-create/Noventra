@@ -17,7 +17,7 @@ const date=(s?:string)=>{if(!s)return '';const d=new Date(s);return Number.isNaN
 function formatMetric(k:string,n:unknown){return typeof n==='number'&&Number.isFinite(n)?k==='cet_score'?n.toLocaleString('en-MY',{maximumFractionDigits:1})+'%':fmt(n):undefined}
 const COLORS={compliant:'var(--chart-compliant)',partial:'var(--chart-partial)',non:'var(--chart-noncompliant)',neutral:'var(--chart-na)'};
 const metricAvailable=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
-export default function Dashboard({data,permissions,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,regulatoryDocuments=[],remediationActions=[]}:DashboardProps){
+export default function Dashboard({data,permissions,relationships=[],relationshipError,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,regulatoryDocuments=[],remediationActions=[]}:DashboardProps){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[toast,setToast]=useState('');
  const [custom,setCustom]=useState(false),[drill,setDrill]=useState<string|null>(null);
  const [filters,setFilters]=useState<DashboardFilters>(data.filters||{period_days:365,business_unit:''});
@@ -84,6 +84,17 @@ export default function Dashboard({data,permissions,onNavigate,onRefresh,onSave,
        {clauseChart.length>0&&<GlassCard title="Gap assessment posture"><div className="nv-card-head"><h2 className="text-headline">Gap assessment posture</h2><button type="button" className="nv-btn nv-btn--ghost" disabled={!can('gap')} onClick={()=>setDrill('gap_findings')}>Open findings</button></div><Donut label="Gap assessments by compliance outcome" segments={clauseChart}/></GlassCard>}
        {cetChart.length>0&&<GlassCard title="Control effectiveness testing"><div className="nv-card-head"><h2 className="text-headline">CET results</h2><button type="button" className="nv-btn nv-btn--ghost" disabled={!can('cet')} onClick={()=>setDrill('cet_effectiveness')}>Open CET</button></div><StackedBar label="CET reviewed and ineffective signals" segments={cetChart}/><p className="nv-muted">These categories may overlap and must not be interpreted as a complete breakdown.</p></GlassCard>}
      </div>
+     {relationshipError&&<GlassCard title="Linked records"><States state="error" title="Linked records unavailable" detail={relationshipError} onRetry={()=>act(onRefresh)}/></GlassCard>}
+     {!relationshipError&&can('gap')&&can('regulatory')&&relationships.length>0&&<GlassCard title="Source-linked findings">
+       <div className="nv-card-head"><h2 className="text-headline">Source-linked findings</h2><StatusPill label="Recent verified links"/></div>
+       <p className="nv-muted">These are source-linked records returned by the dashboard relationship service, not a complete count.</p>
+       <ul className="nv-queue">{relationships.slice(0,5).map((r,i)=><li key={r.finding.id||i}>
+         <QueueItem title={(r.clause.document_title||'Regulatory document')+(r.clause.clause_number?' · Clause '+r.clause.clause_number:'')}
+           subtitle={(r.finding.finding_summary||'Finding')+(r.clause.page_start?' · Page '+r.clause.page_start:'')}
+           status={r.finding.outcome||r.finding.status} onClick={()=>onNavigate('gap')}/>
+         {r.finding.ai_proposed_outcome&&<span className="nv-ai-badge">AI-generated · {r.finding.ai_proposed_outcome}</span>}
+       </li>)}</ul>
+      </GlassCard>}
      {(can('remediation')&&remediationActions.length>0)&&<GlassCard title="Recent remediation actions"><div className="nv-card-head"><h2 className="text-headline">Recent remediation actions</h2><StatusPill label="Recent records only"/></div><ul className="nv-queue">{remediationActions.slice(0,5).map((a,i)=><li key={a.id||i}><QueueItem title={a.action_title||'Untitled action'} subtitle={(a.owner_business_unit||'')+(a.due_date?' · Due '+date(a.due_date):'')} status={a.status} onClick={()=>onNavigate('remediation')}/></li>)}</ul></GlassCard>}
      {(can('regulatory')&&regulatoryDocuments.length>0)&&<GlassCard title="Recently available documents"><div className="nv-card-head"><h2 className="text-headline">Regulatory documents</h2><StatusPill label="Recent records only"/></div><ul className="nv-queue">{regulatoryDocuments.slice(0,5).map((d,i)=><li key={d.id||i}><QueueItem title={d.title||'Untitled document'} status={d.review_status} onClick={()=>onNavigate('regulatory')}/></li>)}</ul></GlassCard>}
     </>}
