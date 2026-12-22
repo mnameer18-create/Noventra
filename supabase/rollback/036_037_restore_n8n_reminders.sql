@@ -15,7 +15,10 @@ update public.escalation_rules set is_active = (name in ('Action upcoming due','
 -- Let the old engine recognise what the new one already sent, so nothing is sent twice.
 update public.reminders r set status='cancelled', dedupe_key=null where r.entity_type='remediation_action' and r.status in ('pending','failed');
 update public.reminders r set escalation_rule_id = e.id,
-   dedupe_key = case when r.stage='owner_repeat' then r.entity_id||':'||e.id||':'||r.as_of_date end
+   -- One key per action and day: a changed due date can leave two repeat reminders on the same day.
+   dedupe_key = case when r.stage='owner_repeat' and not exists (select 1 from public.reminders o where o.entity_type='remediation_action'
+     and o.entity_id=r.entity_id and o.stage='owner_repeat' and o.status='sent' and o.as_of_date=r.as_of_date and o.id<r.id)
+     then r.entity_id||':'||e.id||':'||r.as_of_date end
   from public.escalation_rules e
  where r.entity_type='remediation_action' and r.status='sent' and e.module_key='compliance' and e.entity_type='remediation_action'
    and e.name = case r.stage when 'owner_pre' then 'Action upcoming due' when 'owner_due' then 'Action due today' when 'owner_repeat' then 'Action overdue repeat reminder'
