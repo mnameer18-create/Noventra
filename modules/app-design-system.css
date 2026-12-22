@@ -1,6 +1,7 @@
 /* Apply the approved design-system tokens to the existing live shell.
    Existing module styles remain intact until each flow-v8 screen has independent acceptance. */
 html { color-scheme: light; }
+body.nv-canvas { padding: 0; } /* .shell already sets the page margins */
 body.nv-canvas, body { color: var(--ink); background:
   radial-gradient(ellipse 60% 42% at 4% -5%,var(--bg-tint-blue) 0%,transparent 80%),
   radial-gradient(ellipse 49% 35% at 99% 9%,var(--bg-tint-violet) 0%,transparent 80%),
