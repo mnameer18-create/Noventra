@@ -404,7 +404,8 @@ begin
   perform public.require_bu_member(a.owner_business_unit_id);
   if a.status in ('closed','cancelled') then raise exception 'This action is already closed'; end if;
   if public.clean_text(p_reason) is null then raise exception 'Extension reason is required'; end if;
-  perform public.require_date(p_requested_due_date, coalesce(a.revised_due_date,a.due_date)+1, public.malaysia_today()+1095, 'The requested date');
+  perform public.require_date(p_requested_due_date, greatest(coalesce(a.revised_due_date,a.due_date)+1, public.malaysia_today()),
+    greatest(coalesce(a.revised_due_date,a.due_date), public.malaysia_today())+1095, 'The requested date');
   if exists (select 1 from public.remediation_submissions s where s.action_id=p_action_id and s.stage in ('hod_review','compliance_review')) then
     raise exception 'A response for this action is already under review';
   end if;
@@ -460,6 +461,23 @@ begin
     'effective_due_date',(select coalesce(revised_due_date,due_date) from public.remediation_actions where id=a.id));
 end $$;
 
+-- The unit can take back its own request, so an action never waits for a reviewer who is not there.
+create or replace function public.withdraw_remediation_extension_v1(p_extension_id uuid, p_comment text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare x public.remediation_date_extensions%rowtype; v_bu uuid;
+begin
+  perform public.require_app_permission('extension_request');
+  select * into x from public.remediation_date_extensions where id=p_extension_id for update;
+  if not found then raise exception 'Extension request not found'; end if;
+  select a.owner_business_unit_id into v_bu from public.remediation_actions a where a.id=x.action_id;
+  perform public.require_bu_member(v_bu);
+  if x.status <> 'pending' then raise exception 'Extension request has already been reviewed'; end if;
+  perform public.require_comment(p_comment,'withdraw a request');
+  update public.remediation_date_extensions set status='cancelled', stage='done', reviewed_at=now(), reviewer_comment=public.clean_text(p_comment) where id=x.id;
+  perform public.workflow_log('remediation_extension',x.id,'bu','withdrawn',p_comment,jsonb_build_object('action_id',x.action_id));
+  return jsonb_build_object('ok',true,'extension_id',x.id,'status','cancelled');
+end $$;
+
 -- 8. The older one-step route is closed (DEC-001, DEC-007) ---------------------------------------------------
 create or replace function public.review_remediation_evidence_live_v1(p_evidence_id uuid, p_decision text, p_comment text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -473,6 +491,8 @@ begin
   if lower(trim(p_decision)) is distinct from 'rejected' then
     raise exception 'Older evidence can only be rejected. The Business Unit then responds again so that the HOD can check it';
   end if;
+  if exists (select 1 from public.evidence_items e join public.remediation_actions a on a.id=e.action_id where e.id=p_evidence_id and a.status in ('closed','cancelled')) then
+    raise exception 'This action is already closed'; end if;
   perform public.require_comment(p_comment,'reject evidence');
   return public.review_remediation_evidence_v1(p_evidence_id, 'rejected', p_comment, auth.uid());
 end $$;
@@ -527,6 +547,9 @@ begin
           'submissions',coalesce((select jsonb_agg(jsonb_build_object('submission_id',s.id,'round',s.round_no,'response_type',s.response_type,'note',s.note,'stage',s.stage,
               'submitted_at',s.submitted_at,'file',public.workflow_file_json(s.file_id),'trail',public.workflow_trail('remediation_submission',s.id)) order by s.round_no desc)
               from public.remediation_submissions s where s.action_id=a.id),'[]'::jsonb),
+          'old_evidence',coalesce((select jsonb_agg(jsonb_build_object('evidence_id',ev.id,'title',ev.title,'file_name',ev.file_name,'storage_path',ev.storage_path))
+              from public.evidence_items ev where ev.action_id=a.id and ev.review_status='pending_review' and ev.uploaded_by is not null
+               and not exists (select 1 from public.remediation_submissions s where s.evidence_id=ev.id)),'[]'::jsonb),
           'extensions',coalesce((select jsonb_agg(jsonb_build_object('extension_id',e.id,'current_due_date',e.current_due_date,'requested_due_date',e.requested_due_date,'reason',e.reason,
               'status',e.status,'stage',e.stage,'past_effective_date',e.past_effective_date,'pd_effective_date',e.pd_effective_date,
               'trail',public.workflow_trail('remediation_extension',e.id)) order by e.requested_at desc)
@@ -535,6 +558,9 @@ begin
               select 'submit_response' n where v_scoped and a.status not in ('closed','cancelled') and cur.id is null and x.id is null
                  and not exists (select 1 from public.evidence_items ev where ev.action_id=a.id and ev.review_status='pending_review' and ev.uploaded_by is not null)
               union all select 'request_extension' where v_scoped and a.status not in ('closed','cancelled') and cur.id is null and x.id is null
+              union all select 'withdraw_extension' where v_scoped and x.id is not null
+              union all select 'return_old_evidence' where cur.id is null and a.status not in ('closed','cancelled') and v_role in ('compliance_executive','compliance_manager','head_compliance')
+                 and exists (select 1 from public.evidence_items ev where ev.action_id=a.id and ev.review_status='pending_review' and ev.uploaded_by is not null and ev.uploaded_by<>v_me)
               union all select 'hod_review' where cur.stage='hod_review' and public.can_hod_check(a.owner_business_unit_id,cur.submitted_by)
               union all select 'compliance_review' where cur.stage='compliance_review' and v_role in ('compliance_manager','head_compliance') and cur.submitted_by<>v_me
                  and not exists (select 1 from public.workflow_decisions w where w.entity_type='remediation_submission' and w.entity_id=cur.id and w.step='hod' and w.actor_user_id=v_me)
@@ -559,10 +585,10 @@ revoke all on function public.workflow_decisions_guard(), public.malaysia_today(
   public.workflow_trail(text,uuid), public.workflow_file_json(uuid), public.cet_interval(text), public.can_read_evidence_file(text), public.is_submitted_file(text),
   public.create_cet_schedule(public.remediation_actions,text,date),
   public.submit_remediation_response_v1(uuid,text,text,jsonb), public.review_remediation_hod_v1(uuid,text,text),
-  public.review_remediation_compliance_v1(uuid,text,text,text,date), public.get_remediation_workflow_v1(uuid)
+  public.review_remediation_compliance_v1(uuid,text,text,text,date), public.get_remediation_workflow_v1(uuid), public.withdraw_remediation_extension_v1(uuid,text)
   from public, anon, authenticated, service_role;
 grant execute on function public.submit_remediation_response_v1(uuid,text,text,jsonb), public.review_remediation_hod_v1(uuid,text,text),
-  public.review_remediation_compliance_v1(uuid,text,text,text,date), public.get_remediation_workflow_v1(uuid),
+  public.review_remediation_compliance_v1(uuid,text,text,text,date), public.get_remediation_workflow_v1(uuid), public.withdraw_remediation_extension_v1(uuid,text),
   public.can_read_evidence_file(text), public.is_submitted_file(text) to authenticated;   -- the last two only answer yes/no for storage rules
 
 notify pgrst, 'reload schema';

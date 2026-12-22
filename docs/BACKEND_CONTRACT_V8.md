@@ -18,6 +18,8 @@ Read: `get_remediation_workflow_v1(p_action_id = null)` returns `counts` (true t
 | hod_review | `review_remediation_hod_v1(p_submission_id, p_decision 'verified'/'returned', p_comment)` |
 | compliance_review | `review_remediation_compliance_v1(p_submission_id, p_decision 'rejected'/'verified'/'verified_cet', p_comment, p_cet_frequency, p_cet_first_due)`. Frequency (`monthly`, `quarterly`, `half_yearly`, `yearly`) only with `verified_cet`; first due date is optional and at most one cycle ahead |
 | request_extension | `request_remediation_extension_live_v1(p_action_id, p_requested_due_date, p_reason)`; show the warning when `past_effective_date` is true, and "PD effective date not recorded" when it is null. BU roles only. At most 3 years ahead |
+| withdraw_extension | `withdraw_remediation_extension_v1(p_extension_id, p_comment)` |
+| return_old_evidence | for each item in `old_evidence`: `review_remediation_evidence_live_v1(p_evidence_id, 'rejected', p_comment)` |
 | extension_review | `review_remediation_extension_live_v1(p_extension_id, p_decision 'approved'/'rejected', p_comment)`; steps: `hod`, `compliance`, `head_compliance` |
 
 ## CET cycle
@@ -26,8 +28,8 @@ Read: `get_cet_cycle_workspace_v1()` returns `counts` and `schedules[]`, each wi
 | available_actions | Call |
 |---|---|
 | submit_evidence | `submit_cet_evidence_v1(p_test_id, p_note, p_file)`; offered from 30 days before the due date |
-| review_test | `review_cet_test_v1(p_test_id, p_decision 'pass'/'fail', p_comment, p_severity)`; fail needs a comment and a severity, and creates the control issue |
-| set_frequency | `set_cet_frequency_v1(p_schedule_id, p_frequency, p_reason)`; applies from the next cycle |
+| review_test | `review_cet_test_v1(p_test_id, p_decision 'pass'/'fail', p_comment, p_severity)`; fail needs a comment and a severity, and creates the control issue. `'return'` works only when the file has gone missing |
+| set_frequency | `set_cet_frequency_v1(p_schedule_id, p_frequency, p_reason)`; a more frequent setting moves the waiting test forward (`due_date_moved_to`) |
 | request_retirement / review_retirement | `request_cet_retirement_v1(p_schedule_id, p_reason)` / `review_cet_retirement_v1(p_schedule_id, p_decision 'approved'/'rejected', p_comment)` |
 | withdraw_retirement | `withdraw_cet_retirement_v1(p_schedule_id, p_comment)` |
 

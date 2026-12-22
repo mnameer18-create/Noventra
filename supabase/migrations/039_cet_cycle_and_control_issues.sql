@@ -82,8 +82,15 @@ begin
   if not found then raise exception 'CET test not found'; end if;
   select * into t from public.cet_tests where id=p_test_id for update;
   if t.status <> 'submitted' then raise exception 'This CET test is not waiting for review'; end if;
-  if v is null or v not in ('pass','fail') then raise exception 'Decision must be pass or fail'; end if;
+  if v is null or v not in ('pass','fail','return') then raise exception 'Decision must be pass or fail'; end if;
   if auth.uid() = t.submitted_by then raise exception 'Segregation of duties: you cannot review your own evidence' using errcode='check_violation'; end if;
+  if v = 'return' then   -- only for a file that has disappeared; otherwise a test is passed or failed
+    if exists (select 1 from public.workflow_files f join storage.objects o on o.bucket_id='noventra-compliance-files' and o.name=f.storage_path where f.id=t.file_id) then
+      raise exception 'The evidence file is available, so choose pass or fail'; end if;
+    update public.cet_tests set status='due', note=null, file_id=null, submitted_by=null, submitted_at=null where id=t.id;
+    perform public.workflow_log('cet_test',t.id,'compliance','returned',coalesce(public.clean_text(p_comment),'The evidence file is missing'),jsonb_build_object('schedule_id',s.id,'file_id',t.file_id));
+    return jsonb_build_object('ok',true,'test_id',t.id,'result','returned');
+  end if;
   if v = 'pass' then perform public.require_file(t.file_id);
   else
     perform public.require_comment(p_comment,'fail a CET');
@@ -93,7 +100,7 @@ begin
   if v = 'pass' and s.status <> 'retired' then
     -- Counted from the first due date, so late tests, retests and short months never move the calendar.
     select max(c.due_date) into v_due from public.cet_tests c where c.schedule_id=s.id and c.kind='cycle';
-    select (s.anchor_date + n * public.cet_interval(s.frequency))::date into v_due from generate_series(1,1200) n
+    select (s.anchor_date + n * public.cet_interval(s.frequency))::date into v_due from generate_series(-400,1200) n   -- the first due date may still lie ahead after a frequency change
       where (s.anchor_date + n * public.cet_interval(s.frequency))::date > greatest(public.malaysia_today(), v_due) order by n limit 1;
     v_next := public.add_cet_test(s.id,'cycle',v_due);
   elsif v = 'fail' then
@@ -109,7 +116,7 @@ end $$;
 
 create or replace function public.set_cet_frequency_v1(p_schedule_id uuid, p_frequency text, p_reason text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare s public.cet_schedules%rowtype; v text := lower(trim(p_frequency));
+declare s public.cet_schedules%rowtype; v text := lower(trim(p_frequency)); v_due date;
 begin
   perform public.require_app_permission('closure_verify');
   select * into s from public.cet_schedules where id=p_schedule_id for update;
@@ -119,8 +126,14 @@ begin
   if v = s.frequency then raise exception 'The CET already has this frequency'; end if;
   perform public.require_comment(p_reason,'change the frequency');
   update public.cet_schedules set frequency=v where id=s.id;
-  perform public.workflow_log('cet_schedule',s.id,'compliance','frequency_changed',p_reason,jsonb_build_object('from',s.frequency,'to',v));
-  return jsonb_build_object('ok',true,'schedule_id',s.id,'frequency',v,'applies_from','the next cycle');
+  -- Testing more often starts now: the waiting test moves to the next date on the new calendar, with at least 14 days' notice.
+  update public.cet_tests t set due_date = x.d from (
+      select min((s.anchor_date + n * public.cet_interval(v))::date) d from generate_series(-400,1200) n
+       where (s.anchor_date + n * public.cet_interval(v))::date >= public.malaysia_today()+14
+         and (s.anchor_date + n * public.cet_interval(v))::date > coalesce((select max(p.due_date) from public.cet_tests p where p.schedule_id=s.id and p.kind='cycle' and p.status<>'due'),'-infinity')) x
+   where t.schedule_id=s.id and t.kind='cycle' and t.status='due' and x.d < t.due_date returning t.due_date into v_due;
+  perform public.workflow_log('cet_schedule',s.id,'compliance','frequency_changed',p_reason,jsonb_build_object('from',s.frequency,'to',v,'due_date_moved_to',v_due));
+  return jsonb_build_object('ok',true,'schedule_id',s.id,'frequency',v,'due_date_moved_to',v_due);
 end $$;
 
 create or replace function public.request_cet_retirement_v1(p_schedule_id uuid, p_reason text)
@@ -189,7 +202,7 @@ begin
   if public.clean_text(p_root_cause) is null then raise exception 'Root cause is required'; end if;
   if public.clean_text(p_corrective_action) is null then raise exception 'Corrective and preventive action is required'; end if;
   perform public.require_date(p_due_date, public.malaysia_today(), public.malaysia_today()+730, 'The target date');
-  update public.control_issues set status='open', root_cause=public.clean_text(p_root_cause), corrective_action=public.clean_text(p_corrective_action), due_date=p_due_date, opened_by=auth.uid(), opened_at=coalesce(opened_at,now()), updated_at=now() where id=i.id;
+  update public.control_issues set status='open', root_cause=public.clean_text(p_root_cause), corrective_action=public.clean_text(p_corrective_action), due_date=p_due_date, opened_by=case when i.root_cause=public.clean_text(p_root_cause) and i.corrective_action=public.clean_text(p_corrective_action) then i.opened_by else auth.uid() end, opened_at=coalesce(opened_at,now()), updated_at=now() where id=i.id;
   perform public.workflow_log('control_issue',i.id,'bu',case when i.status='open' then 'plan_changed' else 'opened' end,p_root_cause,jsonb_build_object('due_date',p_due_date,'previous_due_date',i.due_date,'corrective_action',public.clean_text(p_corrective_action)));
   return jsonb_build_object('ok',true,'issue_id',i.id,'status','open');
 end $$;
@@ -235,7 +248,7 @@ begin
   if not found then raise exception 'Control issue not found'; end if;
   if i.status <> 'compliance_review' then raise exception 'This control issue is not waiting for Compliance'; end if;
   if v is null or v not in ('closed','rejected') then raise exception 'Decision must be closed or rejected'; end if;
-  if auth.uid() = i.submitted_by or exists (select 1 from public.workflow_decisions d where d.entity_type='control_issue' and d.entity_id=i.id and d.step='hod'
+  if auth.uid() = i.submitted_by or auth.uid() = i.opened_by or exists (select 1 from public.workflow_decisions d where d.entity_type='control_issue' and d.entity_id=i.id and d.step='hod'
        and d.actor_user_id=auth.uid() and d.metadata->>'file_id' = i.file_id::text) then
     raise exception 'Segregation of duties: you already acted on this fix' using errcode='check_violation';
   end if;
@@ -312,7 +325,7 @@ begin
             union all select 'change_plan' where v_scoped and i.status='open'
             union all select 'submit_fix' where v_scoped and i.status='open'
             union all select 'hod_review' where i.status='hod_review' and public.can_hod_check(i.business_unit_id,i.submitted_by,i.opened_by)
-            union all select 'compliance_review' where i.status='compliance_review' and v_role in ('compliance_manager','head_compliance') and i.submitted_by<>v_me and not exists (select 1 from public.workflow_decisions w
+            union all select 'compliance_review' where i.status='compliance_review' and v_role in ('compliance_manager','head_compliance') and i.submitted_by<>v_me and i.opened_by is distinct from v_me and not exists (select 1 from public.workflow_decisions w
                where w.entity_type='control_issue' and w.entity_id=i.id and w.step='hod' and w.actor_user_id=v_me and w.metadata->>'file_id'=i.file_id::text)) a)) j
       from public.control_issues i join public.business_units b on b.id=i.business_unit_id
       left join public.cet_schedules s on s.id=i.schedule_id left join public.regulatory_clauses c on c.id=s.regulatory_clause_id left join public.regulatory_documents d on d.id=c.document_id

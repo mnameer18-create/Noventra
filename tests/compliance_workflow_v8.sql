@@ -166,7 +166,10 @@ begin
   perform pg_temp.call(hod, format('public.review_control_issue_hod_v1(%L,''returned'',''Show the alert'')',i));
   -- the HOD rewrites the plan, so the Head of Compliance checks this round, and may not also close it
   perform pg_temp.call(hod, format('public.open_control_issue_v1(%L,''Shared mailbox'',''New alert'',%L)',i,d+12));
+  update public.control_issues set status='open' where id=i; perform pg_temp.call(mk, format('public.open_control_issue_v1(%L,''Shared mailbox'',''New alert'',%L)',i,d+13));
+  perform pg_temp.want('E9 same text keeps the author', (select (opened_by=hod)::text from public.control_issues where id=i),'true');
   perform pg_temp.call(mk, format('public.submit_control_issue_fix_v1(%L,''Fixed 2'',%s)',i,pg_temp.pdf(mk)));
+  perform pg_temp.fails('E9a',mk,'public.withdraw_cet_retirement_v1(gen_random_uuid(),''x'')','does not permit');
   perform pg_temp.fails('E9b HOD checks own plan', hod, format('public.review_control_issue_hod_v1(%L,''verified'')',i),'your own work');
   perform pg_temp.call(hoc, format('public.review_control_issue_hod_v1(%L,''verified'')',i));
   perform pg_temp.fails('E9c same person closes', hoc, format('public.review_control_issue_compliance_v1(%L,''closed'')',i),'already acted');
@@ -182,6 +185,22 @@ begin
   perform pg_temp.call(mk, format('public.submit_cet_evidence_v1(%L,''retest'',%s)',t,pg_temp.pdf(mk)));
   r := pg_temp.call(ex, format('public.review_cet_test_v1(%L,''pass'')',t));
   perform pg_temp.want('E12 back on the calendar', r->>'next_due_date', (p::date+interval '3 months')::date::text);
+  -- more frequent testing pulls the waiting test forward; the next date follows the new calendar
+  t := (r->>'next_test_id')::uuid; update public.cet_schedules set anchor_date=d+300, frequency='yearly' where id=sch;
+  update public.cet_tests set due_date=d-65 where schedule_id=sch and id<>t; update public.cet_tests set due_date=d+300 where id=t;
+  r := pg_temp.call(cm, format('public.set_cet_frequency_v1(%L,''monthly'',''Higher risk'')',sch));
+  perform pg_temp.want('E12a moved forward', r->>'due_date_moved_to', (select min((d+300-k*interval '1 month')::date)::text from generate_series(0,20) k where (d+300-k*interval '1 month')::date >= d+14));
+  update public.cet_tests set due_date=due_date-15 where id=t;
+  perform pg_temp.call(mk, format('public.submit_cet_evidence_v1(%L,''gone'',%s)',t,pg_temp.pdf(mk)));
+  perform pg_temp.fails('E12a2 return needs a missing file', ex, format('public.review_cet_test_v1(%L,''return'')',t),'choose pass or fail');
+  delete from storage.objects o using public.workflow_files w, public.cet_tests z where z.id=t and w.id=z.file_id and o.name=w.storage_path;
+  perform pg_temp.fails('E12a3 pass without file', ex, format('public.review_cet_test_v1(%L,''pass'')',t),'file is missing');
+  perform pg_temp.call(ex, format('public.review_cet_test_v1(%L,''return'')',t));
+  -- passing early never repeats a date
+  update public.cet_schedules set anchor_date=d+20 where id=sch; update public.cet_tests set due_date=d+20 where id=t;
+  perform pg_temp.call(mk, format('public.submit_cet_evidence_v1(%L,''early'',%s)',t,pg_temp.pdf(mk)));
+  r := pg_temp.call(ex, format('public.review_cet_test_v1(%L,''pass'')',t)); perform pg_temp.want('E12a4 early pass', r->>'next_due_date', (d+20+interval '1 month')::date::text);
+  update public.cet_schedules set frequency='quarterly' where id=sch;
   t := (r->>'next_test_id')::uuid; perform pg_temp.shift(sch,d+6);
   perform pg_temp.call(cm, format('public.set_cet_frequency_v1(%L,''monthly'',''Higher risk'')',sch));
   perform pg_temp.call(mk, format('public.submit_cet_evidence_v1(%L,''q'',%s)',t,pg_temp.pdf(mk)));
@@ -207,6 +226,7 @@ begin
   perform pg_temp.call(hoc, format('public.review_cet_retirement_v1(%L,''approved'')',sch));
   perform pg_temp.want('F5 retired', (select s2.status||' '||count(t2.id) from public.cet_schedules s2 left join public.cet_tests t2 on t2.schedule_id=s2.id and t2.status in ('due','submitted') where s2.id=sch group by s2.status),'retired 0');
 
+  perform pg_temp.fails('F5b retired stays retired', cm, format('public.withdraw_cet_retirement_v1(%L,''x'')',sch),'No retirement request');
   perform pg_temp.want('F6 cancelled test is on record', (select count(*)::text from public.workflow_decisions w join public.cet_tests z on z.id=w.entity_id where z.schedule_id=sch and w.decision='cancelled'),'1');
 
   -- G. Unit without an HOD: Head of Compliance covers the HOD check
@@ -226,9 +246,15 @@ begin
   rc := pg_temp.usr('bu_head','OPS'); perform pg_temp.call(rc, format('public.review_remediation_extension_live_v1(%L,''approved'')',x));
   update public.user_roles set role='compliance_manager', business_unit_id=null where user_id=rc;
   perform pg_temp.fails('G4 role change', rc, format('public.review_remediation_extension_live_v1(%L,''approved'')',x),'already acted');
+  perform pg_temp.fails('G4b other unit withdraws', mk2, format('public.withdraw_remediation_extension_v1(%L,''x'')',x),'only the responsible');
+  perform pg_temp.call(mk, format('public.withdraw_remediation_extension_v1(%L,''No longer needed'')',x));
+  perform pg_temp.want('G4c withdrawn', pg_temp.call(mk, format('public.get_remediation_workflow_v1(%L)',(select action_id from public.remediation_date_extensions where id=x)))#>>'{actions,0,available_actions}','["submit_response", "request_extension"]');
+  a2 := pg_temp.act('OPS'); update public.remediation_actions set due_date=d-100 where id=a2;
+  perform pg_temp.fails('G4d extension to a past date', mk, format('public.request_remediation_extension_live_v1(%L,%L,''x'')',a2,d-50),'must be between');
   -- the old route: no evidence upload, no approval, no closure, no server key
   perform pg_temp.fails('G5 old upload', mk, 'public.register_secure_upload_v1(''{"module_key":"evidence"}'')','sent with the response');
   a2 := pg_temp.act('OPS'); insert into public.evidence_items(action_id,title,uploaded_by) values (a2,'old',mk) returning id into tm;
+  perform pg_temp.want('G5b Compliance is offered the return', pg_temp.call(cm, format('public.get_remediation_workflow_v1(%L)',a2))#>>'{actions,0,available_actions}','["return_old_evidence"]');
   perform pg_temp.fails('G6 old approval', cm, format('public.review_remediation_evidence_live_v1(%L,''approved'')',tm),'only be rejected');
   perform pg_temp.fails('G7 old closure', cm, format('public.verify_remediation_closure_live_v1(%L,''x'')',a2),'HOD and Compliance');
   perform pg_temp.fails('G8 respond before old evidence is returned', mk, format('public.submit_remediation_response_v1(%L,''remediated'',''x'',%s)',a2,pg_temp.pdf(mk)),'Older evidence');
