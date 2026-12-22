@@ -26,6 +26,7 @@ create table if not exists public.control_issues (
   submitted_by uuid,
   created_by uuid not null,
   created_at timestamptz not null default now(),
+  opened_by uuid,
   opened_at timestamptz,
   closed_by uuid,
   closed_at timestamptz,
@@ -62,9 +63,12 @@ begin
   select * into t from public.cet_tests where id=p_test_id for update;
   perform public.require_bu_member(s.business_unit_id);
   if t.status <> 'due' then raise exception 'This CET test is not waiting for evidence'; end if;
-  if nullif(trim(p_note),'') is null then raise exception 'A note is required'; end if;
+  -- Otherwise several future cycles could be passed on the same day.
+  if t.kind = 'cycle' and t.due_date > public.malaysia_today()+30 then
+    raise exception 'Evidence can be sent from % (30 days before the due date)', to_char(t.due_date-30,'DD Mon YYYY'); end if;
+  if public.clean_text(p_note) is null then raise exception 'A note is required'; end if;
   v_file := public.accept_workflow_file(p_file,'cet_test',t.id,s.business_unit_id);
-  update public.cet_tests set status='submitted', note=trim(p_note), file_id=v_file, submitted_by=auth.uid(), submitted_at=now() where id=t.id;
+  update public.cet_tests set status='submitted', note=public.clean_text(p_note), file_id=v_file, submitted_by=auth.uid(), submitted_at=now() where id=t.id;
   perform public.workflow_log('cet_test',t.id,'bu','submitted',p_note,jsonb_build_object('schedule_id',s.id,'due_date',t.due_date));
   return jsonb_build_object('ok',true,'test_id',t.id,'status','submitted');
 end $$;
@@ -80,20 +84,21 @@ begin
   if t.status <> 'submitted' then raise exception 'This CET test is not waiting for review'; end if;
   if v is null or v not in ('pass','fail') then raise exception 'Decision must be pass or fail'; end if;
   if auth.uid() = t.submitted_by then raise exception 'Segregation of duties: you cannot review your own evidence' using errcode='check_violation'; end if;
-  if v = 'fail' then
+  if v = 'pass' then perform public.require_file(t.file_id);
+  else
     perform public.require_comment(p_comment,'fail a CET');
     if v_sev is null or v_sev not in ('low','medium','high','critical') then raise exception 'Choose the severity of the control issue: low, medium, high or critical'; end if;
   end if;
-  update public.cet_tests set status=case v when 'pass' then 'passed' else 'failed' end, reviewed_by=auth.uid(), reviewed_at=now(), review_comment=nullif(trim(p_comment),'') where id=t.id;
+  update public.cet_tests set status=case v when 'pass' then 'passed' else 'failed' end, reviewed_by=auth.uid(), reviewed_at=now(), review_comment=public.clean_text(p_comment) where id=t.id;
   if v = 'pass' and s.status <> 'retired' then
-    -- Next cycle counts from the last normal due date, so a retest or a late test does not move the calendar.
+    -- Counted from the first due date, so late tests, retests and short months never move the calendar.
     select max(c.due_date) into v_due from public.cet_tests c where c.schedule_id=s.id and c.kind='cycle';
-    select (v_due + n * public.cet_interval(s.frequency))::date into v_due from generate_series(1,1200) n
-      where (v_due + n * public.cet_interval(s.frequency))::date > public.malaysia_today() order by n limit 1;
+    select (s.anchor_date + n * public.cet_interval(s.frequency))::date into v_due from generate_series(1,1200) n
+      where (s.anchor_date + n * public.cet_interval(s.frequency))::date > greatest(public.malaysia_today(), v_due) order by n limit 1;
     v_next := public.add_cet_test(s.id,'cycle',v_due);
   elsif v = 'fail' then
     insert into public.control_issues(title,tags,severity,is_repeat,business_unit_id,schedule_id,source_test_id,fail_comment,created_by)
-    values (s.control_title,array['Regulatory','CET fail'],v_sev,exists (select 1 from public.control_issues i where i.schedule_id=s.id),s.business_unit_id,s.id,t.id,trim(p_comment),auth.uid())
+    values (s.control_title,array['Regulatory','CET fail'],v_sev,exists (select 1 from public.control_issues i where i.schedule_id=s.id),s.business_unit_id,s.id,t.id,public.clean_text(p_comment),auth.uid())
     returning * into v_issue;
     perform public.workflow_log('control_issue',v_issue.id,'system','created',p_comment,jsonb_build_object('test_id',t.id,'schedule_id',s.id,'severity',v_sev));
   end if;
@@ -127,14 +132,14 @@ begin
   if not found then raise exception 'CET schedule not found'; end if;
   if s.status <> 'active' then raise exception 'This CET is already retired or waiting for approval'; end if;
   perform public.require_comment(p_reason,'retire a CET');
-  update public.cet_schedules set status='retirement_requested', retirement_reason=trim(p_reason), retirement_requested_by=auth.uid() where id=s.id;
+  update public.cet_schedules set status='retirement_requested', retirement_reason=public.clean_text(p_reason), retirement_requested_by=auth.uid() where id=s.id;
   perform public.workflow_log('cet_schedule',s.id,'compliance','retirement_requested',p_reason);
   return jsonb_build_object('ok',true,'schedule_id',s.id,'status','retirement_requested');
 end $$;
 
 create or replace function public.review_cet_retirement_v1(p_schedule_id uuid, p_decision text, p_comment text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare s public.cet_schedules%rowtype; v text := lower(trim(p_decision));
+declare s public.cet_schedules%rowtype; t public.cet_tests%rowtype; v text := lower(trim(p_decision));
 begin
   perform public.require_app_permission('cet_retire_approve');
   select * into s from public.cet_schedules where id=p_schedule_id for update;
@@ -148,10 +153,27 @@ begin
   else
     if exists (select 1 from public.control_issues i where i.schedule_id=s.id and i.status<>'closed') then raise exception 'Close the open control issue before retiring this CET'; end if;
     update public.cet_schedules set status='retired', retired_by=auth.uid(), retired_at=now() where id=s.id;
-    update public.cet_tests set status='cancelled' where schedule_id=s.id and status in ('due','submitted');
+    for t in update public.cet_tests set status='cancelled' where schedule_id=s.id and status in ('due','submitted') returning * loop
+      perform public.workflow_log('cet_test',t.id,'head_compliance','cancelled','CET retired',jsonb_build_object('schedule_id',s.id,'due_date',t.due_date));
+    end loop;
   end if;
   perform public.workflow_log('cet_schedule',s.id,'head_compliance','retirement_'||v,p_comment);
   return jsonb_build_object('ok',true,'schedule_id',s.id,'status',case v when 'approved' then 'retired' else 'active' end);
+end $$;
+
+-- A request can be withdrawn, for example when the only Head of Compliance raised it and so cannot approve it.
+create or replace function public.withdraw_cet_retirement_v1(p_schedule_id uuid, p_comment text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare s public.cet_schedules%rowtype;
+begin
+  perform public.require_app_permission('cet_complete');
+  select * into s from public.cet_schedules where id=p_schedule_id for update;
+  if not found then raise exception 'CET schedule not found'; end if;
+  if s.status <> 'retirement_requested' then raise exception 'No retirement request is waiting'; end if;
+  perform public.require_comment(p_comment,'withdraw a request');
+  update public.cet_schedules set status='active', retirement_reason=null, retirement_requested_by=null where id=s.id;
+  perform public.workflow_log('cet_schedule',s.id,'compliance','retirement_withdrawn',p_comment);
+  return jsonb_build_object('ok',true,'schedule_id',s.id,'status','active');
 end $$;
 
 -- 2. Control Issues -------------------------------------------------------------------------------------
@@ -163,12 +185,12 @@ begin
   select * into i from public.control_issues where id=p_issue_id for update;
   if not found then raise exception 'Control issue not found'; end if;
   perform public.require_bu_member(i.business_unit_id);
-  if i.status <> 'awaiting_bu' then raise exception 'This control issue is already open'; end if;
-  if nullif(trim(p_root_cause),'') is null then raise exception 'Root cause is required'; end if;
-  if nullif(trim(p_corrective_action),'') is null then raise exception 'Corrective and preventive action is required'; end if;
-  if p_due_date is null or p_due_date < public.malaysia_today() then raise exception 'Target date must be today or later'; end if;
-  update public.control_issues set status='open', root_cause=trim(p_root_cause), corrective_action=trim(p_corrective_action), due_date=p_due_date, opened_at=now(), updated_at=now() where id=i.id;
-  perform public.workflow_log('control_issue',i.id,'bu','opened',p_root_cause,jsonb_build_object('due_date',p_due_date,'corrective_action',trim(p_corrective_action)));
+  if i.status not in ('awaiting_bu','open') then raise exception 'The plan cannot be changed while the fix is under review or closed'; end if;
+  if public.clean_text(p_root_cause) is null then raise exception 'Root cause is required'; end if;
+  if public.clean_text(p_corrective_action) is null then raise exception 'Corrective and preventive action is required'; end if;
+  perform public.require_date(p_due_date, public.malaysia_today(), public.malaysia_today()+730, 'The target date');
+  update public.control_issues set status='open', root_cause=public.clean_text(p_root_cause), corrective_action=public.clean_text(p_corrective_action), due_date=p_due_date, opened_by=auth.uid(), opened_at=coalesce(opened_at,now()), updated_at=now() where id=i.id;
+  perform public.workflow_log('control_issue',i.id,'bu',case when i.status='open' then 'plan_changed' else 'opened' end,p_root_cause,jsonb_build_object('due_date',p_due_date,'previous_due_date',i.due_date,'corrective_action',public.clean_text(p_corrective_action)));
   return jsonb_build_object('ok',true,'issue_id',i.id,'status','open');
 end $$;
 
@@ -181,9 +203,9 @@ begin
   if not found then raise exception 'Control issue not found'; end if;
   perform public.require_bu_member(i.business_unit_id);
   if i.status <> 'open' then raise exception 'This control issue is not waiting for a fix'; end if;
-  if nullif(trim(p_note),'') is null then raise exception 'A note is required'; end if;
+  if public.clean_text(p_note) is null then raise exception 'A note is required'; end if;
   v_file := public.accept_workflow_file(p_file,'control_issue',i.id,i.business_unit_id);
-  update public.control_issues set status='hod_review', fix_note=trim(p_note), file_id=v_file, submitted_by=auth.uid(), updated_at=now() where id=i.id;
+  update public.control_issues set status='hod_review', fix_note=public.clean_text(p_note), file_id=v_file, submitted_by=auth.uid(), updated_at=now() where id=i.id;
   perform public.workflow_log('control_issue',i.id,'bu','fix_submitted',p_note,jsonb_build_object('file_id',v_file));
   return jsonb_build_object('ok',true,'issue_id',i.id,'status','hod_review');
 end $$;
@@ -196,9 +218,9 @@ begin
   select * into i from public.control_issues where id=p_issue_id for update;
   if not found then raise exception 'Control issue not found'; end if;
   if i.status <> 'hod_review' then raise exception 'This control issue is not waiting for the HOD'; end if;
-  perform public.require_hod_check(i.business_unit_id, i.submitted_by);
+  perform public.require_hod_check(i.business_unit_id, i.submitted_by, i.opened_by);
   if v is null or v not in ('verified','returned') then raise exception 'Decision must be verified or returned'; end if;
-  if v = 'returned' then perform public.require_comment(p_comment,'return a fix'); end if;
+  if v = 'returned' then perform public.require_comment(p_comment,'return a fix'); else perform public.require_file(i.file_id); end if;
   update public.control_issues set status=case v when 'verified' then 'compliance_review' else 'open' end, updated_at=now() where id=i.id;
   perform public.workflow_log('control_issue',i.id,'hod',v,p_comment,jsonb_build_object('file_id',i.file_id));
   return jsonb_build_object('ok',true,'issue_id',i.id,'status',case v when 'verified' then 'compliance_review' else 'open' end);
@@ -221,7 +243,8 @@ begin
     perform public.require_comment(p_comment,'reject a fix');
     update public.control_issues set status='open', updated_at=now() where id=i.id;
   else
-    if v_due < public.malaysia_today() then raise exception 'The retest date must be today or later'; end if;
+    perform public.require_file(i.file_id);
+    perform public.require_date(v_due, public.malaysia_today(), public.malaysia_today()+90, 'The retest date');
     update public.control_issues set status='closed', closed_by=auth.uid(), closed_at=now(), updated_at=now() where id=i.id;
     if i.schedule_id is not null then v_test := public.add_cet_test(i.schedule_id,'retest',v_due); end if;
   end if;
@@ -253,10 +276,11 @@ begin
             'review_comment',t.review_comment,'file',public.workflow_file_json(t.file_id),'trail',public.workflow_trail('cet_test',t.id)) order by t.test_no desc),'[]'::jsonb)
             from (select * from public.cet_tests x where x.schedule_id=s.id order by x.test_no desc limit 12) t),
         'available_actions',(select coalesce(jsonb_agg(n),'[]'::jsonb) from (
-            select 'submit_evidence' n where v_scoped and cur.status='due'
+            select 'submit_evidence' n where v_scoped and cur.status='due' and (cur.kind='retest' or cur.due_date<=public.malaysia_today()+30)
             union all select 'review_test' where cur.status='submitted' and v_role in ('compliance_executive','compliance_manager','head_compliance') and cur.submitted_by<>v_me
             union all select 'set_frequency' where s.status<>'retired' and v_role in ('compliance_manager','head_compliance')
             union all select 'request_retirement' where s.status='active' and v_role in ('compliance_manager','head_compliance')
+            union all select 'withdraw_retirement' where s.status='retirement_requested' and v_role in ('compliance_manager','head_compliance')
             union all select 'review_retirement' where s.status='retirement_requested' and v_role='head_compliance' and s.retirement_requested_by<>v_me) a)) j
       from public.cet_schedules s join public.business_units b on b.id=s.business_unit_id
       left join public.regulatory_clauses c on c.id=s.regulatory_clause_id left join public.regulatory_documents d on d.id=c.document_id
@@ -285,9 +309,10 @@ begin
         'trail',public.workflow_trail('control_issue',i.id),
         'available_actions',(select coalesce(jsonb_agg(n),'[]'::jsonb) from (
             select 'open_issue' n where v_scoped and i.status='awaiting_bu'
+            union all select 'change_plan' where v_scoped and i.status='open'
             union all select 'submit_fix' where v_scoped and i.status='open'
-            union all select 'hod_review' where i.status='hod_review' and public.can_hod_check(i.business_unit_id,i.submitted_by)
-            union all select 'compliance_review' where i.status='compliance_review' and v_role in ('compliance_manager','head_compliance') and not exists (select 1 from public.workflow_decisions w
+            union all select 'hod_review' where i.status='hod_review' and public.can_hod_check(i.business_unit_id,i.submitted_by,i.opened_by)
+            union all select 'compliance_review' where i.status='compliance_review' and v_role in ('compliance_manager','head_compliance') and i.submitted_by<>v_me and not exists (select 1 from public.workflow_decisions w
                where w.entity_type='control_issue' and w.entity_id=i.id and w.step='hod' and w.actor_user_id=v_me and w.metadata->>'file_id'=i.file_id::text)) a)) j
       from public.control_issues i join public.business_units b on b.id=i.business_unit_id
       left join public.cet_schedules s on s.id=i.schedule_id left join public.regulatory_clauses c on c.id=s.regulatory_clause_id left join public.regulatory_documents d on d.id=c.document_id
@@ -295,12 +320,12 @@ begin
 end $$;
 
 revoke all on function public.issue_ref(bigint), public.add_cet_test(uuid,text,date), public.submit_cet_evidence_v1(uuid,text,jsonb), public.review_cet_test_v1(uuid,text,text,text),
-  public.set_cet_frequency_v1(uuid,text,text), public.request_cet_retirement_v1(uuid,text), public.review_cet_retirement_v1(uuid,text,text),
+  public.set_cet_frequency_v1(uuid,text,text), public.request_cet_retirement_v1(uuid,text), public.review_cet_retirement_v1(uuid,text,text), public.withdraw_cet_retirement_v1(uuid,text),
   public.open_control_issue_v1(uuid,text,text,date), public.submit_control_issue_fix_v1(uuid,text,jsonb), public.review_control_issue_hod_v1(uuid,text,text),
   public.review_control_issue_compliance_v1(uuid,text,text,date), public.get_cet_cycle_workspace_v1(), public.get_control_issues_v1()
   from public, anon, authenticated, service_role;
 grant execute on function public.submit_cet_evidence_v1(uuid,text,jsonb), public.review_cet_test_v1(uuid,text,text,text),
-  public.set_cet_frequency_v1(uuid,text,text), public.request_cet_retirement_v1(uuid,text), public.review_cet_retirement_v1(uuid,text,text),
+  public.set_cet_frequency_v1(uuid,text,text), public.request_cet_retirement_v1(uuid,text), public.review_cet_retirement_v1(uuid,text,text), public.withdraw_cet_retirement_v1(uuid,text),
   public.open_control_issue_v1(uuid,text,text,date), public.submit_control_issue_fix_v1(uuid,text,jsonb), public.review_control_issue_hod_v1(uuid,text,text),
   public.review_control_issue_compliance_v1(uuid,text,text,date), public.get_cet_cycle_workspace_v1(), public.get_control_issues_v1() to authenticated;
 

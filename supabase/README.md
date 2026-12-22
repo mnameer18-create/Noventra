@@ -45,4 +45,4 @@ Reminder automation inside the database, built to replace the n8n Reminder workf
 - `038`: BU response with PDF, HOD check, Compliance review (reject, verified, verified with CET), three-step extension chain, append-only decision trail, reviewers can open evidence, submitted files cannot be deleted.
 - `039`: CET cycle, Control Issues created by a failed CET, retest after closure, CET retirement approved by the Head of Compliance.
 - Frontend calls: `docs/BACKEND_CONTRACT_V8.md`. Tests: `tests/compliance_workflow_v8.sql` (runs in CI).
-- Applying `038` changes the current screens in one way: an extension needs three approvals (HOD, Compliance Manager, Head of Compliance) instead of one. Apply `039` with the new CET screen, because it shows the CET page to BU users.
+- **Apply `038` and `039` to a live environment only together with the new Remediation and CET screens.** They close the older route on purpose: evidence through the n8n upload, one-step approval and one-step closure are refused, and an extension needs three approvals. Older evidence still waiting is rejected by Compliance and sent again by the BU.

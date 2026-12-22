@@ -28,3 +28,6 @@ q -f supabase/rollback/036_037_restore_n8n_reminders.sql
 q -f tests/ci/upgrade_3_after_rollback.sql; echo "PASS rollback"
 apply supabase/migrations/037_*.sql
 q -f tests/ci/upgrade_4_forward_again.sql; echo "PASS forward again"
+q -f tests/ci/upgrade_5_before_038.sql
+for n in 1 2; do apply supabase/migrations/038_*.sql; apply supabase/migrations/039_*.sql; done   # twice: must be re-runnable
+q -f tests/ci/upgrade_6_after_038.sql; echo "PASS 038-039 on existing data"

@@ -5,7 +5,8 @@
 --   * If the maker is the HOD, or the unit has no other active HOD, the Head of Compliance does the HOD check.
 --   * One append-only decision trail for every workflow step, plus the audit log.
 --   * Evidence files: reviewers can open them; a submitted file can no longer be deleted by its uploader.
--- The older evidence review and closure calls keep working for actions that never used the new response step.
+-- The older one-step route is closed: old evidence can only be returned to the BU, which then uses the new steps.
+-- So on a live environment, apply this together with the new Remediation screen.
 begin;
 
 -- 1. Shared: decision trail and evidence files -------------------------------------------------
@@ -67,8 +68,21 @@ create index if not exists remediation_submissions_evidence_idx on public.remedi
 alter table public.remediation_date_extensions
   add column if not exists stage text not null default 'hod',
   add column if not exists pd_effective_date date,
-  add column if not exists past_effective_date boolean not null default false;
+  add column if not exists past_effective_date boolean;   -- null = the policy document has no effective date
 update public.remediation_date_extensions set stage = 'done' where status <> 'pending';
+update public.remediation_date_extensions x set pd_effective_date = d.effective_date, past_effective_date = x.requested_due_date > d.effective_date
+  from public.remediation_actions a join public.gap_assessment_findings f on f.id=a.finding_id
+  join public.regulatory_clauses c on c.id=f.regulatory_clause_id join public.regulatory_documents d on d.id=c.document_id
+ where a.id = x.action_id and x.status = 'pending' and x.pd_effective_date is null;
+alter table public.remediation_date_extensions drop constraint if exists remediation_date_extensions_status_check;
+alter table public.remediation_date_extensions add constraint remediation_date_extensions_status_check
+  check (status in ('pending','approved','rejected','cancelled'));
+-- Nobody may review a request with no recorded requester, so it would block the action for good.
+with x as (update public.remediation_date_extensions set status='cancelled', stage='done', reviewed_at=now(),
+    reviewer_comment='Cancelled by migration 038: the requester was not recorded. Please request again.'
+  where status='pending' and requested_by is null returning id, action_id)
+insert into public.audit_events(actor_type,action,entity_type,entity_id,module_key,metadata)
+select 'system','remediation_extension_cancelled','remediation_date_extension',x.id::text,'compliance',jsonb_build_object('action_id',x.action_id,'source','migration 038') from x;
 alter table public.remediation_date_extensions drop constraint if exists remediation_date_extensions_stage_check;
 alter table public.remediation_date_extensions add constraint remediation_date_extensions_stage_check
   check (stage in ('hod','compliance','head_compliance','done'));
@@ -81,6 +95,7 @@ create table if not exists public.cet_schedules (
   finding_id uuid references public.gap_assessment_findings(id),
   source_action_id uuid references public.remediation_actions(id),
   business_unit_id uuid not null references public.business_units(id),
+  anchor_date date not null,   -- first due date; every cycle is counted from it, so month ends stay month ends
   frequency text not null check (frequency in ('monthly','quarterly','half_yearly','yearly')),
   status text not null default 'active' check (status in ('active','retirement_requested','retired')),
   created_by uuid not null,
@@ -130,41 +145,52 @@ insert into public.role_permissions(role, permission) values
   ('bu_head','hod_verify'),('head_compliance','hod_verify'),
   ('bu_head','evidence_upload'),('bu_head','extension_request'),('bu_head','extension_review')
 on conflict do nothing;
+delete from public.role_permissions where role='compliance_executive' and permission='extension_request';  -- the BU asks for extensions (DEC-006)
 
 -- 4. Helpers --------------------------------------------------------------------------------------
 create or replace function public.malaysia_today()
 returns date language sql stable set search_path = '' as $$ select (now() at time zone 'Asia/Kuala_Lumpur')::date $$;
 
+-- Text without surrounding spaces, tabs or line breaks; null when nothing is left.
+create or replace function public.clean_text(p text)
+returns text language sql immutable set search_path = '' as $$ select nullif(regexp_replace(p,'^\s+|\s+$','','g'),'') $$;
+
+create or replace function public.require_date(p_date date, p_min date, p_max date, p_what text)
+returns void language plpgsql immutable set search_path = '' as $$
+begin if p_date is null or p_date < p_min or p_date > p_max then
+  raise exception '% must be between % and %', p_what, to_char(p_min,'DD Mon YYYY'), to_char(p_max,'DD Mon YYYY'); end if; end $$;
+
 create or replace function public.workflow_log(p_type text, p_id uuid, p_step text, p_decision text, p_comment text, p_meta jsonb default '{}'::jsonb)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.workflow_decisions(entity_type,entity_id,step,decision,comment,actor_user_id,actor_role,metadata)
-  values (p_type,p_id,p_step,p_decision,nullif(trim(p_comment),''),auth.uid(),public.current_app_role(),coalesce(p_meta,'{}'::jsonb));
+  values (p_type,p_id,p_step,p_decision,public.clean_text(p_comment),auth.uid(),public.current_app_role(),coalesce(p_meta,'{}'::jsonb));
   insert into public.audit_events(actor_user_id,actor_type,action,entity_type,entity_id,module_key,after_state,metadata)
   values (auth.uid(),'user',p_type||'_'||p_step||'_'||p_decision,p_type,p_id::text,'compliance',
-    jsonb_build_object('step',p_step,'decision',p_decision,'comment',nullif(trim(p_comment),'')),coalesce(p_meta,'{}'::jsonb));
+    jsonb_build_object('step',p_step,'decision',p_decision,'comment',public.clean_text(p_comment)),coalesce(p_meta,'{}'::jsonb));
 end $$;
 
 create or replace function public.require_comment(p_comment text, p_what text)
 returns void language plpgsql immutable set search_path = '' as $$
-begin if nullif(trim(p_comment),'') is null then raise exception 'A comment is required to %', p_what; end if; end $$;
+begin if public.clean_text(p_comment) is null then raise exception 'A comment is required to %', p_what; end if; end $$;
 
--- True when the caller may do the HOD check for this unit and maker.
-create or replace function public.can_hod_check(p_bu uuid, p_maker uuid)
+-- True when the caller may do the HOD check: the unit's HOD, but never the maker or (for issues) the author of the plan.
+-- The Head of Compliance covers it only when the unit has no other active HOD.
+create or replace function public.can_hod_check(p_bu uuid, p_maker uuid, p_author uuid default null)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select coalesce((select r.user_id <> p_maker and case r.role
+  select coalesce((select r.user_id <> p_maker and r.user_id is distinct from p_author and case r.role
       when 'bu_head' then r.business_unit_id = p_bu
       when 'head_compliance' then not exists (select 1 from public.user_roles h where h.role='bu_head' and h.is_active
-                                               and h.business_unit_id = p_bu and h.user_id <> p_maker)
+                                               and h.business_unit_id = p_bu and h.user_id <> p_maker and h.user_id is distinct from p_author)
       else false end
     from public.user_roles r where r.user_id = auth.uid() and r.is_active), false)
 $$;
 
-create or replace function public.require_hod_check(p_bu uuid, p_maker uuid)
+create or replace function public.require_hod_check(p_bu uuid, p_maker uuid, p_author uuid default null)
 returns void language plpgsql stable security definer set search_path = '' as $$
 begin
-  if auth.uid() = p_maker then raise exception 'Segregation of duties: you cannot check your own work' using errcode='check_violation'; end if;
-  if not public.can_hod_check(p_bu, p_maker) then
+  if auth.uid() = p_maker or auth.uid() = p_author then raise exception 'Segregation of duties: you cannot check your own work' using errcode='check_violation'; end if;
+  if not public.can_hod_check(p_bu, p_maker, p_author) then
     raise exception 'Access denied: this step belongs to the HOD of the Business Unit (or the Head of Compliance when there is no other active HOD)' using errcode='insufficient_privilege';
   end if;
 end $$;
@@ -178,7 +204,7 @@ begin
   end if;
 end $$;
 
--- Records an uploaded PDF against a workflow item. The type and size come from storage, not from the browser.
+-- Records an uploaded PDF against a workflow item. The type is the one storage recorded at upload; the file's content is not inspected.
 create or replace function public.accept_workflow_file(p_file jsonb, p_type text, p_id uuid, p_bu uuid)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare v_path text := nullif(trim(p_file->>'storage_path'),''); v_name text := nullif(trim(p_file->>'file_name'),''); v_meta jsonb; v_id uuid;
@@ -197,6 +223,14 @@ begin
   exception when unique_violation then raise exception 'This file has already been submitted';
   end;
   return v_id;
+end $$;
+
+-- A file can still be deleted in the instant before its submission is saved, so every approval checks that it is there.
+create or replace function public.require_file(p_file uuid)
+returns void language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.workflow_files f join storage.objects o on o.bucket_id='noventra-compliance-files' and o.name=f.storage_path where f.id=p_file) then
+    raise exception 'The evidence file is missing. Return this item so that the Business Unit can send it again'; end if;
 end $$;
 
 create or replace function public.workflow_trail(p_type text, p_id uuid)
@@ -231,10 +265,12 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 create or replace function public.is_submitted_file(p_path text)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.workflow_files f where f.storage_path = p_path)
+  -- Answers only for the caller's own folder.
+  select split_part(p_path,'/',1) = auth.uid()::text and (
+         exists (select 1 from public.workflow_files f where f.storage_path = p_path)
       or exists (select 1 from public.evidence_items e where e.storage_path = p_path)
       or exists (select 1 from public.cet_evidence_items c where c.storage_path = p_path)
-      or exists (select 1 from public.secure_upload_jobs j where j.storage_path = p_path and j.status <> 'failed')
+      or exists (select 1 from public.secure_upload_jobs j where j.storage_path = p_path and j.status <> 'failed'))
 $$;
 drop policy if exists noventra_evidence_select_scoped on storage.objects;
 create policy noventra_evidence_select_scoped on storage.objects for select to authenticated
@@ -254,21 +290,23 @@ begin
   perform public.require_bu_member(a.owner_business_unit_id);
   if a.status in ('closed','cancelled') then raise exception 'This action is already closed'; end if;
   if v_type is null or v_type not in ('remediated','claimed_compliant') then raise exception 'Choose remediated or claimed_compliant'; end if;
-  if nullif(trim(p_note),'') is null then raise exception 'A note is required'; end if;
-  if exists (select 1 from public.remediation_submissions s where s.action_id=a.id and s.stage in ('hod_review','compliance_review'))
-     or exists (select 1 from public.evidence_items e where e.action_id=a.id and e.review_status='pending_review') then
+  if public.clean_text(p_note) is null then raise exception 'A note is required'; end if;
+  if exists (select 1 from public.remediation_submissions s where s.action_id=a.id and s.stage in ('hod_review','compliance_review')) then
     raise exception 'A response for this action is already under review';
+  end if;
+  if exists (select 1 from public.evidence_items e where e.action_id=a.id and e.review_status='pending_review' and e.uploaded_by is not null) then
+    raise exception 'Older evidence is waiting: Compliance must return it first';
   end if;
   if exists (select 1 from public.remediation_date_extensions x where x.action_id=a.id and x.status='pending') then
     raise exception 'An extension request is still open for this action';
   end if;
   v_file := public.accept_workflow_file(p_file,'remediation_action',a.id,a.owner_business_unit_id);
   insert into public.evidence_items(action_id,finding_id,evidence_type,title,description,file_name,storage_path,evidence_date,uploaded_by,review_status,submitted_at,metadata)
-  select a.id,a.finding_id,'document',f.file_name,trim(p_note),f.file_name,f.storage_path,public.malaysia_today(),auth.uid(),'pending_review',now(),'{"source":"workflow_v8"}'
+  select a.id,a.finding_id,'document',f.file_name,public.clean_text(p_note),f.file_name,f.storage_path,public.malaysia_today(),auth.uid(),'pending_review',now(),'{"source":"workflow_v8"}'
     from public.workflow_files f where f.id=v_file returning id into v_ev;
   select coalesce(max(round_no),0)+1 into v_round from public.remediation_submissions where action_id=a.id;
   insert into public.remediation_submissions(action_id,round_no,response_type,note,file_id,evidence_id,submitted_by)
-  values (a.id,v_round,v_type,trim(p_note),v_file,v_ev,auth.uid()) returning id into v_id;
+  values (a.id,v_round,v_type,public.clean_text(p_note),v_file,v_ev,auth.uid()) returning id into v_id;
   update public.remediation_actions set status='pending_validation', submitted_for_validation_at=now(), submitted_by=auth.uid(),
     completion_percent=100, updated_at=now() where id=a.id;
   perform public.workflow_log('remediation_submission',v_id,'bu','submitted',p_note,jsonb_build_object('action_id',a.id,'round',v_round,'response_type',v_type));
@@ -284,14 +322,16 @@ begin
   if not found then raise exception 'Response not found'; end if;
   select * into a from public.remediation_actions where id=s.action_id for update;
   perform public.require_hod_check(a.owner_business_unit_id, s.submitted_by);
+  if a.status in ('closed','cancelled') then raise exception 'This action is already closed'; end if;
   if s.stage <> 'hod_review' then raise exception 'This response is not waiting for the HOD'; end if;
   if v is null or v not in ('verified','returned') then raise exception 'Decision must be verified or returned'; end if;
   if v = 'returned' then
     perform public.require_comment(p_comment,'return a response');
     update public.remediation_submissions set stage='returned', completed_at=now() where id=s.id;
-    update public.evidence_items set review_status='rejected', reviewed_by=auth.uid(), reviewed_at=now(), reviewer_comment=trim(p_comment) where id=s.evidence_id;
+    update public.evidence_items set review_status='rejected', reviewed_by=auth.uid(), reviewed_at=now(), reviewer_comment=public.clean_text(p_comment) where id=s.evidence_id;
     update public.remediation_actions set status='returned', updated_at=now() where id=a.id;
   else
+    perform public.require_file(s.file_id);
     update public.remediation_submissions set stage='compliance_review' where id=s.id;
     update public.remediation_actions set updated_at=now() where id=a.id;
   end if;
@@ -301,19 +341,19 @@ end $$;
 
 create or replace function public.create_cet_schedule(p_action public.remediation_actions, p_frequency text, p_first_due date)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare v_id uuid; v_clause uuid; v_due date := coalesce(p_first_due, (public.malaysia_today() + public.cet_interval(p_frequency))::date);
+declare v_id uuid; v_clause uuid; v_today date := public.malaysia_today(); v_max date := (public.malaysia_today() + public.cet_interval(p_frequency))::date; v_due date := coalesce(p_first_due, v_max);
 begin
   if p_frequency is null or p_frequency not in ('monthly','quarterly','half_yearly','yearly') then
     raise exception 'Choose a CET frequency: monthly, quarterly, half_yearly or yearly';
   end if;
-  if v_due <= public.malaysia_today() then raise exception 'The first CET due date must be after today'; end if;
+  perform public.require_date(v_due, v_today+1, v_max, 'The first CET due date');
   if p_action.owner_business_unit_id is null then raise exception 'The action has no Business Unit, so CET cannot be scheduled'; end if;
   select f.regulatory_clause_id into v_clause from public.gap_assessment_findings f where f.id=p_action.finding_id;
   if exists (select 1 from public.cet_schedules s where s.regulatory_clause_id=v_clause and s.business_unit_id=p_action.owner_business_unit_id and s.status<>'retired') then
     raise exception 'CET is already running for this clause and Business Unit; choose verified instead';
   end if;
-  insert into public.cet_schedules(control_title,regulatory_clause_id,finding_id,source_action_id,business_unit_id,frequency,created_by)
-  values (p_action.action_title,v_clause,p_action.finding_id,p_action.id,p_action.owner_business_unit_id,p_frequency,auth.uid()) returning id into v_id;
+  insert into public.cet_schedules(control_title,regulatory_clause_id,finding_id,source_action_id,business_unit_id,anchor_date,frequency,created_by)
+  values (p_action.action_title,v_clause,p_action.finding_id,p_action.id,p_action.owner_business_unit_id,v_due,p_frequency,auth.uid()) returning id into v_id;
   insert into public.cet_tests(schedule_id,test_no,due_date) values (v_id,1,v_due);
   perform public.workflow_log('cet_schedule',v_id,'compliance','scheduled',null,jsonb_build_object('action_id',p_action.id,'frequency',p_frequency,'first_due',v_due));
   return v_id;
@@ -335,15 +375,17 @@ begin
   end if;
   if v <> 'verified_cet' and (p_cet_frequency is not null or p_cet_first_due is not null) then raise exception 'A CET frequency only applies to verified_cet'; end if;
   select * into a from public.remediation_actions where id=s.action_id for update;
+  if a.status in ('closed','cancelled') then raise exception 'This action is already closed'; end if;
   if v = 'rejected' then
     perform public.require_comment(p_comment,'reject a response');
-    update public.evidence_items set review_status='rejected', reviewed_by=auth.uid(), reviewed_at=now(), reviewer_comment=trim(p_comment) where id=s.evidence_id;
+    update public.evidence_items set review_status='rejected', reviewed_by=auth.uid(), reviewed_at=now(), reviewer_comment=public.clean_text(p_comment) where id=s.evidence_id;
     update public.remediation_actions set status='returned', updated_at=now() where id=a.id;
   else
+    perform public.require_file(s.file_id);
     if v = 'verified_cet' then v_sched := public.create_cet_schedule(a, lower(trim(p_cet_frequency)), p_cet_first_due); end if;
-    update public.evidence_items set review_status='approved', reviewed_by=auth.uid(), reviewed_at=now(), reviewer_comment=nullif(trim(p_comment),'') where id=s.evidence_id;
+    update public.evidence_items set review_status='approved', reviewed_by=auth.uid(), reviewed_at=now(), reviewer_comment=public.clean_text(p_comment) where id=s.evidence_id;
     update public.remediation_actions set status='closed', validated_at=now(), validated_by=auth.uid(), closed_at=now(),
-      closure_comment=nullif(trim(p_comment),''), updated_at=now() where id=a.id;
+      closure_comment=public.clean_text(p_comment), updated_at=now() where id=a.id;
     update public.gap_assessment_findings set status='remediated', updated_at=now() where id=a.finding_id;
   end if;
   update public.remediation_submissions set stage=v, completed_at=now() where id=s.id;
@@ -354,20 +396,25 @@ end $$;
 -- 7. Extension chain (same call names as before, so the current screens keep working) ---------------------
 create or replace function public.request_remediation_extension_live_v1(p_action_id uuid, p_requested_due_date date, p_reason text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare v jsonb; v_eff date; v_id uuid;
+declare v jsonb; v_eff date; v_id uuid; a public.remediation_actions%rowtype;
 begin
   perform public.require_app_permission('extension_request');
-  perform public.require_action_in_scope(p_action_id);
+  select * into a from public.remediation_actions where id=p_action_id for update;   -- same lock as submitting a response
+  if not found then raise exception 'Remediation action not found'; end if;
+  perform public.require_bu_member(a.owner_business_unit_id);
+  if a.status in ('closed','cancelled') then raise exception 'This action is already closed'; end if;
+  if public.clean_text(p_reason) is null then raise exception 'Extension reason is required'; end if;
+  perform public.require_date(p_requested_due_date, coalesce(a.revised_due_date,a.due_date)+1, public.malaysia_today()+1095, 'The requested date');
   if exists (select 1 from public.remediation_submissions s where s.action_id=p_action_id and s.stage in ('hod_review','compliance_review')) then
     raise exception 'A response for this action is already under review';
   end if;
   v := public.request_remediation_extension_v1(p_action_id, p_requested_due_date, p_reason, auth.uid());
   v_id := (v->>'extension_id')::uuid;
-  select d.effective_date into v_eff from public.remediation_actions a join public.gap_assessment_findings f on f.id=a.finding_id
-    join public.regulatory_clauses c on c.id=f.regulatory_clause_id join public.regulatory_documents d on d.id=c.document_id where a.id=p_action_id;
-  update public.remediation_date_extensions set stage='hod', pd_effective_date=v_eff, past_effective_date=coalesce(p_requested_due_date > v_eff,false) where id=v_id;
+  select d.effective_date into v_eff from public.gap_assessment_findings f
+    join public.regulatory_clauses c on c.id=f.regulatory_clause_id join public.regulatory_documents d on d.id=c.document_id where f.id=a.finding_id;
+  update public.remediation_date_extensions set stage='hod', pd_effective_date=v_eff, past_effective_date=(p_requested_due_date > v_eff) where id=v_id;
   perform public.workflow_log('remediation_extension',v_id,'bu','requested',p_reason,jsonb_build_object('action_id',p_action_id,'requested_due_date',p_requested_due_date));
-  return v || jsonb_build_object('stage','hod','past_effective_date',coalesce(p_requested_due_date > v_eff,false),'pd_effective_date',v_eff);
+  return v || jsonb_build_object('stage','hod','past_effective_date',p_requested_due_date > v_eff,'pd_effective_date',v_eff);
 end $$;
 
 create or replace function public.review_remediation_extension_live_v1(p_extension_id uuid, p_decision text, p_comment text default null)
@@ -383,6 +430,10 @@ begin
   if v is null or v not in ('approved','rejected') then raise exception 'Decision must be approved or rejected'; end if;
   if x.requested_by is null then raise exception 'Segregation of duties: the requester is not recorded' using errcode='check_violation'; end if;
   if auth.uid() = x.requested_by then raise exception 'Segregation of duties: the requester cannot review their own work' using errcode='check_violation'; end if;
+  -- One person decides one step. The only exception: the Head of Compliance who covered a missing HOD still gives the final approval.
+  if exists (select 1 from public.workflow_decisions d where d.entity_type='remediation_extension' and d.entity_id=x.id and d.actor_user_id=auth.uid()
+       and not (d.step='hod' and d.actor_role='head_compliance' and x.stage='head_compliance')) then
+    raise exception 'Segregation of duties: you already acted on this extension' using errcode='check_violation'; end if;
   if x.stage = 'hod' then
     if not public.can_hod_check(a.owner_business_unit_id, x.requested_by) then
       raise exception 'This extension is waiting for the HOD of the Business Unit' using errcode='insufficient_privilege'; end if;
@@ -409,25 +460,43 @@ begin
     'effective_due_date',(select coalesce(revised_due_date,due_date) from public.remediation_actions where id=a.id));
 end $$;
 
--- 8. The older one-step calls cannot be used to skip the HOD -----------------------------------------------
+-- 8. The older one-step route is closed (DEC-001, DEC-007) ---------------------------------------------------
 create or replace function public.review_remediation_evidence_live_v1(p_evidence_id uuid, p_decision text, p_comment text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 begin
   perform public.require_app_permission('evidence_review');
-  if exists (select 1 from public.remediation_submissions s where s.evidence_id=p_evidence_id) then
-    raise exception 'This evidence follows the HOD and Compliance review steps';
+  if exists (select 1 from public.remediation_submissions s where s.evidence_id=p_evidence_id)
+     or exists (select 1 from public.evidence_items e join public.remediation_submissions s on s.action_id=e.action_id
+                 where e.id=p_evidence_id and s.stage in ('hod_review','compliance_review')) then
+    raise exception 'This action follows the HOD and Compliance review steps';
   end if;
-  return public.review_remediation_evidence_v1(p_evidence_id, p_decision, p_comment, auth.uid());
+  if lower(trim(p_decision)) is distinct from 'rejected' then
+    raise exception 'Older evidence can only be rejected. The Business Unit then responds again so that the HOD can check it';
+  end if;
+  perform public.require_comment(p_comment,'reject evidence');
+  return public.review_remediation_evidence_v1(p_evidence_id, 'rejected', p_comment, auth.uid());
 end $$;
 create or replace function public.verify_remediation_closure_live_v1(p_action_id uuid, p_comment text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 begin
   perform public.require_app_permission('closure_verify');
-  if exists (select 1 from public.remediation_submissions s where s.action_id=p_action_id) then
-    raise exception 'This action follows the HOD and Compliance review steps';
-  end if;
-  return public.verify_remediation_closure_v1(p_action_id, p_comment, auth.uid());
+  raise exception 'Actions are closed through the HOD and Compliance review steps';
 end $$;
+create or replace function public.register_secure_upload_v1(p_payload jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_module text := lower(coalesce(trim(p_payload->>'module_key'),''));
+begin
+  if v_module = 'regulatory' then perform public.require_app_permission('regulatory_upload');
+  elsif v_module = 'internal' then perform public.require_app_permission('internal_upload');
+  elsif v_module = 'evidence' then raise exception 'Evidence is now sent with the response on the Remediation page';
+  else raise exception 'Invalid upload module';
+  end if;
+  return public.register_secure_upload_core_v1(p_payload);
+end $$;
+-- The server key (n8n) could submit, approve, extend and close with any reviewer name.
+revoke all on function public.submit_remediation_evidence_v1(jsonb), public.review_remediation_evidence_v1(uuid,text,text,uuid),
+  public.request_remediation_extension_v1(uuid,date,text,uuid), public.review_remediation_extension_v1(uuid,text,text,uuid),
+  public.verify_remediation_closure_v1(uuid,text,uuid) from public, anon, authenticated, service_role;
 
 -- 9. Read model for the Remediation screen ---------------------------------------------------------------------
 create or replace function public.get_remediation_workflow_v1(p_action_id uuid default null)
@@ -464,12 +533,14 @@ begin
               from public.remediation_date_extensions e where e.action_id=a.id),'[]'::jsonb),
           'available_actions',(select coalesce(jsonb_agg(n),'[]'::jsonb) from (
               select 'submit_response' n where v_scoped and a.status not in ('closed','cancelled') and cur.id is null and x.id is null
-                 and not exists (select 1 from public.evidence_items ev where ev.action_id=a.id and ev.review_status='pending_review')
+                 and not exists (select 1 from public.evidence_items ev where ev.action_id=a.id and ev.review_status='pending_review' and ev.uploaded_by is not null)
               union all select 'request_extension' where v_scoped and a.status not in ('closed','cancelled') and cur.id is null and x.id is null
               union all select 'hod_review' where cur.stage='hod_review' and public.can_hod_check(a.owner_business_unit_id,cur.submitted_by)
-              union all select 'compliance_review' where cur.stage='compliance_review' and v_role in ('compliance_manager','head_compliance')
+              union all select 'compliance_review' where cur.stage='compliance_review' and v_role in ('compliance_manager','head_compliance') and cur.submitted_by<>v_me
                  and not exists (select 1 from public.workflow_decisions w where w.entity_type='remediation_submission' and w.entity_id=cur.id and w.step='hod' and w.actor_user_id=v_me)
-              union all select 'extension_review' where x.requested_by is not null and x.requested_by<>v_me and (
+              union all select 'extension_review' where x.requested_by is not null and x.requested_by<>v_me
+                 and not exists (select 1 from public.workflow_decisions w where w.entity_type='remediation_extension' and w.entity_id=x.id and w.actor_user_id=v_me
+                   and not (w.step='hod' and w.actor_role='head_compliance' and x.stage='head_compliance')) and (
                  (x.stage='hod' and public.can_hod_check(a.owner_business_unit_id,x.requested_by)) or (x.stage='compliance' and v_role='compliance_manager')
                  or (x.stage='head_compliance' and v_role='head_compliance'))) t)) j
       from public.remediation_actions a
@@ -484,7 +555,7 @@ begin
 end $$;
 
 revoke all on function public.workflow_decisions_guard(), public.malaysia_today(), public.workflow_log(text,uuid,text,text,text,jsonb), public.require_comment(text,text),
-  public.can_hod_check(uuid,uuid), public.require_hod_check(uuid,uuid), public.require_bu_member(uuid), public.accept_workflow_file(jsonb,text,uuid,uuid),
+  public.can_hod_check(uuid,uuid,uuid), public.require_hod_check(uuid,uuid,uuid), public.clean_text(text), public.require_file(uuid), public.require_date(date,date,date,text), public.require_bu_member(uuid), public.accept_workflow_file(jsonb,text,uuid,uuid),
   public.workflow_trail(text,uuid), public.workflow_file_json(uuid), public.cet_interval(text), public.can_read_evidence_file(text), public.is_submitted_file(text),
   public.create_cet_schedule(public.remediation_actions,text,date),
   public.submit_remediation_response_v1(uuid,text,text,jsonb), public.review_remediation_hod_v1(uuid,text,text),
