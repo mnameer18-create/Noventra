@@ -1,6 +1,6 @@
 # Supabase
 
-Project: `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, region ap-northeast-1). This is currently the only environment.
+Projects: Live/Staging `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, ap-northeast-1) and Dev `noventra-dev` (ref `voqqwowlkxpokbhjpfsv`, ap-southeast-1).
 
 ## migrations/
 Ordered SQL files `001`–`037`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–037 are Dev-first and not yet on Live. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
