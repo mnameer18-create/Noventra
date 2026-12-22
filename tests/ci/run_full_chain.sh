@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# 1. Applies every migration to an empty database and runs the automation tests.
+# 2. Second database: upgrade from 035 with reminders sent by the old engine, then rollback, then forward again.
+# Uses the standard PG* environment variables and creates two databases.
+# NO_PGVECTOR=1 replaces vector columns with text (local use only).
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+q() { PGOPTIONS="-c client_min_messages=warning" psql -X -q -v ON_ERROR_STOP=1 "$@" >/dev/null; }
+apply() {
+  local sql; sql="$(sed -E '/create extension if not exists pg_cron/d' "$1")"
+  if [ "${NO_PGVECTOR:-}" = 1 ]; then
+    sql="$(printf '%s' "$sql" | sed -E '/create extension if not exists vector/d; s/extensions\.vector(\([0-9]+\))?/text/g; /regulatory_chunks_embedding_hnsw_idx/,/;/d; s/c\.embedding <=> query_embedding/length(c.embedding)/g')"
+  fi
+  printf '%s' "$sql" | PGOPTIONS="-c search_path=public,extensions -c client_min_messages=warning" psql -X -q -v ON_ERROR_STOP=1 >/dev/null || { echo "FAILED $1"; exit 1; }
+}
+fresh() { PGDATABASE=postgres q -c "drop database if exists $1" -c "create database $1"; export PGDATABASE=$1; q -f tests/ci/supabase_stub.sql; }
+
+fresh noventra_ci
+for f in supabase/migrations/*.sql; do apply "$f"; done
+for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql; do q -f "$t"; echo "PASS $t"; done
+
+fresh noventra_ci_upgrade
+for f in supabase/migrations/0[0-2]*.sql supabase/migrations/03[0-5]*.sql; do apply "$f"; done
+q -f tests/ci/upgrade_1_old_engine.sql
+apply supabase/migrations/036_*.sql; apply supabase/migrations/037_*.sql
+q -f tests/ci/upgrade_2_new_engine.sql; echo "PASS upgrade from 035"
+q -f supabase/rollback/036_037_restore_n8n_reminders.sql
+q -f tests/ci/upgrade_3_after_rollback.sql; echo "PASS rollback"
+apply supabase/migrations/037_*.sql
+q -f tests/ci/upgrade_4_forward_again.sql; echo "PASS forward again"
