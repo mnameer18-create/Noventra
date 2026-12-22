@@ -184,7 +184,9 @@ function builder(){
 }
 async function loadBuilderWorkspace(){if(!canPage('builder'))return;const {data,error}=await api.rpc('get_phase8_builder_workspace_v1');if(!error&&data)state.builder=data}
 async function loadDashboard(layoutId=null,filters=null){if(!canPage('home'))return;
-  const {data,error}=await api.rpc('get_phase9_dashboard_v1',{p_layout_id:layoutId||null,p_filters:filters||null});
+  const buScope=state.access?.scope==='business_unit'?state.access?.business_unit?.name:null;
+  const safeFilters=buScope?{...(filters||state.dashboard.filters||{period_days:365}),business_unit:buScope}:filters;
+  const {data,error}=await api.rpc('get_phase9_dashboard_v1',{p_layout_id:layoutId||null,p_filters:safeFilters||null});
   if(error||!data){state.dashboard={...FALLBACK_DASH,items:(state.dashboard.items?.length?state.dashboard.items:DEFAULT_DASH_ITEMS).map(x=>({...x})),editing:state.dashboard.editing,loadError:true};return}
   state.dashboard={...data,items:Array.isArray(data.items)?data.items:DEFAULT_DASH_ITEMS,editing:state.dashboard.editing||false,loadError:false};
 }
@@ -258,6 +260,7 @@ function render(){
      data:state.dashboard,
      relationships:state.dashboardLinks||[],
      relationshipError:state.dashboardLinksError||'',
+     scopeBusinessUnit:state.access?.scope==='business_unit'?state.access?.business_unit?.name:undefined,
      permissions:state.access?.permissions||[],
      roleLabel:state.access?.role_label||'Compliance user',
      embedded:true,
