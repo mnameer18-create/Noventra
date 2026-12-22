@@ -14,7 +14,7 @@ export interface DashboardMetrics {
 }
 export interface TrendPoint { month: string; findings: number; actions: number; closed?: number }
 export interface DashboardData {
- metrics?: DashboardMetrics; trend?: TrendPoint[]; catalog?: CatalogWidget[];
+ metrics?: DashboardMetrics; trend?: TrendPoint[]; catalog?: CatalogWidget[]; generated_at?: string;
  items?: Widget[]; layouts?: SavedLayout[]; active_layout?: SavedLayout | null;
  filters?: DashboardFilters; loadError?: boolean
 }
