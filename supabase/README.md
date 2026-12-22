@@ -3,7 +3,7 @@
 Projects: Live/Staging `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, ap-northeast-1) and Dev `noventra-dev` (ref `voqqwowlkxpokbhjpfsv`, ap-southeast-1).
 
 ## migrations/
-Ordered SQL files `001`–`039`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–037 are on Dev and not yet on Live; 038–039 are not applied to either yet. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`039`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–039 are on Dev (22 Dec 2026) and not yet on Live. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
