@@ -3,7 +3,7 @@
 Project: `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, region ap-northeast-1). This is currently the only environment.
 
 ## migrations/
-Ordered SQL files `001`–`035`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both run 001–035 and are schema-identical (22 Dec 2026). 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`036`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both run 001–035 and are schema-identical (22 Dec 2026). 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
@@ -30,3 +30,7 @@ Migrations `001`–`014` and `017` were applied through the SQL editor, so they 
 ## Rebuild check (22 Dec 2026)
 
 A fresh database was built from `001`–`033` on the Dev project. `006` needed a one-character quoting fix (NOV-040), now in the file. Any new environment should be built from this folder in order.
+
+## Automation A (036, 22 Dec 2026)
+
+`036_automation_foundation.sql` moves the reminder cycle out of n8n (DEC-038, DEC-034 step 1): versioned settings with maker-checker (`automation_settings`), a pg_cron daily run (`noventra_reminder_cycle`, default 09:00 MYT), a run log (`automation_job_runs`) and failures into `workflow_error_events`. Browser RPCs: `get_automation_settings_v1`, `propose_automation_setting_v1`, `review_automation_setting_v1`, `run_automation_job_now_v1`. Test: `tests/automation_foundation.sql` (needs pg_cron, so it runs on a Supabase project, not in CI). Applied to Dev only.
