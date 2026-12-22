@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import type {DashboardData,DashboardFilters,DashboardProps,ModuleKey,Widget,WidgetSize} from '../../types';
 import {GlassCard,MetricTile,StatusPill,Select,Sheet,Toast,Icon,States,Donut,LineTrend,StackedBar,QueueItem,FilterChips} from '../Shared';
 
@@ -17,13 +17,12 @@ const date=(s?:string)=>{if(!s)return '';const d=new Date(s);return Number.isNaN
 function formatMetric(k:string,n:unknown){return typeof n==='number'&&Number.isFinite(n)?k==='cet_score'?n.toLocaleString('en-MY',{maximumFractionDigits:1})+'%':fmt(n):undefined}
 const COLORS={compliant:'var(--chart-compliant)',partial:'var(--chart-partial)',non:'var(--chart-noncompliant)',neutral:'var(--chart-na)'};
 const metricAvailable=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
-export default function Dashboard({data,relationships=[],permissions,roleLabel,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,previewMode=false,regulatoryDocuments=[],remediationActions=[]}:DashboardProps){
+export default function Dashboard({data,permissions,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,regulatoryDocuments=[],remediationActions=[]}:DashboardProps){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[toast,setToast]=useState('');
  const [custom,setCustom]=useState(false),[drill,setDrill]=useState<string|null>(null);
  const [filters,setFilters]=useState<DashboardFilters>(data.filters||{period_days:365,business_unit:''});
  const [name,setName]=useState('My dashboard');
  const [items,setItems]=useState<Widget[]>(data.items||[]);
- const [view,setView]=useState('Overview');
  const [scope,setScope]=useState('All');
  const m=data.metrics;
  const valid=Boolean(m)&&!data.loadError;
@@ -51,7 +50,7 @@ export default function Dashboard({data,relationships=[],permissions,roleLabel,o
   ?[{label:'Reviewed',value:m!.cet_reviewed!,color:COLORS.compliant},{label:'Ineffective',value:m!.cet_ineffective!,color:COLORS.non}]:[];
  const generated=(data as DashboardData&{generated_at?:string}).generated_at;
  function widget(w:Widget){
-  const spec=specs.find(x=>x.key===w.widget_key);const destination=approvedKey(w.widget_key);
+  const spec=specs.find(x=>x.key===w.widget_key);
   if(w.widget_key==='compliance_trend')return <GlassCard title="Compliance trend"><div className="nv-card-head"><div><div className="text-eyebrow">Movement</div><h2 className="text-headline">Compliance trend</h2></div><StatusPill tone="info" label="Monthly"/></div><LineTrend points={data.trend||[]} series="findings"/><div className="nv-row"><span className="nv-muted">Findings and actions from the dashboard RPC</span></div></GlassCard>;
   if(!spec)return null;
   const value=valid?formatMetric(w.widget_key,m?.[spec.metric]):undefined;
