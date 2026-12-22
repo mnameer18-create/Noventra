@@ -1,6 +1,6 @@
 # Rollback points
 
-Every commit below is part of `main`'s history. To inspect or restore one: `git checkout <commit>` or, on GitHub, open `https://github.com/mnameer18-create/aegis-grc/tree/<commit>`.
+Every commit below is part of `main`'s history. To inspect or restore one: `git checkout <commit>` or, on GitHub, open `https://github.com/mnameer18-create/Noventra/tree/<commit>`.
 
 These replaced the former backup branches on 1 Dec 2026.
 

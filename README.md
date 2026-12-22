@@ -2,7 +2,7 @@
 
 AI-first compliance management in an iOS-style liquid-glass product shell. Powered by AI.
 
-**Live app:** https://mnameer18-create.github.io/aegis-grc/ (GitHub Pages, served from `main`). Sign-in required.
+**Live app:** https://mnameer18-create.github.io/Noventra/ (GitHub Pages, served from `main`). Sign-in required.
 
 ## Repository layout
 
@@ -10,7 +10,7 @@ AI-first compliance management in an iOS-style liquid-glass product shell. Power
 |---|---|
 | `index.html` | The canonical Noventra application (single page shell) |
 | `dashboard-react/` | React + TypeScript dashboard (v0.11.0), built by CI and loaded by `index.html` |
-| `design-system/` | Design system preview for flow v8, sample data only, not connected: https://mnameer18-create.github.io/aegis-grc/design-system/ |
+| `design-system/` | Design system preview for flow v8, sample data only, not connected: https://mnameer18-create.github.io/Noventra/design-system/ |
 | `modules/` | Legacy standalone pages, **not referenced by `index.html`** (kept for reference; candidates for `archive/`) |
 | `supabase/migrations/` | Ordered database schema and functions `001`–`035`. Dev and Live are schema-identical (see `docs/MIGRATION_RECONCILIATION_V21.md`) |
 | `supabase/functions/` | Edge Function source |

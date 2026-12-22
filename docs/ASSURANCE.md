@@ -28,7 +28,7 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 
 ## 4 Dec 2026 — Accelerated client demo sprint (dashboard + BNM archive) — HOLD FOR INDEPENDENT ASSURANCE
 
-**Owner goal:** First client experience must centre on the agreed premium Compliance Dashboard and real BNM Policy Document data. Independent access targeted next week; existing development database must not be shared with the client. See [sprint status](CLIENT_DEMO_SPRINT_STATUS_2026-12-04.md), [draft PR #4](https://github.com/mnameer18-create/aegis-grc/pull/4) and [Blueprint v1](PRODUCT_BLUEPRINT_V1.md).
+**Owner goal:** First client experience must centre on the agreed premium Compliance Dashboard and real BNM Policy Document data. Independent access targeted next week; existing development database must not be shared with the client. See [sprint status](CLIENT_DEMO_SPRINT_STATUS_2026-12-04.md), [draft PR #4](https://github.com/mnameer18-create/Noventra/pull/4) and [Blueprint v1](PRODUCT_BLUEPRINT_V1.md).
 
 **Backend applied in DEV:** Supabase migrations 027–031 were applied and independently enumerated in migration history as `bnm_source_text_staging_027`, `bnm_source_archive_readonly_rpc_028`, `bnm_source_clause_candidate_index_029`, `bnm_source_clause_candidates_rpc_030`, `dashboard_verified_relationships_rpc_031`. SQL files are on PR #4 branch, not yet released to `main`; reconcile this temporary deployment/source drift at acceptance.
 
@@ -44,7 +44,7 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 ## Environment
 | Component | Identifier | Notes |
 |---|---|---|
-| GitHub | `mnameer18-create/aegis-grc` (public), `main` | GitHub Pages serves `main` |
+| GitHub | `mnameer18-create/Noventra` (public), `main` | GitHub Pages serves `main` |
 | Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 37 tables, 80 functions, 1 Edge Function, 1 private bucket, 11 users (9 role-assigned test users). Migrations up to 026 |
 | n8n | `woolly-mediumblue-frog-03.hostingersite.com` | 7 Noventra + Error Alerts (published) + C4 loader (one-off, unpublished), 3 AEGIS (legacy), 3 ReplyFlow (unrelated project) workflows |
 

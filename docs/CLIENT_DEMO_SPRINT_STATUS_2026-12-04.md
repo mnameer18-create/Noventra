@@ -37,7 +37,7 @@ Read-only SQL confirmed no direct `anon` or `authenticated` table SELECT on the 
 
 ### Dashboard & Regulatory Library front-end
 
-[Draft PR #4 — client demo dashboard and source explorer](https://github.com/mnameer18-create/aegis-grc/pull/4) contains:
+[Draft PR #4 — client demo dashboard and source explorer](https://github.com/mnameer18-create/Noventra/pull/4) contains:
 
 - Dashboard **Data View, Card View, Intelligence View** with the same live metrics and permission-gated records.
 - Intelligence connection cards for actual regulatory clause → gap finding → remediation action → CET associations; not a complete graph engine with zoom/drill-down yet.
