@@ -39,6 +39,7 @@ export interface DashboardProps {
  previewMode?: boolean;
  data: DashboardData;
  relationships: Relationship[];
+ relationshipError?: string;
  permissions: string[];
  roleLabel: string;
  onNavigate: (page: ModuleKey) => void;
