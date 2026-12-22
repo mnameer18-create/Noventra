@@ -1,7 +1,9 @@
 -- Minimal stand-ins for Supabase-managed objects, so the full migration chain can run on plain PostgreSQL in CI.
 -- pg_cron is replaced by a table: tests can check what is scheduled, not that it fires.
-create role anon; create role authenticated; create role service_role;
+do $$ declare r text; begin foreach r in array array['anon','authenticated','service_role'] loop
+  if not exists (select 1 from pg_roles where rolname=r) then execute 'create role '||r; end if; end loop; end $$;
 create schema extensions; create schema auth; create schema storage; create schema cron;
+grant usage on schema auth to anon, authenticated, service_role;
 create table auth.users(id uuid primary key default gen_random_uuid(), email text, last_sign_in_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 create table storage.buckets(id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);

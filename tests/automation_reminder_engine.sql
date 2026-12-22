@@ -74,8 +74,23 @@ begin; do $$ declare a uuid; m uuid; h uuid; hc uuid; r jsonb; n int; begin  -- 
   if (r->>'ok')::boolean or (r->>'failed')::int < 2 or r#>>'{errors,0,error}' not like 'No active user%' then raise exception '5 undeliverable reminder reported as fine: %', r; end if;
   if exists (select 1 from public.reminders where entity_id=a and status='sent') then raise exception '5 marked sent with no recipient'; end if;
   update public.user_roles set is_active=true; r := public.run_reminder_cycle_v1('2027-03-23');  -- retried next day once someone exists
-  if not (r->>'ok')::boolean or not exists (select 1 from public.reminders where entity_id=a and stage='owner_due' and status='sent') then raise exception '5 failed reminder not retried: %', r; end if;
-  if not exists (select 1 from public.reminders where entity_id=a and stage='owner_due' and payload->>'message' like '%was due on 22 Mar 2027%') then raise exception '5 retried message is stale'; end if;
+  if not (r->>'ok')::boolean or not exists (select 1 from public.reminders where entity_id=a and stage='owner_repeat' and status='sent') then raise exception '5 nothing sent once someone exists: %', r; end if;
+  if (select count(*) from public.reminders where entity_id=a and stage like 'owner%' and status='sent') <> 1
+     or (select status from public.reminders where entity_id=a and stage='owner_due') <> 'cancelled' then raise exception '5 backlog sent instead of the newest reminder'; end if;
+end $$; rollback;
+
+begin; do $$ declare a uuid; o uuid; r jsonb; begin  -- 5b. Retry keeps its place with a fresh message; deactivated owner; failed HOD alert does not start the 14 days
+  a := pg_temp.act('retry','2027-03-20',null,'Operations'); perform pg_temp.run('2027-03-13','2027-03-14');
+  perform pg_temp.usr('bu_maker','OPS'); perform public.run_reminder_cycle_v1('2027-03-15');
+  if not exists (select 1 from public.reminders where entity_id=a and stage='owner_pre' and status='sent' and payload->>'message' like '%is due in 5 days.') then raise exception '5b retry lost or stale'; end if;
+  o := pg_temp.usr('bu_maker','OPS'); update public.user_roles set is_active=false where user_id=o;
+  update public.remediation_actions set owner_id=o where id=a; perform public.run_reminder_cycle_v1('2027-03-20');
+  if exists (select 1 from public.reminders where recipient_user_id=o) then raise exception '5b sent to a deactivated owner'; end if;
+  perform pg_temp.run('2027-03-21','2027-04-09');  -- no HOD and no Head of Compliance: the HOD escalation keeps failing
+  perform pg_temp.usr('bu_head','OPS'); perform pg_temp.usr('head_compliance',null); perform pg_temp.run('2027-04-10','2027-04-23');
+  if exists (select 1 from public.reminders where entity_id=a and stage='hoc_overdue') then raise exception '5b Head of Compliance counted from an undelivered HOD alert'; end if;
+  perform public.run_reminder_cycle_v1('2027-04-24');
+  if not exists (select 1 from public.reminders where entity_id=a and stage='hoc_overdue' and status='sent') then raise exception '5b Head of Compliance not alerted 14 days after delivery'; end if;
 end $$; rollback;
 
 begin; do $$ declare a uuid; b uuid; r jsonb; begin  -- 6. One faulty action does not stop the others (F7); honest status and alert (F8)
@@ -96,6 +111,9 @@ begin; do $$ declare a uuid; n int; begin  -- 7. Reminder waiting when the actio
   a := pg_temp.act('closing','2027-03-20',null,'Operations'); perform public.run_reminder_cycle_v1('2027-03-20',false);
   update public.remediation_actions set status='closed' where id=a; perform public.run_reminder_cycle_v1('2027-03-20');
   if (select count(*) from public.reminders where entity_id=a and status='cancelled') <> 2 then raise exception '7 not cancelled'; end if;
+  a := pg_temp.act('moving','2027-03-20',null,'Operations'); perform public.run_reminder_cycle_v1('2027-03-20',false);
+  update public.remediation_actions set revised_due_date='2027-09-01' where id=a; perform public.run_reminder_cycle_v1('2027-03-20');
+  if exists (select 1 from public.reminders where entity_id=a and status='sent') then raise exception '7 reminder for the old due date was sent'; end if;
 end $$; rollback;
 
 begin; do $$ declare a uuid; begin  -- 8. Cut-over: reminders already sent by the old engine are not repeated (F10)
@@ -117,6 +135,37 @@ begin; do $$ declare h jsonb; begin  -- 9. Watchdog raises one alert for a run t
   if (select count(*) from public.workflow_error_events where execution_mode='watchdog') <> 1 then raise exception '9 expected exactly one alert'; end if;
   insert into public.automation_job_runs(job_key,trigger_source,status) values ('reminder_cycle','schedule','succeeded');
   if (public.automation_health()->>'missed')::boolean then raise exception '9 still reported missed after a run'; end if;
+end $$; rollback;
+
+begin; do $$ declare h jsonb; r jsonb; a uuid; begin  -- 9b. Paused = no missed alert; leftovers and missing rules are failures; Malaysian date
+  alter table public.automation_settings disable trigger user;
+  update public.automation_settings set reviewed_at = now() - interval '3 days', value = value || '{"enabled":false}' where setting_key='scheduler.reminder_cycle' and status='active';
+  if (public.automation_watchdog()->>'missed')::boolean or exists (select 1 from public.workflow_error_events) then raise exception '9b alert while paused'; end if;
+  perform pg_temp.usr('bu_maker','OPS'); perform pg_temp.usr('bu_head','OPS');
+  a := pg_temp.act('date','2027-03-20',null,'Operations'); perform public.run_reminder_cycle_v1('2027-03-20',false);
+  perform public.dispatch_due_reminders_v1('2027-03-21 07:00+08',100);  -- still 20 March in UTC
+  if exists (select 1 from public.reminders where entity_id=a and sent_for_date is distinct from '2027-03-21') then raise exception '9b not the Malaysian date'; end if;
+  create function pg_temp.stuck() returns trigger language plpgsql as $f$ begin if new.status='sent' then return null; end if; return new; end $f$;
+  create trigger stuck before update on public.reminders for each row execute function pg_temp.stuck();
+  perform pg_temp.act('stuck','2027-03-22',null,'Operations'); r := public.run_reminder_cycle_v1('2027-03-22');
+  if (r->>'ok')::boolean or (r->>'not_dispatched')::int = 0 then raise exception '9b leftovers reported as fine %', r; end if;
+  drop trigger stuck on public.reminders;
+  update public.automation_settings set value = value || '{"enabled":true}' where setting_key='scheduler.reminder_cycle' and status='active';
+  update public.escalation_rules set conditions = conditions - 'stage';
+  r := public.automation_run_job('reminder_cycle','manual',null);
+  if r->>'status' <> 'failed' or r->>'error' not like 'No active reminder rules%' then raise exception '9b no rules reported as success %', r; end if;
+end $$; rollback;
+
+begin; do $$ declare m uuid; h uuid; r jsonb; a uuid; i int; begin  -- 9c. A busy unit cannot hide another unit's items; makers do not get HOD alerts
+  m := pg_temp.usr('bu_maker','CC'); h := pg_temp.usr('bu_head','CC'); perform pg_temp.usr('bu_maker','OPS'); perform pg_temp.usr('bu_head','OPS');
+  a := pg_temp.act('mine','2027-03-20',null,'Customer Care'); update public.remediation_actions set updated_at=now()-interval '1 day' where id=a;
+  perform public.run_reminder_cycle_v1('2027-03-20'); update public.reminders set created_at = now() - interval '1 day';
+  for i in 1..160 loop perform pg_temp.act('ops '||i,'2027-03-20',null,'Operations'); end loop; perform public.run_reminder_cycle_v1('2027-03-20');
+  perform set_config('request.jwt.claim.sub', m::text, true); r := public.get_phase3_7_workspace_v1();
+  if jsonb_array_length(r#>'{remediation,actions}') <> 1 or jsonb_array_length(r#>'{reminders,queue}') <> 1 or r#>>'{reminders,queue,0,recipient_role}' <> 'bu_maker'
+    or not (r#>'{remediation,actions,0}' ?& array['action_id','evidence','extensions']) then raise exception '9c maker view wrong: % actions, % reminders', jsonb_array_length(r#>'{remediation,actions}'), jsonb_array_length(r#>'{reminders,queue}'); end if;
+  perform set_config('request.jwt.claim.sub', h::text, true); r := public.get_phase3_7_workspace_v1();
+  if jsonb_array_length(r#>'{reminders,queue}') <> 2 then raise exception '9c HOD view wrong'; end if;
 end $$; rollback;
 
 do $$ begin  -- 10. The server key cannot run the engine or edit the rules, bypassing settings and approval (F10, F12)

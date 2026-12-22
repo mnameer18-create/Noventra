@@ -8,20 +8,17 @@ Status: **not yet done.** `aegis-ai-test` still runs reminders through n8n. Ever
 3. Every business unit with open actions has an active HOD and maker. Where one is missing, reminders go to the Head of Compliance with a note.
 
 ## Switch-over (same day, in this order)
-1. Let the day's n8n reminder run finish, then **deactivate** the n8n Reminder workflow. 037 also removes its database access, so a workflow left on would fail and raise an alert rather than send duplicates.
-2. Apply `036`, then `037`. Reminders the old engine already sent are recognised and not sent again for the same due date.
-3. Press "Run now" (`run_automation_job_now_v1`) once and check the result: `status = succeeded`, `failed = 0`.
-4. Check `get_automation_settings_v1`: both schedules present, `health.missed = false`.
+1. Let the day's n8n reminder run finish, then **deactivate** the n8n Reminder workflow. 037 also removes its database access, so a workflow left on by mistake fails instead of sending duplicates (check first that its error workflow is set, so the failure is seen).
+2. Apply `036`, then `037`, straight after each other. Never re-run `036` or `008` alone afterwards. Reminders the old engine already sent are recognised and not sent again for the same due date.
+3. In the Supabase SQL editor, run it once: `select public.automation_run_job('reminder_cycle','manual',null);` Expect `"status": "succeeded"` and `"failed": 0`. (The app's "Run now" button comes with the Settings screen.)
+4. Check the schedule: `select public.automation_health();` (expect `"missed": false`) and `select jobname, schedule, active from cron.job;` (expect two Noventra jobs).
 5. Next day, confirm the scheduled run is in the run log.
 
 ## Rollback
-Reminders and audit history are kept.
-```sql
-select cron.unschedule(jobid) from cron.job where jobname in ('noventra_reminder_cycle','noventra_automation_watchdog');
-update public.escalation_rules set is_active = (name like 'Action %')
- where module_key='compliance' and entity_type='remediation_action';
-```
-Then re-create the three engine functions from `008` (functions only), grant EXECUTE on them to `service_role`, and reactivate the n8n workflow. Do **not** re-run the whole of `008` while 036/037 are in use: it switches the old rules back on.
+1. Run the whole of `supabase/rollback/036_037_restore_n8n_reminders.sql` in the SQL editor. It is one transaction: all of it applies or none.
+2. Switch the n8n Reminder workflow back on.
+
+Reminders, settings history, the run log and the audit log are kept. Reminders already sent are not repeated; the old engine may add its own Compliance (3 days overdue) and Management (7 days) escalations. Settings cannot be changed while rolled back, because approving one would restart the new engine. To go forward again, switch n8n off and apply `037` again.
 
 ## How reminders behave
 | Stage | When | Who |
@@ -33,4 +30,4 @@ Then re-create the three engine functions from `008` (functions only), grant EXE
 | Overdue escalation | N days overdue (default 1) | HOD |
 | Second escalation | N days (default 14) after the HOD escalation was sent | Head of Compliance |
 
-An extension starts the sequence again for the new due date. If nobody can receive a reminder it is marked failed, shown in the alert panel and retried on the next run.
+An extension starts the sequence again for the new due date. If nobody can receive a reminder it is marked failed, shown in the alert panel and retried on the next run. After a gap, only the newest waiting reminder per action and audience is sent.

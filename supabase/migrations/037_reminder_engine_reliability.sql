@@ -1,4 +1,5 @@
--- 037 — Reminder engine reliability (fixes the independent review of 036, findings F1–F10, F12–F14, F16).
+-- 037 — Reminder engine reliability (fixes the independent reviews of 036 and 037: F1–F17, N1–N7).
+-- Apply together with 036. Never re-run 036 or 008 on their own afterwards: they put back older rules.
 -- Replaces the evaluator and dispatcher from 008. Each reminder now belongs to a STAGE for one action
 -- and one due date, so nothing is lost after a missed run or an extension, and nothing is sent twice:
 --   owner_pre     before due, nearest configured day only          -> owner (else BU maker)
@@ -23,7 +24,9 @@ alter table public.reminders
   add column if not exists sent_for_date date;   -- business date (Malaysia) it was delivered
 
 update public.reminders set
-  stage = case when reminder_type = 'upcoming_due' then 'owner_pre'
+  stage = case when reminder_type = 'upcoming_due' and escalation_level = 1 then 'hod_pre'
+               when reminder_type = 'overdue_escalation' and recipient_role = 'head_compliance' then 'hoc_overdue'
+               when reminder_type = 'upcoming_due' then 'owner_pre'
                when reminder_type = 'due_date' then 'owner_due'
                when reminder_type = 'overdue_repeat' then 'owner_repeat'
                when reminder_type = 'overdue_escalation' and escalation_level = 1 then 'hod_overdue'
@@ -43,6 +46,15 @@ update public.automation_setting_catalog set
   description = 'Days before the due date the owner is reminded, when the HOD is alerted, how many days overdue before escalation to the HOD, how many days after that escalation it goes to the Head of Compliance, and how often the owner is reminded while overdue.'
 where setting_key = 'reminders.remediation';
 
+-- Accepts a value saved in the old "hours" format (e.g. when an older version is proposed again).
+create or replace function public.normalize_automation_setting(p_key text, p_value jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  select case when p_key = 'reminders.remediation' and jsonb_typeof(p_value->'owner_repeat_every_hours') = 'number' and not p_value ? 'owner_repeat_every_days'
+    then (p_value - 'owner_repeat_every_hours')
+      || jsonb_build_object('owner_repeat_every_days', greatest(1, ceil((p_value->>'owner_repeat_every_hours')::numeric/24)::bigint))
+    else p_value end
+$$;
+
 update public.automation_settings set status = 'withdrawn', reviewed_at = now(),
   review_comment = 'Withdrawn by migration 037: the setting format changed; please propose again'
 where setting_key = 'reminders.remediation' and status = 'pending_approval' and value ? 'owner_repeat_every_hours';
@@ -56,15 +68,21 @@ begin
     update public.automation_settings set status = 'superseded' where id = v_old.id;
     insert into public.automation_settings(setting_key,version,value,status,change_reason,reviewed_at,review_comment)
     select v_old.setting_key, max(version)+1,
-      (v_old.value - 'owner_repeat_every_hours')
-        || jsonb_build_object('owner_repeat_every_days', greatest(1, ceil((v_old.value->>'owner_repeat_every_hours')::numeric/24)::int)),
+      public.normalize_automation_setting(v_old.setting_key, v_old.value),
       'active', 'Repeat interval converted from hours to days (migration 037)', now(), 'System conversion'
     from public.automation_settings where setting_key = v_old.setting_key;
+    insert into public.audit_events(actor_type,action,entity_type,entity_id,module_key,before_state,metadata)
+    values ('system','automation_setting_converted','automation_setting',v_old.setting_key,'automation',v_old.value,'{"source":"migration 037"}');
   end if;
 end $$;
 
 -- 3. Approver independence (owner decision 22 Dec 2026): Head of Compliance approves, does not propose --
-delete from public.role_permissions where role = 'head_compliance' and permission = 'settings_propose';
+with d as (delete from public.role_permissions where role = 'head_compliance' and permission = 'settings_propose' returning role, permission)
+insert into public.audit_events(actor_type,action,entity_type,entity_id,module_key,before_state,metadata)
+select 'system','role_permission_removed','role_permission',role,'administration',to_jsonb(d),'{"source":"migration 037, owner decision 22 Dec 2026"}' from d;
+-- Restores what the rollback file takes away, so 037 can be applied again after a rollback.
+insert into public.role_permissions(role, permission) values ('head_compliance','settings_approve'),('head_compliance','automation_run'),
+  ('admin','settings_propose'),('admin','automation_run'),('compliance_manager','settings_propose') on conflict do nothing;
 
 -- 4. Validation: readable errors; whole numbers only ---------------------------------------------
 create or replace function public.validate_automation_setting(p_key text, p_value jsonb)
@@ -183,6 +201,11 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare a record; r record; v_days int; v_stage text; v_off int; v_fire boolean; v_key text; v_count int; v_last date; v_id uuid;
   v_generated int := 0; v_action_generated int; v_failed int := 0; v_errors jsonb := '[]'::jsonb;
 begin
+  -- Without usable rules every run would look fine and send nothing.
+  if not exists (select 1 from public.escalation_rules e where e.is_active and e.module_key='compliance'
+                  and e.entity_type='remediation_action' and e.conditions ? 'stage') then
+    raise exception 'No active reminder rules: the settings have not been applied to the reminder engine';
+  end if;
   for a in select x.id, x.action_title, x.severity, x.owner_business_unit_id, coalesce(x.revised_due_date,x.due_date) due
              from public.remediation_actions x where x.status not in ('closed','cancelled') order by x.id
   loop
@@ -314,17 +337,28 @@ end $$;
 
 create or replace function public.run_reminder_cycle_v1(p_as_of date default current_date, p_dispatch boolean default true)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare e jsonb; d jsonb := '{"sent":0,"failed":0,"cancelled":0,"rerouted":0,"errors":[]}'::jsonb; v_left int := 0; v_failed int;
+declare e jsonb; d jsonb := '{"sent":0,"failed":0,"cancelled":0,"rerouted":0,"errors":[]}'::jsonb; v_left int := 0; v_failed int; v_superseded int := 0;
   v_end timestamptz := (p_as_of + time '23:59:59') at time zone 'Asia/Kuala_Lumpur';
 begin
   e := public.evaluate_remediation_reminders_v1(p_as_of);
   if p_dispatch then
+    -- After a delivery gap, send only the newest waiting reminder per action and audience, not the backlog.
+    with waiting as (
+      select r.id, row_number() over (partition by r.entity_id, split_part(r.stage,'_',1)
+               order by r.as_of_date desc, array_position(array['owner_pre','owner_due','owner_repeat','hod_pre','hod_overdue','hoc_overdue'], r.stage) desc) n
+        from public.reminders r where r.entity_type='remediation_action' and r.status in ('pending','failed') and r.stage <> 'legacy'
+    ), c as (
+      update public.reminders r set status='cancelled', dedupe_key=null, error_message=null from waiting w where w.id=r.id and w.n>1
+      returning r.id, r.channel, r.recipient_type)
+    insert into public.reminder_delivery_events(reminder_id,event_type,channel,recipient_type,outcome,payload)
+    select id,'cancelled',channel,recipient_type,'cancelled','{"reason":"Replaced by a newer reminder"}' from c;
+    get diagnostics v_superseded = row_count;
     d := public.dispatch_due_reminders_v1(v_end, 10000);
     select count(*) into v_left from public.reminders where status='pending' and scheduled_for <= v_end;
   end if;
   v_failed := (e->>'failed')::int + (d->>'failed')::int;
   return jsonb_build_object('ok', v_failed = 0 and v_left = 0, 'as_of', p_as_of,
-    'generated',(e->>'generated')::int,'sent',(d->>'sent')::int,'failed',v_failed,'cancelled',(d->>'cancelled')::int,
+    'generated',(e->>'generated')::int,'sent',(d->>'sent')::int,'failed',v_failed,'cancelled',(d->>'cancelled')::int + v_superseded,
     'rerouted',(d->>'rerouted')::int,'not_dispatched',v_left,'errors',(e->'errors')||(d->'errors'),
     'upcoming',(select count(*) from public.reminders where as_of_date=p_as_of and reminder_type='upcoming_due'),
     'due_today',(select count(*) from public.reminders where as_of_date=p_as_of and reminder_type='due_date'),
@@ -442,6 +476,7 @@ begin
   perform public.require_app_permission('settings_propose');
   if nullif(trim(p_reason),'') is null then raise exception 'A reason for the change is required'; end if;
   perform public.assert_setting_changeable(p_setting_key);
+  p_value := public.normalize_automation_setting(p_setting_key, p_value);
   perform public.validate_automation_setting(p_setting_key, p_value);
   if exists (select 1 from public.automation_settings where setting_key=p_setting_key and status='pending_approval') then
     raise exception 'A change to this setting is already waiting for approval';
@@ -497,11 +532,40 @@ begin
   return jsonb_build_object('ok',true,'id',v_row.id,'status',v_row.status) || v_effect;
 end $$;
 
--- 12. Grants ----------------------------------------------------------------------------------------
+-- 12. Business unit users see their own unit's items ----------------------------------------------------
+-- 019 cut the newest 200 reminders / 150 actions of the whole organisation first and filtered by unit after,
+-- so a busy unit could hide another unit's items. Filter by unit first. Makers do not see HOD-only alerts.
+create or replace function public.get_phase3_7_workspace_v1()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare v_role text; v_bu uuid; v_data jsonb;
+begin
+  perform public.require_app_permission('page:regulatory','page:gap','page:remediation','page:reminders','page:cet');
+  v_role := public.current_app_role(); v_bu := public.current_app_bu();
+  v_data := public.get_phase3_7_workspace_core_v1();
+  if v_role in ('bu_head','bu_maker') then
+    v_data := jsonb_set(v_data, '{remediation,actions}', coalesce((
+      select jsonb_agg(to_jsonb(a) || jsonb_build_object(
+          'evidence', coalesce((select jsonb_agg(to_jsonb(e) order by e.created_at desc) from public.evidence_items e where e.action_id = a.action_id), '[]'::jsonb),
+          'extensions', coalesce((select jsonb_agg(to_jsonb(x) order by x.requested_at desc) from public.remediation_date_extensions x where x.action_id = a.action_id), '[]'::jsonb)
+        ) order by a.updated_at desc)
+      from (select * from public.remediation_action_summary_v1 s where s.owner_business_unit_id = v_bu order by s.updated_at desc limit 150) a), '[]'::jsonb));
+    v_data := jsonb_set(v_data, '{reminders,queue}', coalesce((
+      select jsonb_agg(to_jsonb(q) order by q.created_at desc)
+      from (select r.* from public.reminder_engine_dashboard_v1 r join public.remediation_actions ra on ra.id = r.action_id
+             where ra.owner_business_unit_id = v_bu
+               and (v_role = 'bu_head' or coalesce(r.recipient_role,'') not in ('bu_head','head_compliance'))
+             order by r.created_at desc limit 200) q), '[]'::jsonb));
+    v_data := jsonb_set(v_data, '{gap}', '{"assessments":[],"findings":[]}'::jsonb);
+    v_data := jsonb_set(v_data, '{cet}', '{"assessments":[],"items":[]}'::jsonb);
+  end if;
+  return v_data || jsonb_build_object('access_scope', case when v_role in ('bu_head','bu_maker') then 'business_unit' else 'all' end);
+end $$;
+
+-- 13. Grants ----------------------------------------------------------------------------------------
 revoke all on function public.assert_setting_changeable(text), public.resolve_remediation_recipient(text,uuid,uuid),
   public.render_reminder_message(text,text,date,date), public.automation_health(), public.automation_watchdog(),
   public.evaluate_remediation_reminders_v1(date), public.dispatch_due_reminders_v1(timestamptz,integer),
-  public.run_reminder_cycle_v1(date,boolean)
+  public.run_reminder_cycle_v1(date,boolean), public.normalize_automation_setting(text,jsonb)
   from public, anon, authenticated, service_role;
 -- Rules come only from approved settings (F12): the server key can read but not edit them.
 revoke insert, update, delete, truncate on table public.escalation_rules from service_role;

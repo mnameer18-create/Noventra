@@ -83,6 +83,25 @@ begin
   if c <> '30 0 * * *' then raise exception 'T4 schedule not moved: %', c; end if;
   if (select count(*) from public.audit_events where entity_type='automation_setting') < 6 then raise exception 'T4 audit rows missing'; end if;
 
+  -- 4b. Every field of an approved change reaches the generated rules
+  perform set_config('request.jwt.claim.sub', maker::text, true);
+  r := public.propose_automation_setting_v1('reminders.remediation','{"owner_reminder_days_before_due":[10,2],"hod_alert_days_before_due":21,"hod_escalation_days_overdue":3,"head_compliance_escalation_days_after_hod":9,"owner_repeat_every_days":4,"owner_repeat_max":6}','Test: all fields');
+  perform set_config('request.jwt.claim.sub', checker::text, true);
+  perform public.review_automation_setting_v1((r->>'id')::uuid,'approve',null);
+  select string_agg(conditions->>'stage'||'/'||trigger_offset_days||'/'||coalesce(repeat_interval_hours,0)||'/'||max_repeats, ' ' order by conditions->>'stage', trigger_offset_days) into c
+    from public.escalation_rules where is_active and module_key='compliance' and entity_type='remediation_action';
+  if c <> 'hoc_overdue/9/0/1 hod_overdue/3/0/1 hod_pre/21/0/1 owner_pre/2/0/1 owner_pre/10/0/1 owner_repeat/1/96/6' then raise exception 'T4b settings not carried into rules: %', c; end if;
+  -- an older version saved in hours can be proposed again; a lock added while it waits blocks approval
+  perform set_config('request.jwt.claim.sub', maker::text, true);
+  r := public.propose_automation_setting_v1('reminders.remediation','{"owner_reminder_days_before_due":[7,3,0],"hod_alert_days_before_due":14,"hod_escalation_days_overdue":2,"head_compliance_escalation_days_after_hod":14,"owner_repeat_every_hours":36,"owner_repeat_max":0}','Test: revert');
+  if (select value->>'owner_repeat_every_days' from public.automation_settings where id=(r->>'id')::uuid) <> '2' then raise exception 'T4b hours not rounded up to days'; end if;
+  perform set_config('request.jwt.claim.sub', checker::text, true);
+  update public.automation_setting_catalog set regulatory_locked=true where setting_key='reminders.remediation';
+  begin perform public.review_automation_setting_v1((r->>'id')::uuid,'approve'); raise exception 'T4b locked setting approved';
+  exception when raise_exception then if sqlerrm not like '%fixed by regulation%' then raise; end if; end;
+  update public.automation_setting_catalog set regulatory_locked=false where setting_key='reminders.remediation';
+  perform public.review_automation_setting_v1((r->>'id')::uuid,'approve',null);
+
   -- 5. History immutable
   begin update public.automation_settings set value='{}' where id=pid; raise exception 'T5 value changed';
   exception when raise_exception then if sqlerrm not like '%immutable%' then raise; end if; end;
