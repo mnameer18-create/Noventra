@@ -17,7 +17,7 @@ fresh() { PGDATABASE=postgres q -c "drop database if exists $1" -c "create datab
 
 fresh noventra_ci
 for f in supabase/migrations/*.sql; do apply "$f"; done
-for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql; do q -f "$t"; echo "PASS $t"; done
+for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql tests/compliance_workflow_v8.sql; do q -f "$t"; echo "PASS $t"; done
 
 fresh noventra_ci_upgrade
 for f in supabase/migrations/0[0-2]*.sql supabase/migrations/03[0-5]*.sql; do apply "$f"; done

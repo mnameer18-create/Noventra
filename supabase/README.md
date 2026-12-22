@@ -3,7 +3,7 @@
 Projects: Live/Staging `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, ap-northeast-1) and Dev `noventra-dev` (ref `voqqwowlkxpokbhjpfsv`, ap-southeast-1).
 
 ## migrations/
-Ordered SQL files `001`–`037`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–037 are Dev-first and not yet on Live. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`039`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–037 are on Dev and not yet on Live; 038–039 are not applied to either yet. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
@@ -39,3 +39,10 @@ Reminder automation inside the database, built to replace the n8n Reminder workf
 - `037`: reliable reminder engine (catch-up after missed runs, restart after an extension, real recipients, one faulty action does not stop the rest), watchdog for runs that never happened, regulatory lock enforced, Head of Compliance approves but does not propose.
 - Browser RPCs: `get_automation_settings_v1`, `propose_automation_setting_v1`, `review_automation_setting_v1`, `run_automation_job_now_v1`.
 - Tests: `tests/ci/run_full_chain.sh` builds an empty database from every migration, runs `tests/automation_foundation.sql` and `tests/automation_reminder_engine.sql`, then rehearses the upgrade from 035, the rollback (`supabase/rollback/`) and going forward again. Runs in CI.
+
+## Compliance workflow v8 (038–039, 22 Dec 2026)
+
+- `038`: BU response with PDF, HOD check, Compliance review (reject, verified, verified with CET), three-step extension chain, append-only decision trail, reviewers can open evidence, submitted files cannot be deleted.
+- `039`: CET cycle, Control Issues created by a failed CET, retest after closure, CET retirement approved by the Head of Compliance.
+- Frontend calls: `docs/BACKEND_CONTRACT_V8.md`. Tests: `tests/compliance_workflow_v8.sql` (runs in CI).
+- Applying `038` changes the current screens in one way: an extension needs three approvals (HOD, Compliance Manager, Head of Compliance) instead of one. Apply `039` with the new CET screen, because it shows the CET page to BU users.
