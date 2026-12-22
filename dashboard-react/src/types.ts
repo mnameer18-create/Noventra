@@ -40,6 +40,7 @@ export interface DashboardProps {
  data: DashboardData;
  relationships: Relationship[];
  relationshipError?: string;
+ scopeBusinessUnit?: string;
  permissions: string[];
  roleLabel: string;
  onNavigate: (page: ModuleKey) => void;
