@@ -67,14 +67,11 @@ body.noventra-react-home #view.content{max-width:1280px;margin:26px auto 0;anima
 <div id="auth-root"></div>
 <div id="app-root" class="hidden">
   <div class="shell">
-    <header class="top">
-      <div class="brand"><div class="mark">N</div><div class="brandname">Noventra<span>.</span><span class="brandnote">Powered by AI</span></div></div>
-      <div class="topright"><span class="chip desktop-only"><span class="statusdot"></span> Compliance workspace</span><span class="chip" id="rolechip">◈ Loading access…</span><button id="signout" class="btn small">Sign out</button><div class="avatar">CO</div></div>
-    </header>
+    <div id="nv-frame-header"></div><button type="button" id="signout" class="hidden" hidden aria-hidden="true" tabindex="-1">Sign out</button>
     <main id="view" class="content"></main>
     <div class="footer">Noventra · Human review required · Compliance workspace</div>
   </div>
-  <nav id="dock" class="dock" aria-label="Main navigation"></nav>
+  <div id="dock" aria-label="Main navigation mount"></div>
 </div>
 <div id="toast-root"></div><div id="sheet-root"></div>
 <script>
@@ -94,7 +91,7 @@ const DEFAULT_DASH_ITEMS=[{widget_key:'regulatory_requirements',size:'compact'},
 const DASH_CATALOG=[['regulatory_requirements','Regulatory requirements','Regulatory'],['gap_findings','Gap findings','Gap assessment'],['remediation_actions','Remediation actions','Remediation'],['pending_decisions','Pending decisions','Compliance'],['overdue_actions','Overdue actions','Remediation'],['evidence_review','Evidence review','Evidence'],['cet_effectiveness','CET effectiveness','CET'],['compliance_trend','Compliance trend','Cross-module']].map((x,i)=>({widget_key:x[0],name:x[1],module_key:x[2],display_order:(i+1)*10,allowed_sizes:x[0]==='compliance_trend'?['wide','full']:['compact','wide','full']}));
 const FALLBACK_DASH={catalog:DASH_CATALOG,layouts:[],active_layout:null,items:DEFAULT_DASH_ITEMS,filters:{period_days:365,business_unit:''},metrics:{},trend:[],editing:false,loadError:true};
 const state={page:'home',user:'',access:null,sheet:null,adminUsers:{users:[],business_units:[],roles:[]},uploads:Array.isArray(saved.uploads)?saved.uploads:[],context:{regulatory_documents:[],remediation_actions:[]},live:{regulatory:{documents:[],clauses:[],selected_document_id:null},gap:{assessments:[],findings:[],internal_documents:[],business_units:[],selected_assessment_id:null},remediation:{actions:[]},reminders:{queue:[],rules:[]},cet:{assessments:[],items:[]},loaded_at:null,error:'',selection:{regulatory:'',regDocument:'',gap:'',remediation:'',cet:''},filters:{regulatory:'',classification:'',includeTest:false,gap:'all',remediation:'all',reminders:'all'}},builder:{workflow_templates:[],form_templates:[],business_units:[]},dashboard:{...FALLBACK_DASH,items:DEFAULT_DASH_ITEMS.map(x=>({...x}))},intelligence:{history:[],current:null,loading:false,module_scope:'all'},workflowDraft:{steps:[{name:'Compliance review',approver_type:'role',approver_role:'Compliance',minimum_approvals:1,conditions:{}}]},formDraft:{fields:[{label:'Assessment title',key:'assessment_title',type:'text',required:true}]}};
-const pages=[['home','⌂','Dashboard'],['regulatory','▤','Reg Library'],['gap','◇','Gap Assess'],['remediation','◷','Remediation'],['reminders','↗','Reminders'],['cet','◉','CET Testing'],['builder','⌘','Builder'],['ai','✧','Intelligence'],['reports','▥','Reports'],['audit','☷','Audit'],['users','◎','Users']];
+// Page names and icons now belong to the React dock. The backend's pages/permissions define visibility.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function persist(){localStorage.setItem(KEY,JSON.stringify({uploads:state.uploads}))}
 function toast(t){const r=document.getElementById('toast-root');r.innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>r.innerHTML='',2600)}
@@ -155,18 +152,7 @@ function dashboardWidget(item){const m=state.dashboard.metrics||{},catalog=(stat
   return '<article class="glass dashwidget size-'+esc(item.size||'compact')+(state.dashboard.editing?' editing':'')+'" draggable="'+(state.dashboard.editing?'true':'false')+'" data-dashboard-widget="'+esc(item.widget_key)+'"><div class="widgethead"><div class="widgettitle">'+esc(catalog.name)+'</div>'+widgetTools(item)+'</div>'+body+'</article>'
 }
 function dashboardCustomizer(){if(!state.dashboard.editing)return '';const active=new Set((state.dashboard.items||[]).map(x=>x.widget_key)),f=state.dashboard.filters||{};return '<section class="glass customizer"><div class="kicker">PERSONAL DASHBOARD</div><div class="customizergrid"><div><h3 style="margin:8px 0 3px">Choose widgets</h3><p class="sub">Drag cards to reorder, or use the move controls. Resize cycles through supported widths.</p><div class="widgetcatalog">'+(state.dashboard.catalog||DASH_CATALOG).map(x=>'<div class="catalogitem"><div><b>'+esc(x.name)+'</b><br><span>'+esc(x.module_key||'Compliance')+'</span></div><button class="btn small '+(active.has(x.widget_key)?'':'primary')+'" type="button" data-widget-'+(active.has(x.widget_key)?'remove':'add')+'="'+x.widget_key+'">'+(active.has(x.widget_key)?'Remove':'Add')+'</button></div>').join('')+'</div></div><form id="dashboardCustomizerForm"><h3 style="margin:8px 0 3px">Filters and saved layout</h3><p class="sub">Filters and layouts belong to the signed-in user.</p><div class="filterrow" style="margin-top:14px"><label class="builderfield">Business Unit<input name="business_unit" value="'+esc(f.business_unit||'')+'" placeholder="All Business Units"></label><label class="builderfield">Reporting period<select name="period_days"><option value="30" '+(String(f.period_days)==='30'?'selected':'')+'>Last 30 days</option><option value="90" '+(String(f.period_days)==='90'?'selected':'')+'>Last 90 days</option><option value="365" '+(String(f.period_days)==='365'?'selected':'')+'>Last 12 months</option><option value="3650" '+(String(f.period_days)==='3650'?'selected':'')+'>All available data</option></select></label></div><div class="dashboardactions" style="margin-top:12px"><label class="builderfield">Layout name<input name="layout_name" value="'+esc(state.dashboard.active_layout?.name||'My dashboard')+'" required></label><label class="builderfield" style="display:flex;align-items:center;gap:7px;padding-bottom:10px"><input name="is_default" type="checkbox" style="width:auto;margin:0" '+(state.dashboard.active_layout?.is_default!==false?'checked':'')+'> Default dashboard</label><button class="btn" type="submit" value="filter">Apply filters</button><button class="btn primary" type="submit" value="save">Save layout</button></div></form></div></section>'}
-function home(){const d=state.dashboard,m=d.metrics||{},attention=Number(m.pending_decisions||0)+Number(m.actions_overdue||0)+Number(m.cet_ineffective||0),layouts=d.layouts||[];return header('PHASE 9 · PERSONAL DASHBOARD','Good evening. Here’s what needs attention.','Your live operating view of regulatory coverage, assessments, remediation and due-date pressure.')+
-'<div class="dashboardbar"><div class="left"><span class="livebadge">Live workspace</span><select data-dashboard-layout aria-label="Saved dashboard layout"><option value="">Default dashboard</option>'+layouts.map(x=>'<option value="'+x.id+'" '+(d.active_layout?.id===x.id?'selected':'')+'>'+esc(x.name)+(x.is_default?' · Default':'')+'</option>').join('')+'</select></div><div class="right"><span class="sub">'+(d.loadError?'Controlled preview data':'User-specific layout')+'</span><button class="btn '+(d.editing?'primary':'')+'" data-dashboard-edit>'+(d.editing?'Done':'Customize')+'</button></div></div>'+
-'<section class="glass hero"><div class="copy"><div class="kicker"><span class="spark">✦</span> NOVENTRA INTELLIGENCE</div><h2>'+n(attention)+' items need Compliance attention.</h2><p>'+n(m.pending_decisions)+' decisions await human action, '+n(m.actions_overdue)+' remediation actions are overdue, and '+n(m.cet_ineffective)+' ineffective controls require follow-up.</p><div><button class="btn primary" data-go="gap">Review priority findings</button></div></div><div class="orbwrap"><div class="halo"></div><div class="orb"></div></div></section>'+
-dashboardCustomizer()+'<div class="widgetgrid">'+((d.items||[]).length?(d.items||[]).map(dashboardWidget).join(''):'<section class="glass widgetempty">Add at least one widget from Customize.</section>')+'</div>'+
-'<div class="section"><div><h3>Quick access</h3><p>Jump directly into the Compliance work.</p></div></div><div class="quickgrid">'+
-'<button class="glass quick" data-go="regulatory"><div class="bubble">▤</div><h4>Regulatory Library</h4><p>Review clauses, S/G classification and applicability.</p></button>'+
-'<button class="glass quick" data-go="gap"><div class="bubble">◇</div><h4>Gap Assessments</h4><p>Compare internal documents and confirm findings.</p></button>'+
-'<button class="glass quick" data-go="remediation"><div class="bubble">◷</div><h4>Remediation & Evidence</h4><p>Track actions, evidence, extensions and closure.</p></button>'+
-'<button class="glass quick" data-go="reminders"><div class="bubble">↗</div><h4>Reminders & Escalations</h4><p>See due dates, overdue actions and escalation routes.</p></button>'+
-'<button class="glass quick" data-go="cet"><div class="bubble">◉</div><h4>Regulatory CET</h4><p>Test mapped controls, review evidence and manage ineffective outcomes.</p></button><button class="glass quick" data-go="builder"><div class="bubble">⌘</div><h4>Workflow & Form Builder</h4><p>Create versioned forms, approvals and conditional routes.</p></button><button class="glass quick" data-go="ai"><div class="bubble">✧</div><h4>Noventra Intelligence</h4><p>Ask grounded compliance questions through the live AI path.</p></button>'+
-'<button class="glass quick" data-go="audit"><div class="bubble">☷</div><h4>Build Audit</h4><p>Internal development status and completion gate.</p></button>'+
-'</div><div class="dashnote">Dashboard widgets, order, size and filters are now user-specific. All saved-layout changes are written to the immutable audit trail.</div>'}
+function home(){return '<section role="alert" class="nv-glass"><h2>Dashboard unavailable</h2><p>Unable to load the interface. Refresh the page or contact your administrator.</p></section>'}
 function liveNotice(){return state.live.error?'<div class="liveerror">'+esc(state.live.error)+'</div>':'<div class="livebar"><span class="liveok">Live Supabase workspace'+(state.live.loaded_at?' · refreshed '+new Date(state.live.loaded_at).toLocaleTimeString():'')+'</span><button class="btn small" data-live-refresh>Refresh live data</button></div>'}
 function statusClass(v){v=String(v||'').toLowerCase();return /approved|confirmed|effective|applicable|complete|closed|sent|validated/.test(v)&&!/partially|non_|ineffective|not_applicable/.test(v)?'green':/rejected|returned|failed|critical|ineffective|non_compliant|overdue/.test(v)?'red':/pending|partial|review|open|processing|not_tested/.test(v)?'amber':''}
 function fmtDate(v){return v?new Date(v).toLocaleDateString():'—'}
@@ -239,13 +225,30 @@ function noAccess(){return '<section class="glass noaccess" style="padding:28px"
 function scopeBanner(){return state.access?.scope==='business_unit'?'<div class="scopebanner">Showing <b>'+esc(state.access.business_unit?.name||'your Business Unit')+'</b> only · '+esc(state.access.role_label)+'</div>':''}
 function users(){const d=state.adminUsers||{},bus=d.business_units||[],roles=d.roles||[];return header('ADMINISTRATION','Users and roles','Assign one role per user. Business Unit roles need a unit. Every change is recorded in the audit trail; you cannot change your own role.')+'<section class="glass" style="padding:22px;margin-top:22px;overflow:auto"><table class="audit usertable"><thead><tr><th>User</th><th>Role</th><th>Business Unit</th><th>Last sign-in</th><th></th></tr></thead><tbody>'+(d.users||[]).map(u=>'<tr><td>'+esc(u.email)+'</td><td><select data-role-select><option value="none"'+(!u.is_active?' selected':'')+'>No access</option>'+roles.map(r=>'<option value="'+esc(r)+'"'+(u.is_active&&u.role===r?' selected':'')+'>'+esc(ROLE_LABELS[r]||r)+'</option>').join('')+'</select></td><td><select data-bu-select><option value="">—</option>'+bus.map(b=>'<option value="'+esc(b.code)+'"'+(u.business_unit_code===b.code?' selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></td><td>'+(u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString():'Never')+'</td><td><button class="btn small" data-role-save="'+esc(u.user_id)+'">Save</button></td></tr>').join('')+'</tbody></table></section>'}
 const views={home,regulatory,gap,remediation,reminders,cet,builder,ai,reports,audit,users};
-function renderDock(){document.getElementById('dock').innerHTML=pages.filter(x=>canPage(x[0])).map(x=>'<button type="button" data-page="'+x[0]+'" aria-label="'+x[2]+'" '+(state.page===x[0]?'aria-current="page"':'')+' class="'+(state.page===x[0]?'active':'')+'"><span class="glyph" aria-hidden="true">'+x[1]+'</span><span class="docktext">'+x[2]+'</span></button>').join('')}
+function renderDock(){
+ const ReactUI=window.NoventraDashboard;
+ const header=document.getElementById('nv-frame-header');
+ const dock=document.getElementById('dock');
+ if(!ReactUI?.mountFrame){
+   if(header)header.textContent='The navigation interface is unavailable. Refresh to retry.';
+   if(dock)dock.textContent='';
+   return;
+ }
+ ReactUI.mountFrame(header,dock,{
+  activePage:state.page,pages:state.access?.pages||[],
+  permissions:state.access?.permissions||[],
+  roleLabel:state.access?.role_label||'Compliance user',
+  onSignOut:()=>document.getElementById('signout')?.click(),
+  onNavigate:page=>{if(canPage(page)){state.page=page;render()}}
+ });
+}
+
 function render(){
  if(!state.user)return;
  if(!canPage(state.page))state.page=state.access?.default_page||'';
  const v=document.getElementById('view');
  const ReactDashboard=window.NoventraDashboard;
- // React owns this node only. The existing document listener, dock and sheets stay vanilla JS.
+ // React owns the app bar, dock and Dashboard; the other modules migrate in later PRs.
  ReactDashboard?.unmount?.();
  document.body.classList.toggle('noventra-react-home',state.page==='home'&&Boolean(ReactDashboard?.mount));
  if(!state.page){v.innerHTML=noAccess();renderDock();renderSheet();return}
@@ -290,7 +293,7 @@ function render(){
  v.querySelectorAll('[data-go],[data-page]').forEach(el=>{const k=el.dataset.go||el.dataset.page;if(k&&!canPage(k))el.remove()});
  renderDock();renderSheet();
 }
-window.addEventListener('noventra-react-ready',()=>{if(state.user&&state.page==='home')render()});
+window.addEventListener('noventra-react-ready',()=>{if(state.user)render()});
 function renderAuth(msg=''){document.getElementById('auth-root').innerHTML='<section class="authgate"><div class="glass authcard"><div class="brand"><div class="mark">N</div><div class="brandname">Noventra<span>.</span><span class="brandnote">Powered by AI</span></div></div><h1>Sign in to Noventra.</h1><p class="sub">Your secure compliance workspace. Decisions remain with authorised reviewers.</p>'+(msg?'<div class="banner">'+esc(msg)+'</div>':'')+'<form id="login"><label class="field">Email<input name="email" type="email" required autocomplete="username"></label><label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label><button class="btn primary" type="submit">Sign in</button></form></div></section>'}
 async function loadUploadContext(){if(!(can('regulatory_upload')||can('internal_upload')||can('evidence_upload')||canPage('remediation')))return;const {data,error}=await api.rpc('get_secure_upload_context_v1');if(!error&&data)state.context=data}
 async function loadRegulatoryLibraryV2(documentId){if(!canPage('regulatory'))return;const {data,error}=await api.rpc('get_regulatory_library_v2',{p_document_id:documentId||state.live.selection.regDocument||null,p_include_test:!!state.live.filters.includeTest});if(!error&&data){state.live.regulatory=data;if(data.selected_document_id)state.live.selection.regDocument=data.selected_document_id}}
@@ -360,6 +363,7 @@ if(e.target.id==='cetCompleteForm'){e.preventDefault();const d=new FormData(e.ta
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-role-save]');if(!b)return;const row=b.closest('tr'),role=row.querySelector('[data-role-select]').value,bu=row.querySelector('[data-bu-select]').value;b.disabled=true;try{const {error}=await api.rpc('admin_set_user_role_v1',{p_user_id:b.dataset.roleSave,p_role:role,p_business_unit_code:bu||null});if(error)throw error;await loadAdminUsers();toast('Role updated and recorded in the audit trail');render()}catch(err){toast(err.message);b.disabled=false}}); document.getElementById('signout').onclick=async()=>{
  const {error}=await sb.auth.signOut();if(error){toast(friendlyError(error));return}
  window.NoventraDashboard?.unmount?.();
+ window.NoventraDashboard?.unmountFrame?.();
  document.getElementById('view').innerHTML='';
  state.user='';state.access=null;state.sheet=null;state.page='home';
  state.dashboard={...FALLBACK_DASH,items:DEFAULT_DASH_ITEMS.map(x=>({...x}))};
