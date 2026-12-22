@@ -60,7 +60,7 @@ function Preview(){
      <Dock props={frame}/>
    </>:<section className="nv-glass" aria-label="Design-only screen">
      <p className="nv-muted">This screen is an approved design-system preview, not a connected live feature.</p>
-     <iframe className="nv-preview-screen" title={route.find(r=>r.id===page)?.label||'Design preview'} src={'../design-system/components/'+(route.find(r=>r.id===page)?.preview||'GapAssessment')+'/index.html'} sandbox="allow-scripts allow-same-origin"/>
+     <iframe className="nv-preview-screen" title={route.find(r=>r.id===page)?.label||'Design preview'} src={'../design-system/components/'+(route.find(r=>r.id===page)?.preview||'GapAssessment')+'/index.html'} sandbox="allow-scripts"/>
    </section>}
    {notice&&<p role="status" className="nv-muted">{notice}</p>}
  </div></div>;
