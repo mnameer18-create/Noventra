@@ -29,7 +29,9 @@ export default function Dashboard({data,permissions,relationships=[],relationshi
  const can=(p:string)=>permissions.includes('page:'+p);
  useEffect(()=>{setItems(data.items||[]);setFilters(data.filters||{period_days:365,business_unit:''})},[data.items,data.filters]);
  const catalog=useMemo(()=>data.catalog||[],[data.catalog]);
- const widgets=(items.length?items:(data.items||[])).filter(x=>catalog.some(y=>y.widget_key===x.widget_key)||specs.some(y=>y.key===x.widget_key)||x.widget_key==='compliance_trend');
+ const defaultVisible:Widget[]=specs.slice(0,4).map(x=>({widget_key:x.key,size:'compact'}));
+ const displayItems=items.length?items:((data.items||[]).length?data.items!:defaultVisible);
+ const widgets=displayItems.filter(x=>catalog.some(y=>y.widget_key===x.widget_key)||specs.some(y=>y.key===x.widget_key)||x.widget_key==='compliance_trend');
  const approvedKey=(key:string)=>specs.find(s=>s.key===key)?.page||'gap';
  async function act(op:()=>Promise<void>,success?:string){setBusy(true);setError('');try{await op();if(success)setToast(success)}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
  function mutate(key:string,action:'remove'|'up'|'down'|'size'|'add'){
