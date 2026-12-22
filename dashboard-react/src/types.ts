@@ -32,6 +32,7 @@ export interface RemediationSummary {
 }
 export interface DashboardProps {
  embedded?: boolean;
+ businessUnits?: {id?:string;name:string}[];
  regulatoryDocuments?: RegulatoryDocumentSummary[];
  remediationActions?: RemediationSummary[];
  onSignOut?: () => void;

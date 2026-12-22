@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Icon} from './Shared';
 
 export interface FrameProps {
@@ -34,13 +34,15 @@ export function AppBar({props}:{props:FrameProps}){
 }
 export function Dock({props}:{props:FrameProps}){
  const [showMore,setShowMore]=useState(false);
+ useEffect(()=>{if(!showMore)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setShowMore(false)};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[showMore]);
  const permitted=destinations.filter(x=>allowed(props,x.page));
- const other=[...destinations.slice(4),...extras].filter(x=>allowed(props,x.page));
+ // CET and Reports are in the dock on wide screens and in this menu on phones.
+ const other=[...permitted.slice(4).map(x=>({page:x.page as string,label:x.label as string,narrow:true})),...extras.filter(x=>allowed(props,x.page)).map(x=>({...x,narrow:false}))];
  return <div className="nv-dock-wrap">
   <nav className="nv-dock" aria-label="Main navigation">
    {permitted.map((d,i)=><button type="button" key={d.page} className={'nv-dock-entry '+(i>=4?'nv-dock-wide-only':'')} aria-current={props.activePage===d.page?'page':undefined} onClick={()=>{setShowMore(false);props.onNavigate(d.page)}}><Icon name={d.icon} size={22}/><span>{d.label}</span></button>)}
-   {extras.some(x=>allowed(props,x.page))||other.length?<button type="button" aria-haspopup="menu" aria-expanded={showMore} className="nv-dock-entry" onClick={()=>setShowMore(p=>!p)}><Icon name="more" size={22}/><span>More</span></button>:null}
+   {other.length?<button type="button" aria-haspopup="menu" aria-expanded={showMore} aria-current={extras.some(x=>x.page===props.activePage)?'page':undefined} className={'nv-dock-entry '+(other.every(x=>x.narrow)?'nv-dock-narrow-only':'')} onClick={()=>setShowMore(p=>!p)}><Icon name="more" size={22}/><span>More</span></button>:null}
   </nav>
-  {showMore&&<div className="nv-dock-more nv-glass" role="menu" aria-label="More destinations">{other.concat(extras.filter(x=>allowed(props,x.page)&&!other.some(y=>y.page===x.page))).map(d=><button type="button" role="menuitem" key={d.page} onClick={()=>{setShowMore(false);props.onNavigate(d.page)}}>{d.label}</button>)}<button type="button" role="menuitem" onClick={()=>setShowMore(false)}>Close menu</button></div>}
+  {showMore&&<div className="nv-dock-more nv-glass" role="menu" aria-label="More destinations">{other.map(d=><button type="button" role="menuitem" className={d.narrow?'nv-dock-narrow-only':undefined} key={d.page} onClick={()=>{setShowMore(false);props.onNavigate(d.page)}}>{d.label}</button>)}<button type="button" role="menuitem" onClick={()=>setShowMore(false)}>Close menu</button></div>}
  </div>;
 }

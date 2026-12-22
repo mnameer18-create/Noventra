@@ -53,7 +53,7 @@ function Preview(){
    <div className="nv-preview-menu"><Select label="Preview screen" value={page} onChange={setPage} options={route.map(r=>({value:r.id,label:r.label}))}/></div>
    {page==='home'?<>
      <AppBar props={frame}/>
-     <Dashboard data={data} permissions={permissionList} relationships={[]} roleLabel="Head of Compliance" previewMode regulatoryDocuments={documents} remediationActions={actions} onNavigate={navigation}
+     <Dashboard data={data} permissions={permissionList} relationships={[]} roleLabel="Head of Compliance" previewMode businessUnits={[{name:'IT Operations'},{name:'Cards & Payments'}]} regulatoryDocuments={documents} remediationActions={actions} onNavigate={navigation}
        onRefresh={async()=>setData(d=>({...d,loadError:false}))}
        onSave={async p=>setData(d=>({...d,items:p.items,filters:p.filters,active_layout:{id:'preview',name:p.name},layouts:[{id:'preview',name:p.name}]}))}
        onChangeLayout={async()=>{}} onApplyFilters={async f=>setData(d=>({...d,filters:f}))}/>
