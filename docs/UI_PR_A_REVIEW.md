@@ -10,6 +10,7 @@ Release gate: **NOT VERIFIED / NOT BUILT**. Review-only. Base: latest `main` at 
 - `index.html` keeps sign-in/out, auth/session, existing non-dashboard modules and `src/api/client.js`; the shared header and navigation are now owned by the existing React IIFE bridge.
 - Removed `dashboard-react/src/Dashboard.tsx` (old Emerald render tree), replaced `dashboard-react/src/dashboard.css` (18,071 bytes of old theme) with the design system's tokens/bundle and token-only layout, removed the old `home()` dashboard render and 28 old dashboard CSS rules from `index.html`.
 - Frontend source only. No changes to `supabase/`, `n8n/`, database, auth secrets or external script loading.
+- Removed the hard-coded `Complete` claims from the unrebuilt Reports and Audit log pages. Until PR E those pages now show truthful empty states rather than invented implementation results.
 
 ## Real data mapping and no invented metrics
 
@@ -24,7 +25,7 @@ Release gate: **NOT VERIFIED / NOT BUILT**. Review-only. Base: latest `main` at 
 | Layout / filter / Save | `catalog`, `items`, `layouts`, `active_layout`, `filters`; `save_phase9_dashboard_layout_v1` | Uses returned allowed widgets and backend acknowledgement. |
 | Source-linked drill | `get_dashboard_relationships_v1.links` | Maximum recent links; no organisation-wide totals inferred. Backend enforces all module page grants. |
 | Recent documents / actions | Authorised `get_regulatory_library_v2` / `get_phase3_7_workspace_v1` in existing shell | Labelled **Recent records only**, not totals. |
-| Authorised navigation | `get_my_access_v1.pages/permissions` | BU scoping remains backend enforced; UI only convenience. |
+| Authorised navigation | `get_my_access_v1.pages/permissions` | BU scoping remains backend enforced; the UI also locks the BU filter to the `get_my_access_v1.business_unit.name` value when `scope='business_unit'`, but does not claim that client-side filtering is a security boundary. |
 
 ## BACKEND NEEDED — not displayed as live results
 
@@ -59,8 +60,9 @@ Release gate: **NOT VERIFIED / NOT BUILT**. Review-only. Base: latest `main` at 
 1. Is the existing `get_phase9_dashboard_v1` implementation correctly BU-scoped for BU roles? Migration 012 uses an optional `business_unit` filter; confirm permission enforcement in later migrations before client release.
 2. Does `get_my_access_v1.pages` always contain plain page keys or `key/page/page_key` properties? Confirm exact shape and expand the adapter safely if needed.
 3. Is the current direct Supabase Storage API for **existing** uploads acceptable as an unchanged exception to the RPC-only table rule? No new storage calls were added.
-4. Can the old reports/audit typed status labels remain temporarily until PR E? Release criteria say remove fabricated labels; decide whether PR A must block until a separate targeted bug fix.
-5. Confirm the shape and scope of `get_dashboard_relationships_v1.links`, and whether it is appropriate for visible recent-record links on the home screen.
-6. Confirm preview availability and whether design-system embedded iframes work under the configured GitHub Pages base path; no live Supabase data permitted.
+4. Reports and Audit log now use honest interim empty states instead of hard-coded `Complete`. Confirm that the eventual audited read-only activity feed and report export can be delivered in PR E.
+5. Confirm the role-scoping of `get_phase9_dashboard_v1`: frontend sends the current BU name as a filter for BU roles; the database must independently enforce BU restrictions even for direct RPC callers.
+6. Confirm the shape and scope of `get_dashboard_relationships_v1.links`, and whether it is appropriate for visible recent-record links on the home screen.
+7. Confirm preview availability and whether design-system embedded iframes work under the configured GitHub Pages base path; no live Supabase data permitted.
 
 **No PR B work will begin before this PR has been reviewed and merged.**
