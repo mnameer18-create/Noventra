@@ -41,7 +41,17 @@ try{
   });
   await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
   await page.goto('http://127.0.0.1:5180/index.html',{waitUntil:'domcontentloaded'});
-  await page.locator('.nv-dashboard h1').waitFor({timeout:10000});
+  try{await page.locator('.nv-dashboard h1').waitFor({timeout:10000})}catch(e){
+   console.error('INTEGRATION DEBUG',JSON.stringify(await page.evaluate(()=>({
+    ready:document.readyState,bundle:typeof (window).NoventraDashboard?.mount,
+    bundleStatus:(window).__noventraReactBundleStatus,
+    bodyClass:document.body.className,
+    html:document.body.innerText.slice(0,1100),
+    appHidden:document.getElementById('app-root')?.className,
+    navigation:document.getElementById('dock')?.innerText.slice(0,250)
+   })),null,2),'PAGE ERRORS',errs);
+   throw e;
+  }
   assert.match(await page.locator('.nv-dashboard h1').innerText(),/Compliance overview/);
   assert.equal(await page.locator('.nv-dashboard .nv-metric').count(),4,'Four source-backed KPI tiles');
   assert.equal(await page.locator('.nv-appbar').count(),1,'One React app bar');
