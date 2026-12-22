@@ -90,7 +90,7 @@ const KEY='noventra-v04-ui-state';let saved={};try{saved=JSON.parse(localStorage
 const DEFAULT_DASH_ITEMS=[{widget_key:'regulatory_requirements',size:'compact'},{widget_key:'gap_findings',size:'compact'},{widget_key:'remediation_actions',size:'compact'},{widget_key:'cet_effectiveness',size:'compact'},{widget_key:'pending_decisions',size:'wide'},{widget_key:'overdue_actions',size:'compact'},{widget_key:'evidence_review',size:'compact'},{widget_key:'compliance_trend',size:'wide'}];
 const DASH_CATALOG=[['regulatory_requirements','Regulatory requirements','Regulatory'],['gap_findings','Gap findings','Gap assessment'],['remediation_actions','Remediation actions','Remediation'],['pending_decisions','Pending decisions','Compliance'],['overdue_actions','Overdue actions','Remediation'],['evidence_review','Evidence review','Evidence'],['cet_effectiveness','CET effectiveness','CET'],['compliance_trend','Compliance trend','Cross-module']].map((x,i)=>({widget_key:x[0],name:x[1],module_key:x[2],display_order:(i+1)*10,allowed_sizes:x[0]==='compliance_trend'?['wide','full']:['compact','wide','full']}));
 const FALLBACK_DASH={catalog:DASH_CATALOG,layouts:[],active_layout:null,items:DEFAULT_DASH_ITEMS,filters:{period_days:365,business_unit:''},metrics:{},trend:[],editing:false,loadError:true};
-const state={page:'home',user:'',access:null,sheet:null,adminUsers:{users:[],business_units:[],roles:[]},uploads:Array.isArray(saved.uploads)?saved.uploads:[],context:{regulatory_documents:[],remediation_actions:[]},live:{regulatory:{documents:[],clauses:[],selected_document_id:null},gap:{assessments:[],findings:[],internal_documents:[],business_units:[],selected_assessment_id:null},remediation:{actions:[]},reminders:{queue:[],rules:[]},cet:{assessments:[],items:[]},loaded_at:null,error:'',selection:{regulatory:'',regDocument:'',gap:'',remediation:'',cet:''},filters:{regulatory:'',classification:'',includeTest:false,gap:'all',remediation:'all',reminders:'all'}},builder:{workflow_templates:[],form_templates:[],business_units:[]},dashboard:{...FALLBACK_DASH,items:DEFAULT_DASH_ITEMS.map(x=>({...x}))},intelligence:{history:[],current:null,loading:false,module_scope:'all'},workflowDraft:{steps:[{name:'Compliance review',approver_type:'role',approver_role:'Compliance',minimum_approvals:1,conditions:{}}]},formDraft:{fields:[{label:'Assessment title',key:'assessment_title',type:'text',required:true}]}};
+const state={page:'home',user:'',access:null,sheet:null,dashboardLinks:[],dashboardLinksError:'',adminUsers:{users:[],business_units:[],roles:[]},uploads:Array.isArray(saved.uploads)?saved.uploads:[],context:{regulatory_documents:[],remediation_actions:[]},live:{regulatory:{documents:[],clauses:[],selected_document_id:null},gap:{assessments:[],findings:[],internal_documents:[],business_units:[],selected_assessment_id:null},remediation:{actions:[]},reminders:{queue:[],rules:[]},cet:{assessments:[],items:[]},loaded_at:null,error:'',selection:{regulatory:'',regDocument:'',gap:'',remediation:'',cet:''},filters:{regulatory:'',classification:'',includeTest:false,gap:'all',remediation:'all',reminders:'all'}},builder:{workflow_templates:[],form_templates:[],business_units:[]},dashboard:{...FALLBACK_DASH,items:DEFAULT_DASH_ITEMS.map(x=>({...x}))},intelligence:{history:[],current:null,loading:false,module_scope:'all'},workflowDraft:{steps:[{name:'Compliance review',approver_type:'role',approver_role:'Compliance',minimum_approvals:1,conditions:{}}]},formDraft:{fields:[{label:'Assessment title',key:'assessment_title',type:'text',required:true}]}};
 // Page names and icons now belong to the React dock. The backend's pages/permissions define visibility.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function persist(){localStorage.setItem(KEY,JSON.stringify({uploads:state.uploads}))}
@@ -188,6 +188,19 @@ async function loadDashboard(layoutId=null,filters=null){if(!canPage('home'))ret
   if(error||!data){state.dashboard={...FALLBACK_DASH,items:(state.dashboard.items?.length?state.dashboard.items:DEFAULT_DASH_ITEMS).map(x=>({...x})),editing:state.dashboard.editing,loadError:true};return}
   state.dashboard={...data,items:Array.isArray(data.items)?data.items:DEFAULT_DASH_ITEMS,editing:state.dashboard.editing||false,loadError:false};
 }
+async function loadDashboardRelationships(){
+ if(!['home','regulatory','gap','remediation','cet'].every(canPage)){
+  state.dashboardLinks=[];state.dashboardLinksError='';return;
+ }
+ const {data,error}=await api.rpc('get_dashboard_relationships_v1');
+ if(error){state.dashboardLinks=[];state.dashboardLinksError=String(error.message||error);return;}
+ const links=Array.isArray(data?.links)?data.links:[];
+ state.dashboardLinks=links.map(x=>({
+  clause:{id:x.clause_id,clause_number:x.clause_number,classification:x.classification,page_start:x.page_start,document_title:x.regulatory_document_title},
+  finding:{id:x.finding_id,regulatory_clause_id:x.clause_id,finding_summary:x.finding_summary,status:x.finding_status,outcome:x.human_outcome,ai_proposed_outcome:x.ai_proposed_outcome}
+ }));
+ state.dashboardLinksError='';
+}
 async function saveDashboardLayout(form){
   const d=new FormData(form),payload={layout_id:state.dashboard.active_layout?.id||null,name:String(d.get('layout_name')||'My dashboard'),is_default:d.get('is_default')==='on',items:state.dashboard.items,filters:state.dashboard.filters};
   const {data,error}=await api.rpc('save_phase9_dashboard_layout_v1',{p_payload:payload});if(error)throw error;await loadDashboard(data.layout_id);return data;
@@ -254,16 +267,10 @@ function render(){
  if(!state.page){v.innerHTML=noAccess();renderDock();renderSheet();return}
  if(state.page==='home'&&ReactDashboard?.mount){
    v.innerHTML='<div id="noventra-react-dashboard"></div>';
-   const clauses=state.live.regulatory?.clauses||[];
-   const clauseMap=new Map(clauses.map(c=>[String(c.id),c]));
-   const findings=state.live.gap?.findings||[];
-   const relationships=canPage('regulatory')&&canPage('gap')
-     ?findings.filter(f=>f.regulatory_clause_id&&clauseMap.has(String(f.regulatory_clause_id)))
-       .map(f=>({finding:f,clause:clauseMap.get(String(f.regulatory_clause_id))}))
-     :[];
    ReactDashboard.mount(v.firstElementChild,{
      data:state.dashboard,
-     relationships,
+     relationships:state.dashboardLinks||[],
+     relationshipError:state.dashboardLinksError||'',
      permissions:state.access?.permissions||[],
      roleLabel:state.access?.role_label||'Compliance user',
      embedded:true,
@@ -271,7 +278,7 @@ function render(){
      remediationActions:canPage('remediation')?(state.live.remediation?.actions||[]).map(a=>({...a,id:a.action_id||a.id,due_date:a.effective_due_date||a.revised_due_date||a.due_date,priority:a.severity||a.priority})):[],
      onSignOut:()=>document.getElementById('signout')?.click(),
      onNavigate:page=>{if(canPage(page)){state.page=page;render()}},
-     onRefresh:async()=>{await Promise.all([loadDashboard(),loadLiveCompliance()]);render()},
+     onRefresh:async()=>{await Promise.all([loadDashboard(),loadLiveCompliance(),loadDashboardRelationships()]);render()},
      onSave:async payload=>{
        if(!canPage('home'))throw new Error('Access denied');
        const {data,error}=await api.rpc('save_phase9_dashboard_layout_v1',
@@ -301,7 +308,7 @@ async function loadGapWorkspaceV2(assessmentId){if(!canPage('gap'))return;const 
 async function loadLiveCompliance(){if(!['regulatory','gap','remediation','reminders','cet'].some(canPage))return;const {data,error}=await api.rpc('get_phase3_7_workspace_v1');if(error){state.live.error=friendlyError(error);return}state.live={...state.live,...data,selection:state.live.selection,filters:state.live.filters,error:''};await Promise.all([loadRegulatoryLibraryV2().catch(()=>{}),loadGapWorkspaceV2().catch(()=>{})])}
 async function runLiveRpc(name,args,success){const {data,error}=await api.rpc(name,args);if(error)throw new Error(friendlyError(error));await Promise.all([loadLiveCompliance(),loadUploadContext(),loadDashboard()]);toast(success);render();return data}
 async function runSheetRpc(name,args,success){const {data,error}=await api.rpc(name,args);if(error)throw error;await Promise.all([loadLiveCompliance(),loadUploadContext(),loadDashboard()]);toast(success);return data}
-async function restore(){const {data:{session}}=await sb.auth.getSession();state.user=session?.user?.email||'';document.getElementById('auth-root').classList.toggle('hidden',!!state.user);document.getElementById('app-root').classList.toggle('hidden',!state.user);if(state.user){await loadAccess();await Promise.all([loadUploadContext(),loadLiveCompliance(),loadBuilderWorkspace(),loadDashboard(),loadIntelligenceHistory(),loadAdminUsers()]);render()}else renderAuth()}
+async function restore(){const {data:{session}}=await sb.auth.getSession();state.user=session?.user?.email||'';document.getElementById('auth-root').classList.toggle('hidden',!!state.user);document.getElementById('app-root').classList.toggle('hidden',!state.user);if(state.user){await loadAccess();await Promise.all([loadUploadContext(),loadLiveCompliance(),loadBuilderWorkspace(),loadDashboard(),loadDashboardRelationships(),loadIntelligenceHistory(),loadAdminUsers()]);render()}else renderAuth()}
 async function handleSecureUpload(input,file){
   if(file.size>25*1024*1024)throw new Error('File exceeds 25 MB');
   const kind=input.dataset.upload,card=input.closest('[data-upload-card]'),meta={};
