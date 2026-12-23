@@ -93,7 +93,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function persist(){localStorage.setItem(KEY,JSON.stringify({uploads:state.uploads}))}
 function toast(t){const r=document.getElementById('toast-root');r.innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>r.innerHTML='',2600)}
 function header(k,t,d){return '<div class="eyebrow">'+k+'</div><h1 class="h1">'+t+'</h1><p class="sub">'+d+'</p>'}
-function friendlyError(err){const m=String(err?.message||err||'Unexpected error');if(/Access denied|permission|not permit/i.test(m))return 'You do not have permission to perform this action.';if(/Segregation of duties|maker.?checker|different reviewer|own .*review/i.test(m))return 'This action requires a different reviewer under maker-checker rules.';if(/Authentication required|session/i.test(m))return 'Your session has expired. Please sign in again.';if(/rationale is required/i.test(m))return m;if(/function .* does not exist|Could not find the function/i.test(m))return 'This part of Noventra is not switched on in this environment yet.';if(/failed to fetch|network/i.test(m))return 'No connection to the server. Check your internet and try again.';if(/duplicate key|violates|constraint|invalid input syntax|null value|out of range|value too long|deadlock|could not serialize|PGRST/i.test(m))return 'This could not be saved. Refresh the page and try again. If it happens again, tell your administrator.';return m}
+function friendlyError(err){const m=String(err?.message||err||'Unexpected error');if(/Access denied|permission|not permit/i.test(m))return 'You do not have permission to perform this action.';if(/Segregation of duties|maker.?checker|different reviewer|own .*review/i.test(m))return 'This action requires a different reviewer under maker-checker rules.';if(/Authentication required|session/i.test(m))return 'Your session has expired. Please sign in again.';if(/rationale is required/i.test(m))return m;if(/function .* does not exist|Could not find the function/i.test(m))return 'This part of Noventra is not switched on in this environment yet.';if(/failed to fetch|network/i.test(m))return 'No connection to the server. Check your internet and try again.';if(/duplicate key|violates|constraint|invalid input syntax|null value|out of range|value too long|deadlock|could not serialize|PGRST/i.test(m))return 'This could not be saved. Try again. If it happens again, tell your administrator.';return m}
 function openSheet(type,data){state.sheet=Object.assign({type:type},data||{});renderSheet()}
 function closeSheet(){state.sheet=null;renderSheet()}
 function selectedRegDocument(){const docs=state.live.regulatory?.documents||[];return docs.find(x=>String(x.id)===String(state.live.selection.regDocument||state.live.regulatory?.selected_document_id))||docs[0]||null}
@@ -219,10 +219,12 @@ function renderDock(){
 
 // The address shows the open page, so that Refresh stays here and Back returns to the page before.
 const pageInAddress=()=>(location.hash.match(/^#\/([a-z_]+)$/)||[])[1]||'';
-function showAddress(){if(!state.page||pageInAddress()===state.page)return;history[state.addressReady?'pushState':'replaceState'](null,'','#/'+state.page);state.addressReady=true}
-window.addEventListener('popstate',()=>{const p=pageInAddress();if(state.user&&p&&p!==state.page&&canPage(p)){state.page=p;state.sheet=null;render();window.scrollTo(0,0)}});
+function showAddress(){if(!state.page)return;if(pageInAddress()===state.page){state.addressReady=true;return}history[state.addressReady?'pushState':'replaceState'](null,'','#/'+state.page);state.addressReady=true}
+const unsaved=()=>!!document.querySelector('[data-unsaved=true]');
+window.addEventListener('beforeunload',e=>{if(unsaved())e.preventDefault()});
+window.addEventListener('popstate',()=>{const p=pageInAddress();if(state.user&&unsaved()){history.pushState(null,'','#/'+state.page);document.dispatchEvent(new CustomEvent('noventra-leave'));return}if(state.user&&p&&p!==state.page&&canPage(p)){state.page=p;state.sheet=null;render();window.scrollTo(0,0)}});
 function render(preserveReactPage=false){
- if(!state.user)return;
+ if(!state.user||!state.access)return;   // the page is drawn after the role is known, so that Refresh keeps the page
  if(!canPage(state.page))state.page=state.access?.default_page||'';
  showAddress();
  const v=document.getElementById('view');
@@ -240,7 +242,7 @@ function render(preserveReactPage=false){
  if(state.page==='regulatory'&&ReactDashboard?.mountLibrary){
   if(!preserveReactPage||!v.firstElementChild)v.replaceChildren(document.createElement('div'));
   const onSelect=async id=>{const seq=++state.regSelectionSeq;const {data,error}=await api.rpc('get_regulatory_library_v2',{p_document_id:id,p_include_test:false});if(seq!==state.regSelectionSeq)return;if(error)throw new Error(friendlyError(error));state.regulatoryError='';state.live.regulatory=data;state.live.selection.regDocument=id;render(true)};
-  const onReview=async payload=>{const {error}=await api.rpc('review_regulatory_clause_v3',payload);if(error)throw new Error(friendlyError(error));await Promise.all([loadLiveCompliance(),loadUploadContext()]);render(true);toast('Clause review saved')};
+  const onReview=async payload=>{const {error}=await api.rpc('review_regulatory_clause_v3',payload);if(error)throw new Error(friendlyError(error));await Promise.all([loadLiveCompliance(),loadUploadContext()]);render(true)};
   ReactDashboard.mountLibrary(v.firstElementChild,{
    workspace:state.live.regulatory||{documents:[],clauses:[]},
    error:state.regulatoryError||state.live.error||'',

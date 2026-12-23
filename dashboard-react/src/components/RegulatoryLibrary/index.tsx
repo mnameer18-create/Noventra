@@ -63,7 +63,7 @@ export default function RegulatoryLibrary({workspace,error,permissions,onSelect,
    </>}
   </GlassCard>
  </div>}
- {review&&<Sheet dirty={!busy&&!!reason.trim()} title={'Review clause '+(review.clause_number||'')} onClose={()=>setReview(null)} footer={<div className="nv-row"><button className="nv-btn nv-btn--ghost" type="button" onClick={()=>setReview(null)}>Cancel</button><button className="nv-btn nv-btn--primary" disabled={busy} type="button" onClick={save}>{busy?'Saving…':'Save decision'}</button></div>}>
+ {review&&<Sheet dirty={!busy&&(!!reason.trim()||tag!==(review.classification||'')||(['confirmed','rejected'].includes(review.review_status||'')&&needsReason()))} title={'Review clause '+(review.clause_number||'')} onClose={()=>setReview(null)} footer={<div className="nv-row"><button className="nv-btn nv-btn--ghost" type="button" onClick={()=>setReview(null)}>Cancel</button><button className="nv-btn nv-btn--primary" disabled={busy} type="button" onClick={save}>{busy?'Saving…':'Save decision'}</button></div>}>
  <p className="nv-library-requirement">{review.requirement_text||'Source text unavailable'}</p>
  <Select label="Review decision" value={decision} onChange={setDecision} options={[{value:'confirmed',label:'Confirm'},{value:'rejected',label:'Reject'}]}/>
  <Select label="Clause type" value={tag} onChange={setTag} options={clasOptions}/>

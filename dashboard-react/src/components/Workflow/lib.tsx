@@ -25,7 +25,7 @@ export function errorText(e:unknown){const m=e instanceof Error?e.message:String
  if(/could not find the function|schema cache|not allowed by Noventra/i.test(m))return 'This part of Noventra is not switched on in this environment yet.';
  if(/statement timeout|canceling statement/i.test(m))return 'This took too long. Please try again.';
  if(/jwt|authentication required/i.test(m))return 'Your session has ended. Please sign in again.';
- if(/duplicate key|violates|constraint|invalid input syntax|null value|out of range|value too long|deadlock|could not serialize|PGRST/i.test(m))return 'This could not be saved. Refresh the page and try again. If it happens again, tell your administrator.';return m}
+ if(/duplicate key|violates|constraint|invalid input syntax|null value|out of range|value too long|deadlock|could not serialize|PGRST/i.test(m))return 'This could not be saved. Try again. If it happens again, tell your administrator.';return m}
 
 /** Lets one page open a certain record on the next page. */
 let focus='';export const setFocus=(id:string)=>{focus=id};export const takeFocus=()=>{const id=focus;focus='';return id};

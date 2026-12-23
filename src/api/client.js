@@ -9,7 +9,7 @@
     'get_gap_assessment_workspace_v2','review_gap_finding_v2','create_remediation_from_gap_v1',
     'review_remediation_evidence_live_v1','request_remediation_extension_live_v1',
     'review_remediation_extension_live_v1','verify_remediation_closure_live_v1',
-    'record_cet_test_result_live_v1','review_cet_item_live_v1','complete_cet_assessment_live_v1',
+    
     'get_secure_upload_context_v1','register_secure_upload_v1','get_regulatory_upload_status_v1',
     'get_phase8_builder_workspace_v1','save_form_template_v1','publish_form_template_v1',
     'save_workflow_template_v1','publish_workflow_template_v1','get_phase10_intelligence_history_v1',

@@ -46,14 +46,20 @@ begin; do $$ declare e uuid; b uuid; h uuid; ad uuid; ad2 uuid; mk uuid; hd uuid
   perform pg_temp.want('A-01 own result',(select outcome from public.current_gap_findings() where finding_id=f[1]),'remediated');
   x := (select j from jsonb_array_elements(pg_temp.call(h,'public.get_compliance_overview_v1()')->'posture_by_document') j where j->>'document_id'=d::text);
   perform pg_temp.want('A-01 report',concat_ws(' ',x->>'total',x->>'compliant',x->>'remediated',x->>'non_compliant'),'4 3 1 0');
+  -- N-02: a failed control test takes the clause out of "Fixed and verified" until the issue is closed
+  insert into public.cet_schedules(finding_id,source_action_id,business_unit_id,control_title,frequency,status,anchor_date,created_by) values (f[1],a,tech,'Control','quarterly','active',public.malaysia_today(),b) returning id into iss;
+  insert into public.control_issues(schedule_id,business_unit_id,title,tags,severity,status,created_by) values (iss,tech,'Failed',array['CET fail'],'high','awaiting_bu',b) returning id into iss;
+  perform pg_temp.want('N-02 failed control',(select outcome from public.current_gap_findings() where finding_id=f[1]),'non_compliant');
   -- B-07, A-02, A-20
-  perform pg_temp.fails('B-07 reject without a reason',e,format('public.review_regulatory_clause_v3(%L,''rejected'',''applicable'',''S'',null,null)',c[4]),'reject a clause');
+  perform pg_temp.fails('B-07 reject without a reason',b,format('public.review_regulatory_clause_v3(%L,''rejected'',''applicable'',''S'',null,null)',c[4]),'reject a clause');
   perform pg_temp.fails('A-02 old screen',e,format('public.review_regulatory_clause_v3(%L,''rejected'',''applicable'',''S'',''Heading'',now()-interval ''1 day'')',c[4]),'Another person');
-  perform pg_temp.fails('B-07 old function',e,format('public.review_regulatory_clause_v2(%L,''rejected'',''applicable'',''S'',''x'')',c[4]),'permission denied');
-  perform pg_temp.call(e,format('public.review_regulatory_clause_v3(%L,''rejected'',''applicable'',''S'',''Heading only'',null)',c[4]));
+  perform pg_temp.fails('B-07 old function',b,format('public.review_regulatory_clause_v2(%L,''rejected'',''applicable'',''S'',''x'')',c[4]),'permission denied');
+  perform pg_temp.fails('B-20 a confirmed result needs the manager',e,format('public.review_regulatory_clause_v3(%L,''rejected'',''applicable'',''S'',''Heading only'',null)',c[4]),'Only the Compliance Manager');
+  perform pg_temp.call(b,format('public.review_regulatory_clause_v3(%L,''rejected'',''applicable'',''S'',''Heading only'',null)',c[4]));
   perform pg_temp.want('A-20 rejected clause has no result',(select count(*)::text from public.current_gap_findings() where clause=c[4]),'0');
   -- A-04
   x := (select j from jsonb_array_elements(pg_temp.call(h,'public.get_audit_log_v1(p_search => ''Heading only'')')->'events') j limit 1);
+  perform pg_temp.want('N-05 the reason can be found',(x is not null)::text,'true');
   if x is null then x := (select j from jsonb_array_elements(pg_temp.call(h,'public.get_audit_log_v1()')->'events') j where j->>'action'='regulatory_clause_reviewed' limit 1); end if;
   perform pg_temp.want('A-04 item, result, reason',concat_ws(' | ',x->>'item',x->>'result',x->>'comment'),'Fifty PD, clause 1.4 | rejected, applicable | Heading only');
   -- A-05, B-08

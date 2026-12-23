@@ -64,12 +64,37 @@ with stuck as (update public.gap_assessments g set status='approved', approved_a
     and not exists (select 1 from public.gap_assessment_findings f where f.assessment_id=g.id and f.status not in ('confirmed','remediated')) returning g.id)
 insert into public.audit_events(actor_type,action,entity_type,entity_id,module_key,after_state,metadata) select 'system','gap_assessment_completed','gap_assessment',id::text,'compliance_gap_assessment','{"status":"approved"}','{"comment":"Corrected: every clause was already decided"}' from stuck;
 
--- B-02: the word comparison took minutes at 300 clauses by 500 sections because of the plan the database chose.
-alter function public.suggest_gap_sections(uuid) set enable_nestloop = off;
+-- B-02: the word comparison took minutes at 300 clauses by 500 sections because of the plan the database chose. Same rule and same results as before.
+create or replace function public.suggest_gap_sections(p_assessment_id uuid) returns integer language plpgsql security definer set search_path = '' as $$
+declare n int; v_sections int;
+begin
+  delete from public.gap_section_suggestions s using public.gap_assessment_findings f where f.id=s.finding_id and f.assessment_id=p_assessment_id;
+  -- The word lists are kept in small temporary tables with short numbers instead of ids, so that a long policy document stays within the time limit.
+  drop table if exists pg_temp.gsw, pg_temp.gcw, pg_temp.gsec, pg_temp.gcl, pg_temp.gk;
+  create temp table gsec on commit drop as select row_number() over ()::int i, s.id, to_tsvector('pg_catalog.english',left(concat_ws(' ',s.section_title,s.section_title,s.content),200000)) v
+    from public.gap_assessment_sources g join public.internal_document_sections s on s.internal_document_id=g.internal_document_id where g.assessment_id=p_assessment_id;
+  create temp table gcl on commit drop as select row_number() over ()::int i, f.id, to_tsvector('pg_catalog.english',left(concat_ws(' ',c.section_title,c.requirement_text),200000)) v
+    from public.gap_assessment_findings f join public.regulatory_clauses c on c.id=f.regulatory_clause_id where f.assessment_id=p_assessment_id;
+  select greatest(1,count(*)) into v_sections from pg_temp.gsec;
+  create temp table gsw on commit drop as select t.i, u.lexeme w, (1+ln(greatest(1,coalesce(cardinality(u.positions),1))))::float8 tf from pg_temp.gsec t, unnest(t.v) u where u.lexeme ~ '^[a-z]{3,}$';
+  create temp table gcw on commit drop as select t.i, u.lexeme w, (1+ln(greatest(1,coalesce(cardinality(u.positions),1))))::float8 tf from pg_temp.gcl t, unnest(t.v) u where u.lexeme ~ '^[a-z]{3,}$';
+  create temp table gk on commit drop as select row_number() over ()::int wi, a.w, ln((v_sections+1.0)/(coalesce(d.d,0)+0.5))::float8 k
+    from (select w from pg_temp.gcw union select w from pg_temp.gsw) a left join (select w, count(*) d from pg_temp.gsw group by w) d on d.w=a.w;
+  analyze pg_temp.gsw; analyze pg_temp.gcw; analyze pg_temp.gk;
+  with sw as materialized (select s.i, k.wi, s.tf*k.k x from pg_temp.gsw s join pg_temp.gk k using (w)), cw as materialized (select c.i, k.wi, c.tf*k.k x from pg_temp.gcw c join pg_temp.gk k using (w)),
+  sn as (select i, sqrt(sum(x*x)) len from sw group by i), cn as (select i, sqrt(sum(x*x)) len from cw group by i),
+  hit as (select cw.i ci, sw.i si, sum(cw.x*sw.x) dot, count(*) shared from cw join sw using (wi) group by 1,2),
+  ranked as (select hit.ci, gsec.id sid, hit.dot/nullif(cn.len*sn.len,0) score, row_number() over (partition by hit.ci order by hit.dot/nullif(cn.len*sn.len,0) desc nulls last, gsec.id) r
+    from hit join cn on cn.i=hit.ci join sn on sn.i=hit.si join pg_temp.gsec on gsec.i=hit.si where hit.shared>=2)
+  insert into public.gap_section_suggestions(finding_id,section_id,score) select gcl.id, sid, least(1,round(score::numeric,4)) from ranked join pg_temp.gcl on gcl.i=ranked.ci where r<=3 and score>=0.2;
+  drop table pg_temp.gsw, pg_temp.gcw, pg_temp.gsec, pg_temp.gcl, pg_temp.gk;
+  select count(distinct s.finding_id) into n from public.gap_section_suggestions s join public.gap_assessment_findings f on f.id=s.finding_id where f.assessment_id=p_assessment_id;
+  return n;
+end $$;
 
--- A-01: a gap that Compliance verified as fixed has its own result. It counts as compliant in the percentage and stays visible as fixed. A-20: a rejected clause is not a requirement, so it has no result.
+-- A-01: a gap that Compliance verified as fixed has its own result. It counts as compliant in the percentage and stays visible as fixed. While a control test for it has failed and the Control Issue is open, the clause goes back to its earlier result. A-20: a rejected clause is not a requirement, so it has no result.
 select pg_temp.patch('public.current_gap_findings()','then ''remediated''',
-  'f.outcome, coalesce(f.status,'''') in (''confirmed'',''remediated'') ok','case when f.status=''remediated'' and f.outcome in (''partially_compliant'',''non_compliant'') then ''remediated'' else f.outcome end outcome, coalesce(f.status,'''') in (''confirmed'',''remediated'') ok',
+  'f.outcome, coalesce(f.status,'''') in (''confirmed'',''remediated'') ok','case when f.status=''remediated'' and f.outcome in (''partially_compliant'',''non_compliant'') and not exists (select 1 from public.control_issues ci join public.cet_schedules cs on cs.id=ci.schedule_id where cs.finding_id=f.id and ci.status<>''closed'') then ''remediated'' else f.outcome end outcome, coalesce(f.status,'''') in (''confirmed'',''remediated'') ok',
   'join public.gap_assessment_findings f on f.assessment_id=g.id','join public.gap_assessment_findings f on f.assessment_id=g.id join public.regulatory_clauses rc on rc.id=f.regulatory_clause_id and rc.review_status is distinct from ''rejected''');
 select pg_temp.patch('public.get_compliance_overview_v1(uuid)','''remediated''',
   '''partially_compliant'',count(*) filter (where k.n=1 and k.ok and k.outcome=''partially_compliant'')','''remediated'',count(*) filter (where k.n=1 and k.ok and k.outcome=''remediated''),''partially_compliant'',count(*) filter (where k.n=1 and k.ok and k.outcome=''partially_compliant'')');
@@ -86,6 +111,9 @@ begin
   select reviewed_at into v_at from public.regulatory_clauses where id=p_clause_id for update;
   if not found then raise exception 'Regulatory clause not found'; end if;
   if v_at is distinct from p_seen_at then raise exception 'Another person reviewed this clause while it was open on your screen. Refresh the page to see that decision'; end if;
+  if (lower(btrim(p_review_status))='rejected' or lower(btrim(p_applicability_status))='not_applicable') and not public.user_has_app_permission(auth.uid(),'gap_reopen')
+     and exists (select 1 from public.gap_assessment_findings f join public.gap_assessments g on g.id=f.assessment_id where f.regulatory_clause_id=p_clause_id and f.status in ('confirmed','remediated') and g.status<>'cancelled') then
+    raise exception 'This clause has a confirmed gap assessment result. Only the Compliance Manager or the Head of Compliance can take it out'; end if;
   return public.review_regulatory_clause_v2(p_clause_id,p_review_status,p_applicability_status,p_classification,p_rationale);
 end $$;
 revoke all on function public.review_regulatory_clause_v3(uuid,text,text,text,text,timestamptz) from public, anon;
@@ -110,13 +138,15 @@ create or replace function public.limit_text_length() returns trigger language p
 declare k text; v text; m int; o jsonb := case when tg_op='UPDATE' then to_jsonb(old) else '{}'::jsonb end;
 begin
   for k, v in select * from jsonb_each_text(to_jsonb(new)) loop
-    m := case when k in ('title','action_title','file_name','name','regulator') then 1000 else 20000 end;
+    m := case when k in ('title','action_title','file_name','name','regulator') and tg_table_name<>'control_issues' then 1000 else 20000 end;
+    continue when k in ('requirement_text','guidance_text','source_text','content');   -- text read from the documents has its own limits
     if length(v) > m and v is distinct from o->>k then raise exception 'The text is too long. Use up to % characters', to_char(m,'FM99,999'); end if;
   end loop; return new;
 end $$;
 revoke all on function public.limit_text_length() from public, anon, authenticated;
-do $$ declare t text; begin foreach t in array array['remediation_actions','remediation_submissions','remediation_date_extensions','workflow_files','workflow_decisions','cet_schedules','cet_tests','control_issues','gap_assessment_findings','regulator_submissions','business_units','dashboard_preferences'] loop
+do $$ declare t text; begin foreach t in array array['remediation_actions','remediation_submissions','remediation_date_extensions','workflow_files','workflow_decisions','cet_schedules','cet_tests','control_issues','gap_assessment_findings','regulator_submissions','business_units','dashboard_preferences','gap_assessments','regulatory_clauses','regulatory_documents','automation_settings'] loop
   execute format('drop trigger if exists limit_text_length on public.%I',t); execute format('create trigger limit_text_length before insert or update on public.%I for each row execute function public.limit_text_length()',t); end loop; end $$;
+select pg_temp.patch('public.require_comment(text,text)','too long','begin if','begin if length(p_comment)>20000 then raise exception ''The text is too long. Use up to 20,000 characters''; end if; if');
 select pg_temp.patch('public.accept_workflow_file(jsonb,text,uuid,uuid)','file is empty',
   '  if exists (select 1 from public.evidence_items e where e.storage_path = v_path)','  if coalesce((v_meta->>''size'')::bigint,1) < 1 then raise exception ''This file is empty. Choose another PDF''; end if;
   if exists (select 1 from public.evidence_items e where e.storage_path = v_path)');
@@ -168,8 +198,8 @@ do $$ begin if exists (select 1 from pg_policies where schemaname='storage' and 
 end if; end $$;
 
 -- A-12: settings messages in plain words.
-select pg_temp.patch('public.validate_automation_setting(text,jsonb)','''This must be a whole',
-  '''Field % must be a whole number from % to %'', f.key,','''This must be a whole number from % to %'',','''Field % values must be whole numbers from % to %'', f.key,','''This must be a whole number from % to %'',',
+select pg_temp.patch('public.validate_automation_setting(text,jsonb)',': this must be a whole',
+  '''Field % must be a whole number from % to %'', f.key,','''%: this must be a whole number from % to %'', initcap(left(f.key,1))||replace(substr(f.key,2),''_'','' ''),','''Field % values must be whole numbers from % to %'', f.key,','''%: this must be a whole number from % to %'', initcap(left(f.key,1))||replace(substr(f.key,2),''_'','' ''),',
   '''Field % must be a list of 1 to 10 numbers'', f.key','''Enter 1 to 10 numbers''');
 
 -- A-04: the audit log names the item, the result and the reason.
@@ -197,7 +227,8 @@ revoke all on function public.audit_item_name(text,text) from public, anon, auth
 select pg_temp.patch('public.get_audit_log_v1(text,text,date,date,bigint,boolean)','audit_item_name',
   'e.entity_id, e.module_key,','e.entity_id, public.audit_item_name(e.entity_type,e.entity_id) item, case when e.entity_type=''regulatory_clause'' then nullif(concat_ws('', '',e.after_state->>''review_status'',e.after_state->>''applicability_status''),'''') when e.entity_type=''gap_assessment_finding'' then e.after_state->>''outcome'' when e.action=''user_role_assigned'' then case when (e.after_state->>''is_active'')::boolean then e.after_state->>''role'' else ''no_access'' end end result, e.module_key,',
   'e.after_state->>''change_reason'')','e.after_state->>''change_reason'',e.after_state->>''applicability_rationale'')');
-select pg_temp.patch('public.get_audit_log_v1(text,text,date,date,bigint,boolean)','or lower(coalesce(public.audit_item_name','e.after_state->>''change_reason'','''')) like v_q)','e.after_state->>''change_reason'','''')) like v_q or lower(coalesce(public.audit_item_name(e.entity_type,e.entity_id),'''')) like v_q)');
+select pg_temp.patch('public.get_audit_log_v1(text,text,date,date,bigint,boolean)','or lower(coalesce(public.audit_item_name','e.after_state->>''change_reason'','''')) like v_q)','e.after_state->>''change_reason'',e.after_state->>''applicability_rationale'','''')) like v_q or (e.id > v_recent and lower(coalesce(public.audit_item_name(e.entity_type,e.entity_id),'''')) like v_q))',
+  'declare v_rows jsonb;','declare v_rows jsonb; v_recent bigint := (select coalesce(max(id),0)-5000 from public.audit_events); /* item names are searched in the newest 5,000 records, so the search stays fast */');
 
 -- A-18: a reminder says when its item is already finished.
 create or replace function public.finished_items(p_queue jsonb) returns jsonb language sql stable security definer set search_path = '' as $$

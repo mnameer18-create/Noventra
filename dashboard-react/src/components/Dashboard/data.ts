@@ -22,12 +22,12 @@ export const withCompliance=(r:Rec)=>r.status==='compliance'||r.status==='head';
 
 /** Tests arrive with a result; the page uses one status list for every kind of record. */
 export function records(d:Records):{items:Rec[];tests:Rec[];issues:Rec[]}{return {items:d.items,issues:d.issues,tests:d.tests.map(({result,...t})=>({...t,status:result==='submitted'?'compliance':result}))}}
-export function matches(r:Rec,f:Filters,officerOf:(bu?:string|null)=>string|null|undefined,opt:{status?:boolean}={}):boolean{
+export function matches(r:Rec,f:Filters,officerOf:(bu?:string|null)=>string|null|undefined,opt:{status?:boolean;dates?:boolean}={}):boolean{
  if(f.pd&&r.pd!==f.pd)return false;if(f.type&&r.type!==f.type)return false;if(f.bu&&r.bu!==f.bu)return false;
  if(f.officer&&officerOf(r.bu)!==f.officer)return false;if(f.severity&&r.severity!==f.severity)return false;
  if(f.status&&opt.status!==false){if(f.status==='overdue'){if(!isOverdue(r))return false}else if(r.status!==f.status)return false}
  // Work that is still open is never hidden by the start of a period: an old overdue item is still overdue. Finished work counts when it was opened, a test when it was decided.
- if(f.from||f.to){const waiting=isOpen(r)||isOverdue(r)||r.status==='due'||r.status==='not_assessed',on=r.kind==='cet'?r.decided||r.created:r.created;if((f.to&&!(r.kind==='cet'&&r.status==='due')&&on>f.to)||(f.from&&!waiting&&on<f.from))return false}
+ if((f.from||f.to)&&opt.dates!==false){const waiting=isOpen(r)||isOverdue(r)||r.status==='due'||r.status==='not_assessed',on=r.kind==='cet'?r.decided||r.created:r.created;if((f.to&&!(r.kind==='cet'&&r.status==='due')&&on>f.to)||(f.from&&!waiting&&on<f.from))return false}
  return true}
 export const activeFilters=(f:Filters)=>(['pd','type','bu','officer','severity','status'] as const).filter(k=>f[k]).length+(f.from||f.to?1:0);
 
