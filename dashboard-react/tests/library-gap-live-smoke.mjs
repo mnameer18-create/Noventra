@@ -87,7 +87,7 @@ try{
   await page.getByLabel('Due date').fill('2027-03-12');
   await page.getByRole('button',{name:'Create action',exact:true}).last().click();
   await page.locator('#dock').getByRole('button',{name:/Remediation/}).click();
-  await page.getByText('Resolve missing evidence').waitFor({timeout:7000});
+  await page.getByRole('heading',{name:'Resolve missing evidence'}).first().waitFor({timeout:7000});
   assert.deepEqual(errors,[],'No browser errors in real shell mocked-RPC journey');
   console.log('PASS: last-click-wins, AI-vs-human, explicit decision, sheet typing, confirmed lock, create action and Remediation refresh');
   await page.close();
