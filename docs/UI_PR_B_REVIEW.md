@@ -85,3 +85,50 @@ Both dashboard CSS and JS URLs in `index.html` now use `?v=ui-pr-b-1` to prevent
 5. Confirm the unchanged PDF upload form's existing effective-date metadata field remains acceptable until automated extraction and Compliance confirmation are available.
 
 **Stop after PR B. Do not start Remediation or CET.**
+
+
+## Independent review HOLD — remedial work (23 Dec 2026)
+
+All changes remain on `ui-library-gap`; no merge and no database/n8n changes.
+
+| # | Reviewer finding | Resolution |
+|---|---|---|
+| 1 | AI result misrepresented as human | Human verdict is displayed only for `confirmed` or `remediated` findings. Pending displays **Pending Compliance decision**. |
+| 2 | AI analysis prefilled as reviewer rationale | Decision reason starts blank (or a distinct existing `reviewer_comment`), never `assessor_rationale`. |
+| 3 | Closed findings could be reviewed | Review button hidden for confirmed/remediated. Server-side status check and auditable reopen workflow are **BACKEND NEEDED**. |
+| 4 | Sheet resets focus per keystroke | Shared Sheet stores the latest `onClose` in a ref; keydown/focus effect mounts once, also protecting Dashboard customise. |
+| 5 | Actions did not refresh Remediation | Clause review, finding decision and new action now refresh the approved Phase 3–7 workspace, upload context and dashboard before updating the React view. |
+| 6 | `not_assessed` sent to backend | Human decision defaults to an empty selection, requires an explicit allowed outcome. |
+| 7 | Document fetch failures appeared empty | A visible error state includes the backend message and Retry; stale clause content is hidden on failed selection. |
+| 8 | Workspace fetch failures appeared empty | `state.live.error` is passed to both React pages with Retry. |
+| 9 | Invalid clause review filter | One **Awaiting review** filter covers `review_required` and `ai_extracted`. |
+| 10 | Slow response superseded later selection | Per-page request sequence counters ignore obsolete RPC results; React loading also ignores stale completions. |
+| 11 | Guidance text lost | Shows `guidance_text` even when `requirement_text` exists. |
+| 12 | Filter/search/finding/focus lost on save | React roots are reused for same-page updates (`render(true)`); local filter and selected finding state persist. |
+| 13 | Version/range/counts/description missing | Document version and awaiting counts, clause page ranges and gap description are displayed. |
+| 14 | Error/status jargon | Backend errors use `friendlyError`; `ai_extracted` shows **Awaiting review** and other machine labels are mapped. |
+| 15 | Filter reset incomplete | Resets document search, clause search, classification and review status; empty library reads **No documents yet**. |
+| 16 | Finding tap on phone | Selecting a finding scrolls to its details on narrow viewports. |
+| 17 | Upload title too BNM-specific | **Add policy document**. |
+| 18 | Effective date input | Removed from original upload sheet; read-only display says **Not recorded** until automated extraction/confirmation. |
+| 19 | CI auto-push | Removed the `ui-library-gap` commit/push step from `react-dashboard-ci.yml`; CI only builds/tests/uploads artifacts. |
+
+### New regression coverage
+
+- Synthetic pending AI verdict is not a human decision; `not_assessed` cannot be saved without selecting a real outcome.
+- Real `keyboard.type()` in clause reviewer reason, gap reviewer reason, action title/description, plus the shared Sheet ref fix.
+- Synthetic document-selection failure and Gap workspace failure show Retry, rather than false empty states.
+- Mock-authenticated shell drives fast B after slow A, validates B persists, creates a real mock-RPC action, and verifies the newly returned action in the existing Remediation page **without refresh**.
+- Browser screenshots captured for 1366px and 390px, including Gap design/rebuilt side-by-side composites; CI output is the evidence.
+
+### Build and deployment hold
+
+`npm run build` in GitHub Actions regenerates `react-dashboard.js`/`react-dashboard.css` and compiled `dashboard-react/preview.html` as **verified CI artifacts**, and `index.html` now references `?v=ui-pr-b-hold-2`.
+
+**Important:** Since CI auto-push is deliberately removed, the latest compiled JS/CSS and preview assets are **not automatically committed to the PR branch**. Claude must commit the verified outputs from the successful CI build artifact before merging. A passed build alone does not update GitHub Pages. The release must remain on HOLD until this is complete.
+
+### Additional BACKEND NEEDED
+
+- **Confirmed finding immutability:** `review_gap_finding_v2` must reject changes for `status in ('confirmed','remediated')`, independently of UI state.
+- **Audited reopen action:** separate permission-gated RPC requiring an authorised actor, reason, audit event, previous/next status and a clear approved transition. Do not silently repurpose the review RPC.
+- Existing PR B source provenance/effective-date verification, AI-suggested BU, senior officer map, BNM submission, source highlighting and authenticated PDF-at-page requirements remain unchanged.
