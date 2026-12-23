@@ -1,6 +1,6 @@
 # Reminder automation: switch-over from n8n (036 + 037)
 
-Status: **not yet done.** `aegis-ai-test` still runs reminders through n8n. Every step below needs owner approval first.
+Status: **done on Live on 23 Dec 2026** (owner approved). The database sends the reminders, daily at 09:00 Malaysian time. n8n can no longer send them, because 037 removed its access; the n8n Reminder workflow still has to be switched off so that it does not fail every day.
 
 ## Before
 1. PR #16 merged, independent review passed, Dev has 037 and its tests pass.
