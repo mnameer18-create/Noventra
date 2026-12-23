@@ -1,19 +1,19 @@
 /** Everything the Dashboard counts. Each number on the page is the length of a list from this file, so it can always be opened. */
 export type Rec={kind:'gap'|'cet'|'cim';id:string;title:string;finding_id?:string;action_id?:string|null;schedule_id?:string;no?:number;clause?:string|null;text?:string|null;pd?:string|null;type?:'S'|'G'|null;bu?:string|null;severity?:string|null;
- posture?:string|null;status:string;created:string;due?:string|null;decided?:string|null;level?:0|1|2|null;frequency?:string;retest?:boolean;extensions?:{on:string;approved:boolean;status:string}[]};
+ posture?:string|null;assessed_bu?:string|null;position_only?:boolean;status:string;created:string;due?:string|null;decided?:string|null;level?:0|1|2|null;frequency?:string;retest?:boolean;extensions?:{on:string;approved:boolean;approved_on?:string|null;status:string}[]};
 export type Submission={id:string;pd?:string|null;title:string;regulator:string;due:string;status:'required'|'submitted';submitted_on?:string|null;reference?:string|null};
 export type Item={id:string;size:'s'|'m'|'l'};
 export type Layout={id:string;name:string;view:View;items:Item[];active:boolean};
 export type View='exec'|'queue'|'audit';
 export type Records={as_of:string;today:string;scope:'all'|'business_unit';business_unit_id?:string|null;regulator?:string|null;units:{id:string;name:string;officer?:string|null}[];documents:{id:string;title:string;code?:string|null}[];
- items:Rec[];tests:(Omit<Rec,'status'>&{result:string})[];issues:Rec[];submissions:Submission[]|null;escalation:{hod:number;head:number};layouts:Layout[]};
+ client?:string|null;items:Rec[];tests:(Omit<Rec,'status'>&{result:string})[];issues:Rec[];submissions:Submission[]|null;escalation:{hod:number;head:number};layouts:Layout[]};
 export type Filters={pd:string;type:string;bu:string;officer:string;severity:string;status:string;from:string;to:string;preset:string};
 export const NO_FILTERS:Filters={pd:'',type:'',bu:'',officer:'',severity:'',status:'',from:'',to:'',preset:''};
 
 export const STATUS:Record<string,{label:string;tone:string;icon:string}>={open:{label:'Open',tone:'info',icon:'circle'},awaiting_bu:{label:'Awaiting BU',tone:'info',icon:'circle'},returned:{label:'Returned',tone:'warning',icon:'uturn'},hod:{label:'Awaiting HOD',tone:'ai',icon:'clock'},
  compliance:{label:'Awaiting Compliance',tone:'info',icon:'clock'},head:{label:'Awaiting Head of Compliance',tone:'info',icon:'clock'},verified:{label:'Verified',tone:'success',icon:'shield'},closed:{label:'Closed',tone:'',icon:'lock'},not_applicable:{label:'Not applicable',tone:'outline',icon:'slash'},
- not_assessed:{label:'Not assessed yet',tone:'outline',icon:'circle'},due:{label:'Due',tone:'warning',icon:'clock'},passed:{label:'Pass',tone:'success',icon:'check'},failed:{label:'Fail',tone:'danger',icon:'x'}};
-export const POSTURE=[{key:'compliant',label:'Compliant',cls:'nv-fill-compliant'},{key:'partially_compliant',label:'Partially compliant',cls:'nv-fill-partial'},{key:'non_compliant',label:'Non-compliant',cls:'nv-fill-non'},{key:'not_applicable',label:'Not applicable',cls:'nv-fill-na'},{key:'not_assessed',label:'Not assessed yet',cls:'nv-fill-muted'}];
+ not_assessed:{label:'Not assessed yet',tone:'outline',icon:'circle'},due:{label:'Due',tone:'warning',icon:'clock'},passed:{label:'Passed',tone:'success',icon:'check'},failed:{label:'Failed',tone:'danger',icon:'x'}};
+export const POSTURE=[{key:'compliant',label:'Compliant',cls:'nv-fill-compliant'},{key:'remediated',label:'Fixed and verified',cls:'nv-fill-fixed'},{key:'partially_compliant',label:'Partially compliant',cls:'nv-fill-partial'},{key:'non_compliant',label:'Non-compliant',cls:'nv-fill-non'},{key:'not_applicable',label:'Not applicable',cls:'nv-fill-na'},{key:'not_assessed',label:'Not assessed yet',cls:'nv-fill-muted'}];
 export const SEVERITY=[{key:'critical',label:'Critical'},{key:'high',label:'High'},{key:'medium',label:'Medium'},{key:'low',label:'Low'}];
 const OPEN=['open','awaiting_bu','returned','hod','compliance','head'];
 export const isOpen=(r:Rec)=>OPEN.includes(r.status);
@@ -26,12 +26,16 @@ export function matches(r:Rec,f:Filters,officerOf:(bu?:string|null)=>string|null
  if(f.pd&&r.pd!==f.pd)return false;if(f.type&&r.type!==f.type)return false;if(f.bu&&r.bu!==f.bu)return false;
  if(f.officer&&officerOf(r.bu)!==f.officer)return false;if(f.severity&&r.severity!==f.severity)return false;
  if(f.status&&opt.status!==false){if(f.status==='overdue'){if(!isOverdue(r))return false}else if(r.status!==f.status)return false}
- // A test that is still due has no result date yet, so a date range never hides it.
- if((f.from||f.to)&&!(r.kind==='cet'&&r.status==='due')){const on=r.kind==='cet'?r.decided||r.created:r.created;if((f.from&&on<f.from)||(f.to&&on>f.to))return false}
+ // Work that is still open is never hidden by the start of a period: an old overdue item is still overdue. Finished work counts when it was opened, a test when it was decided.
+ if(f.from||f.to){const waiting=isOpen(r)||isOverdue(r)||r.status==='due'||r.status==='not_assessed',on=r.kind==='cet'?r.decided||r.created:r.created;if((f.to&&!(r.kind==='cet'&&r.status==='due')&&on>f.to)||(f.from&&!waiting&&on<f.from))return false}
  return true}
 export const activeFilters=(f:Filters)=>(['pd','type','bu','officer','severity','status'] as const).filter(k=>f[k]).length+(f.from||f.to?1:0);
 
 const by=(a:Rec,b:Rec)=>(b.level??-1)-(a.level??-1)||(a.due||'9999').localeCompare(b.due||'9999');
+/** The compliance position is about clauses, so only the document, clause type, unit and officer filters apply to it. A clause belongs to the unit that was assessed, whoever fixes the gap. */
+export const inPosition=(r:Rec,f:Filters,officerOf:(bu?:string|null)=>string|null|undefined)=>!!r.posture&&(!f.pd||r.pd===f.pd)&&(!f.type||r.type===f.type)&&(!f.bu||r.assessed_bu===f.bu)&&(!f.officer||officerOf(r.assessed_bu)===f.officer);
+/** A gap confirmed by Compliance that is not closed yet. */
+export const openGap=(r:Rec)=>isOpen(r)&&(!!r.action_id||['partially_compliant','non_compliant'].includes(r.posture||''));
 /** What the signed-in person has to do next. */
 export function myQueue(role:string|null,all:Rec[],today:string):Rec[]{const soon=addDays(today,30);
  const mine=(r:Rec)=>{switch(role){

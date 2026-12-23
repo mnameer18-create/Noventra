@@ -8,8 +8,8 @@ type Action={id:string;title:string;status:string;severity?:string|null;due?:str
 type Result={finding_id:string;unit:string;outcome?:string|null;status?:string|null;internal?:{title:string;section?:string|null;section_title?:string|null;page?:number|null}|null;control?:string|null;gap?:string|null;actions:Action[]};
 type Control={id:string;title:string;unit:string;frequency:string;status:string;last?:string|null;next?:string|null;issues:number};
 type Links={clauses:{clause_id:string;results:Result[];controls:Control[]}[]};
-const OUT:Record<string,{label:string;tone:Tone;dot:string}>={non_compliant:{label:'Non-compliant',tone:'danger',dot:'nv-fill-non'},partially_compliant:{label:'Partially compliant',tone:'warning',dot:'nv-fill-partial'},none:{label:'Not assessed yet',tone:'plain',dot:'nv-fill-muted'},compliant:{label:'Compliant',tone:'success',dot:'nv-fill-compliant'},not_applicable:{label:'Not applicable',tone:'plain',dot:'nv-fill-na'}};
-const ORDER=['non_compliant','partially_compliant','none','compliant','not_applicable'];
+const OUT:Record<string,{label:string;tone:Tone;dot:string}>={non_compliant:{label:'Non-compliant',tone:'danger',dot:'nv-fill-non'},partially_compliant:{label:'Partially compliant',tone:'warning',dot:'nv-fill-partial'},none:{label:'Not assessed yet',tone:'plain',dot:'nv-fill-muted'},compliant:{label:'Compliant',tone:'success',dot:'nv-fill-compliant'},remediated:{label:'Fixed and verified',tone:'success',dot:'nv-fill-fixed'},not_applicable:{label:'Not applicable',tone:'plain',dot:'nv-fill-na'}};
+const ORDER=['non_compliant','partially_compliant','none','remediated','compliant','not_applicable'];
 /** The result that matters most when several Business Units assessed the same clause. */
 const worst=(c:Clause,l?:Links['clauses'][0])=>{if(c.applicability_status==='not_applicable')return 'not_applicable';const r=(l?.results||[]).map(x=>x.outcome||'none');return r.length?ORDER.find(k=>r.includes(k))!:'none'};
 const review=(c:Clause):[string,Tone]=>c.review_status==='confirmed'?['Confirmed','success']:c.review_status==='rejected'?['Rejected','danger']:['Awaiting review','warning'];

@@ -11,7 +11,7 @@ const test:Record<string,(s:Schedule)=>boolean>={all:()=>true,mine:s=>s.availabl
 export default function Cet({ctx}:{ctx:PageContext}){
  const [landed]=useState(takeFocus);const load=useLoad<Data>(ctx,'get_cet_cycle_workspace_v1');const [filter,setFilter]=useState('all'),[q,setQ]=useState(''),[sel,setSel]=useState(landed),[form,setForm]=useState<FormSpec|null>(null);const toast=useToast();
  const items=useMemo(()=>(load.data?.schedules||[]).filter(test[filter]||test.all).filter(s=>!q||[s.control_title,s.business_unit,s.document_title].join(' ').toLowerCase().includes(q.toLowerCase())),[load.data,filter,q]);
- const s=items.find(x=>x.schedule_id===sel)||items[0],c=load.data?.counts||{};
+ const s=items.find(x=>x.schedule_id===sel)||(sel&&sel===landed&&filter==='all'&&!q?undefined:items[0]),c=load.data?.counts||{};
  return <div className="nv-wf"><PageHead eyebrow="Control effectiveness testing" title="CET Testing" text="Controls are tested as often as Compliance decided. The BU owner sends evidence straight to Compliance."/>
   <Gate load={load} title="CET Testing"><Tiles active={filter} onPick={setFilter} items={[{key:'active',label:'Controls tested',value:c.active},{key:'mine',label:'Waiting for me',value:(load.data?.schedules||[]).filter(test.mine).length},{key:'review',label:'With Compliance',value:c.awaiting_review},{key:'overdue',label:'Overdue',value:c.overdue},{key:'failed',label:'Failed, issue open',value:(load.data?.schedules||[]).filter(test.failed).length}]}/>
    <div className="nv-split"><Queue title="CET queue" items={items} idOf={x=>x.schedule_id} selected={s?.schedule_id} onSelect={setSel} empty={filter==='all'&&!q?'Controls appear here when Compliance chooses “Verified, test regularly”.':'No control matches this filter.'} filters={<SearchBox label="Search controls" value={q} onChange={setQ}/>}
@@ -21,11 +21,11 @@ export default function Cet({ctx}:{ctx:PageContext}){
 }
 function Detail({s,ctx,open}:{s:Schedule;ctx:PageContext;open:(f:FormSpec)=>void}){
  const can=(n:string)=>s.available_actions.includes(n),t=s.tests.find(x=>x.test_id===s.current_test_id),[label,tone]=status(s);
- const past=s.tests.filter(x=>x.test_id!==s.current_test_id);
+ const past=s.tests.filter(x=>x.test_id!==s.current_test_id),last=past.find(x=>x.status==='passed'||x.status==='failed');
  const reason=(title:string,submit:string,done:string,run:(v:string)=>Promise<unknown>,danger=false,required=true):FormSpec=>({title,submit,done,danger,fields:[{name:'comment',label:required?'Reason':'Comment',kind:'area',required}],run:v=>run(v.comment)});
  return <section className="nv-glass nv-split-main nv-stack nv-wf-detail" id="nv-detail" aria-label="Control detail">
   <div className="nv-card-head"><div><StatusPill label={label} tone={tone}/><h2 className="text-title-3">{s.control_title}</h2><p className="text-callout nv-muted nv-row">{[s.document_title,s.clause_number&&'Clause '+s.clause_number].filter(Boolean).join(' · ')}{s.classification&&<ClauseTag classification={s.classification}/>}</p></div></div>
-  <Facts items={[['Business Unit',s.business_unit],['Frequency',words(s.frequency)],[s.kind==='retest'?'Retest due':'Next test due',s.due_date?day(s.due_date):s.open_issue_ref?'After the issue is closed':'Not set'],['Last result',past[0]?words(past[0].status)+' · '+day(past[0].due_date):'No result yet']]}/>
+  <Facts items={[['Business Unit',s.business_unit],['Frequency',words(s.frequency)],[s.kind==='retest'?'Retest due':'Next test due',s.due_date?day(s.due_date):s.open_issue_ref?'After the issue is closed':'Not set'],['Last result',last?words(last.status)+' · '+day(last.due_date):'No result yet']]}/>
   {s.open_issue_ref&&<div className="nv-panel nv-panel--danger"><p className="text-body">The last test failed. Control Issue <strong>{s.open_issue_ref}</strong> must be closed first, then the control is tested again.</p>{ctx.canPage('issues')&&<button type="button" className="nv-btn" onClick={()=>ctx.go('issues')}>Open Control Issues</button>}</div>}
   {t?.file&&<div><h3 className="text-headline">Evidence for this test</h3>{t.note&&<p className="text-body">{t.note}</p>}<FileRow file={t.file} ctx={ctx}/></div>}
   {t&&<div><h3 className="text-headline">Current test</h3><Steps label="Test steps" steps={[{role:'BU owner sends evidence',state:t.status==='due'?'now':'done',meta:t.status==='due'?'Due '+day(t.due_date):'Sent'},{role:'Compliance reviews',state:t.status==='submitted'?'now':'next',meta:'Pass or fail'},{role:'Next cycle, or a Control Issue',state:'next',meta:'A fail always opens an issue'}]}/></div>}

@@ -37,7 +37,7 @@ try{
      storage:{from(){return {upload:async()=>({error:null})}}}
    }}};
   });
-  await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+  await page.route('**/modules/vendor/supabase-js*',r=>r.abort());
   await page.goto('http://127.0.0.1:5180/index.html',{waitUntil:'domcontentloaded'});
   try{await page.locator('.nv-dash h1').waitFor({timeout:10000})}catch(e){
    console.error('INTEGRATION DEBUG',JSON.stringify(await page.evaluate(()=>({

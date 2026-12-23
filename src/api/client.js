@@ -5,7 +5,7 @@
   'use strict';
   const allowed = new Set([
     'get_my_access_v1','get_dashboard_records_v1','save_dashboard_layout_v2','use_dashboard_layout_v2','add_regulator_submission_v1','close_regulator_submission_v1','set_accountable_officer_v1',
-    'get_phase3_7_workspace_v1','get_regulatory_library_v2','review_regulatory_clause_v2',
+    'get_phase3_7_workspace_v1','get_regulatory_library_v2','review_regulatory_clause_v3',
     'get_gap_assessment_workspace_v2','review_gap_finding_v2','create_remediation_from_gap_v1',
     'review_remediation_evidence_live_v1','request_remediation_extension_live_v1',
     'review_remediation_extension_live_v1','verify_remediation_closure_live_v1',
