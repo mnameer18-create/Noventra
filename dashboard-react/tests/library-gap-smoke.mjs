@@ -39,7 +39,10 @@ try{
    await clauseReason.click();await page.keyboard.type('Manual review');
    assert.equal(await clauseReason.inputValue(),'Manual review','Clause sheet must retain focus while typing');
    await page.keyboard.press('Escape');
-   assert.equal(await page.getByRole('dialog').count(),0,'Sheet closes on Escape');
+   await page.getByRole('alertdialog').waitFor();
+   assert.equal(await clauseReason.inputValue(),'Manual review','Escape asks before typed text is lost');
+   await page.getByRole('alertdialog').getByRole('button',{name:'Close'}).click();
+   assert.equal(await page.getByRole('dialog').count(),0,'Sheet closes after the question');
    assert((await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth))<=1,'Library overflows at '+width+'px');
    await page.screenshot({path:'../modules/prb-library-react-'+width+'.png',fullPage:true});
    await page.goto(base+'/dashboard-react/preview.html?screen=gap',{waitUntil:'networkidle'});
@@ -74,7 +77,7 @@ try{
    const actionDescription=page.getByRole('textbox',{name:'Action description'});
    await actionDescription.click();await page.keyboard.type('Review the process and document the controls.');
    assert.equal(await actionDescription.inputValue(),'Review the process and document the controls.','Action description must keep keyboard focus');
-   await page.keyboard.press('Escape');
+   await page.keyboard.press('Escape');await page.getByRole('alertdialog').getByRole('button',{name:'Close'}).click();
    assert.equal(await page.getByRole('dialog').count(),0,'Action sheet closes using Escape');
 
    await page.goto(base+'/design-system/components/GapAssessment/index.html',{waitUntil:'networkidle'});

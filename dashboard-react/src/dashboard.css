@@ -134,3 +134,4 @@ label.nv-wf-check{width:auto;height:auto;flex:0 1 auto;white-space:nowrap}label.
 .nv-fill-fixed{fill:color-mix(in srgb,var(--chart-compliant) 55%,var(--surface,#fff));background:color-mix(in srgb,var(--chart-compliant) 55%,var(--surface,#fff));box-shadow:inset 0 0 0 1.5px var(--chart-compliant)}
 .nv-wf p,.nv-wf h2,.nv-wf dd,.nv-qitem-title,.nv-wrap,.nv-gap p{overflow-wrap:anywhere}.nv-wf .nv-split>*,.nv-wf-detail{min-width:0}
 @media print{#toast-root,.nv-toast,.toast{display:none!important}}
+@media print{html,body{background:#fff!important}}
