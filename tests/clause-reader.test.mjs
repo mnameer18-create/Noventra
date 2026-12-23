@@ -31,3 +31,13 @@ test('deleted, lettered and long number runs stay separate, and jumps are pointe
  const x=parseClauses(L(['1.1 The bank must follow paragraph','1.4 which applies to all.','1.2 Next.','1.3 The firm must read paragraph','1.9 Of the act.']),1);assert.equal(x.clauses.map(c=>c.clause_number).join(' '),'1.1 1.2 1.3');
  assert.equal(parseClauses(L(['1.1 A firm may not lend.','1.2 A firm may lend.','1.3 Text.']),1).clauses[0].classification,'S');
 });
+test('a table line or a cross-reference far ahead does not swallow the clauses in between',()=>{
+ for(const line of ['9.8 Percent of capital','9.7 Reporting to the board']){
+  assert.equal(nums(parseClauses(L(['9.1 The firm must act.',line,...[2,3,4,5,6,7].map(n=>`9.${n} The firm must do ${n}.`)]),1)).replace(/S/g,''),'9.1 9.2 9.3 9.4 9.5 9.6 9.7');
+  assert.equal(nums(parseClauses(L(['S 9.1 The firm must act.',line,...[2,3,4,5,6,7].map(n=>`S 9.${n} The firm must do ${n}.`)]),1)).replace(/S/g,''),'9.1 9.2 9.3 9.4 9.5 9.6 9.7')}
+ assert.equal(nums(parseClauses(L(['S 9.1 One must.','9.8 Percent of capital','S 10.1 Ten must.','S 10.2 More must.']),1)),'9.1S 10.1S 10.2S');
+});
+test('list items that repeat at the foot of a page are kept, and removed lines are listed',()=>{
+ const f='Policy page ',r=parseClauses(L(['1.1 Do this:','(a) report; and','(b) keep records.',f+1],['1.2 Do that:','(a) check; and','(b) keep records.',f+2],['1.3 Last.',f+3]),3);
+ assert.ok(r.clauses.slice(0,2).every(c=>/\(b\) keep records\.$/.test(c.requirement_text)));assert.equal(r.removed.length,1);
+});

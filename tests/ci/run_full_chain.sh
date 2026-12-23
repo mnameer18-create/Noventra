@@ -32,5 +32,5 @@ q -f tests/ci/upgrade_5_before_038.sql
 for n in 1 2; do apply supabase/migrations/038_*.sql; apply supabase/migrations/039_*.sql; done   # twice: must be re-runnable
 q -f tests/ci/upgrade_6_after_038.sql; echo "PASS 038-039 on existing data"
 q -f tests/ci/upgrade_6b_before_040.sql
-for n in 1 2; do for f in supabase/migrations/04[0-7]_*.sql; do apply "$f"; done; done
-q -f tests/ci/upgrade_7_after_042.sql; echo "PASS 040-047 on existing data"
+for n in 1 2; do for f in supabase/migrations/04[0-8]_*.sql; do apply "$f"; done; done
+q -f tests/ci/upgrade_7_after_042.sql; echo "PASS 040-048 on existing data"
