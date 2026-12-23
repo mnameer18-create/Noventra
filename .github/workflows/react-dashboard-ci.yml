@@ -1,7 +1,7 @@
 name: React Dashboard Build
 on:
   push:
-    branches: [phase-react-dashboard-pilot]
+    branches: [phase-react-dashboard-pilot, ui-library-gap]
   pull_request:
     paths:
       - 'dashboard-react/**'
@@ -30,8 +30,16 @@ jobs:
           test -s ../modules/react-dashboard.css
       - name: Real Chromium smoke test (3 views, navigation, mobile)
         run: npm run test:smoke
+      - name: Clause reader and shell checks
+        working-directory: .
+        run: node --test tests/clause-reader.test.mjs tests/ui-shell-contract.test.mjs
       - name: Test integrated Noventra shell (mock authenticated session)
         run: node tests/integration-smoke.mjs
+      - name: Test real shell using synthetic backend responses
+        working-directory: dashboard-react
+        run: node tests/library-gap-live-smoke.mjs
+      - name: Test Library and Gap previews at 1366px and 390px
+        run: node tests/library-gap-smoke.mjs
       - name: Capture synthetic preview screenshot
         run: |
           npm run dev -- --host 127.0.0.1 > /tmp/noventra-vite.log 2>&1 &
@@ -56,6 +64,7 @@ jobs:
             modules/react-dashboard-preview.png
             modules/react-dashboard-cards.png
             modules/react-dashboard-intelligence.png
+            modules/prb-*.png
           if-no-files-found: ignore
       - name: Upload build artifacts for independent review
         uses: actions/upload-artifact@v4
@@ -64,12 +73,14 @@ jobs:
           path: |
             modules/react-dashboard.js
             modules/react-dashboard.css
+            dashboard-react/preview.html
+            dashboard-react/preview-assets/
       - name: Package integrated Noventra test build (internal only)
         working-directory: .
         run: |
           mkdir -p /tmp/noventra-integrated-test/modules
           cp index.html /tmp/noventra-integrated-test/index.html
-          cp modules/* /tmp/noventra-integrated-test/modules/
+          cp -r modules/* /tmp/noventra-integrated-test/modules/
           cat > /tmp/noventra-integrated-test/READ_ME_FIRST.txt <<'TXT'
           NOVENTRA EMERALD REACT — INTERNAL INTEGRATED TEST BUILD
 

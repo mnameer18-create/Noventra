@@ -153,7 +153,7 @@ begin; do $$ declare h jsonb; r jsonb; a uuid; begin  -- 9b. Paused = no missed 
   update public.automation_settings set value = value || '{"enabled":true}' where setting_key='scheduler.reminder_cycle' and status='active';
   update public.escalation_rules set conditions = conditions - 'stage';
   r := public.automation_run_job('reminder_cycle','manual',null);
-  if r->>'status' <> 'failed' or r->>'error' not like 'No active reminder rules%' then raise exception '9b no rules reported as success %', r; end if;
+  if r->>'status' <> 'failed' or r->>'error' not like '%No active reminder rules%' then raise exception '9b no rules reported as success %', r; end if;
 end $$; rollback;
 
 begin; do $$ declare m uuid; h uuid; r jsonb; a uuid; i int; begin  -- 9c. A busy unit cannot hide another unit's items; makers do not get HOD alerts

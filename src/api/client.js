@@ -15,7 +15,12 @@
     'save_workflow_template_v1','publish_workflow_template_v1','get_phase10_intelligence_history_v1',
     'review_phase10_intelligence_response_v1','get_workflow_errors_v1','acknowledge_workflow_error_v1',
     'admin_list_users_v1','admin_set_user_role_v1','get_bnm_source_archive_v1',
-    'get_bnm_source_clause_candidates_v1','get_dashboard_relationships_v1'
+    'get_bnm_source_clause_candidates_v1','get_dashboard_relationships_v1',
+    'get_remediation_workflow_v1','submit_remediation_response_v1','review_remediation_hod_v1','review_remediation_compliance_v1','withdraw_remediation_extension_v1',
+    'get_cet_cycle_workspace_v1','submit_cet_evidence_v1','review_cet_test_v1','set_cet_frequency_v1','request_cet_retirement_v1','review_cet_retirement_v1','withdraw_cet_retirement_v1',
+    'get_control_issues_v1','open_control_issue_v1','submit_control_issue_fix_v1','review_control_issue_hod_v1','review_control_issue_compliance_v1',
+    'get_compliance_overview_v1','get_report_pack_v1','get_audit_log_v1','get_client_setup_v1','save_client_profile_v1','save_business_unit_v1',
+    'get_automation_settings_v1','propose_automation_setting_v1','review_automation_setting_v1','confirm_document_effective_date_v1','reopen_gap_finding_v1','import_regulatory_document_v1','confirm_regulatory_clauses_v1','create_manual_gap_assessment_v1','record_gap_assessment_v1'
   ]);
   function create(client, options = {}) {
     if (!client || typeof client.rpc !== 'function') throw new Error('A signed-in capable Supabase client is required');

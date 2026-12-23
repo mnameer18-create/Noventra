@@ -3,7 +3,7 @@
 Projects: Live/Staging `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, ap-northeast-1) and Dev `noventra-dev` (ref `voqqwowlkxpokbhjpfsv`, ap-southeast-1).
 
 ## migrations/
-Ordered SQL files `001`–`039`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–039 are on Dev (22 Dec 2026) and not yet on Live. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`048`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) are both at 048 and identical (functions, columns, constraints, triggers, policies, indexes, views, permissions and grants compared, 23 Dec 2026). Live got 036–048 as one tested script in parts (`noventra_036_048_part1`–`part6b`); a copy of its data and functions from before is in the schema `backup_20261223`. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
@@ -46,3 +46,22 @@ Reminder automation inside the database, built to replace the n8n Reminder workf
 - `039`: CET cycle, Control Issues created by a failed CET, retest after closure, CET retirement approved by the Head of Compliance.
 - Frontend calls: `docs/BACKEND_CONTRACT_V8.md`. Tests: `tests/compliance_workflow_v8.sql` (runs in CI).
 - **Apply `038` and `039` to a live environment only together with the new Remediation and CET screens.** They close the older route on purpose: evidence through the n8n upload, one-step approval and one-step closure are refused, and an extension needs three approvals. Older evidence still waiting is rejected by Compliance and sent again by the BU.
+
+## Document dates, CET and issue reminders, Dashboard overview (040–044, 23 Dec 2026)
+- `040`: reads the effective date from the clauses (or text blocks) when they are saved; Compliance confirms or corrects. Existing documents are read when the migration runs. A failure is logged and never blocks an upload.
+- `041`: CET tests and Control Issues use the same daily run as remediation: BU before due and on the day, HOD when overdue, Head of Compliance 14 days after the HOD alert. Only items waiting for the BU are chased. An issue the BU has not opened is chased after 7 days. All days are settings with maker-checker.
+- `042`: `get_compliance_overview_v1` for the Dashboard charts.
+- `043`: remediation reminders and escalation pause while a response is with the HOD or Compliance, and start again when it is returned. The due date does not move.
+- `044`: fixes from the independent review: a returned item is chased again from the start (new round), more date wordings, unclear sentences go to Compliance, typed and confirmed dates are never replaced, cancelled assessments and test documents are left out of the Dashboard.
+- Raising `open_within_days` moves the opening deadline of issues not yet opened, so they are chased again for the new date.
+- They need `036`–`039` and go to a live environment with them. After running `037` again (for example after a rollback), run `041`, `043` and `044` again too.
+- Tests: `tests/dates_reminders_overview.sql`.
+
+## Client setup, reports, direct upload and manual assessment (045–046, 23 Dec 2026)
+- One database per client. `client_profile` holds the client's name, regulators, committees and switched-off modules; `save_business_unit_v1` manages units; `invite-user` (Edge Function) creates a one-time link for a new user.
+- `045` also adds the audit log, the report pack, reopening a confirmed gap decision, and Dashboard tiles that count confirmed results only.
+- `046`: the browser reads the PDF and `import_regulatory_document_v1` stores its clauses through the same checks as the workflow upload. The person who added a document cannot confirm its clauses. `create_manual_gap_assessment_v1` and `record_gap_assessment_v1` let people fill in an assessment; another person must confirm it. No AI service is needed.
+- Scanned PDFs are refused because they hold no text. Checked with `tests/client_setup.sql`, `tests/upload_and_assessment.sql` and `tests/clause-reader.test.mjs`.
+- The new screens need `036`–`046`. Publish the screens and upgrade the database together.
+- `047`: fixes from the independent review of 045–046: every Business Unit's assessment counts and a confirmed result stays until a newer one is confirmed; a reopened decision needs two people; new link for an unfinished invitation; renaming a unit keeps its history together. After running `044`, `045` or `046` again, run the later ones up to `048` again too.
+- `048`: `current_gap_results()` is the one definition of a clause's current result for a Business Unit; the overview, reports and Dashboard tiles all use it.

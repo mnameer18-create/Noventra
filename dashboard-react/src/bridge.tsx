@@ -1,18 +1,29 @@
 import React from 'react';
 import {createRoot,type Root} from 'react-dom/client';
 import Dashboard from './components/Dashboard';
+import RegulatoryLibrary, {type RegulatoryWorkspace} from './components/RegulatoryLibrary';
+import GapAssessment, {type GapWorkspace} from './components/GapAssessment';
 import {AppBar,Dock,type FrameProps} from './components/Frame';
 import './dashboard.css';
 import type {DashboardProps} from './types';
+import type {PageContext} from './components/Workflow/lib';
+import Remediation from './components/Workflow/Remediation';
+import Cet from './components/Workflow/Cet';
+import Issues from './components/Workflow/Issues';
+import Reports from './components/Workflow/Reports';
+import Audit from './components/Workflow/Audit';
+import Reminders from './components/Workflow/Reminders';
+import Setup from './components/Workflow/Setup';
+import Overview from './components/Workflow/Overview';
 
 // A single self-contained browser bundle. React takes over the Dashboard,
 // app bar and dock. Legacy pages continue to mount into #view until their PRs.
 let root:Root|null=null,element:HTMLElement|null=null;
 let headerRoot:Root|null=null,headerElement:HTMLElement|null=null;
 let dockRoot:Root|null=null,dockElement:HTMLElement|null=null;
-export function mount(node:HTMLElement,props:DashboardProps):void {
+export function mount(node:HTMLElement,props:DashboardProps&{workflow?:PageContext}):void {
  if(element!==node){root?.unmount();root=createRoot(node);element=node}
- root!.render(<React.StrictMode><Dashboard {...props}/></React.StrictMode>);
+ root!.render(<React.StrictMode><Dashboard {...props} overview={props.workflow&&<Overview ctx={props.workflow}/>}/></React.StrictMode>);
 }
 export function unmount():void {root?.unmount();root=null;element=null}
 export function mountFrame(header:HTMLElement,dock:HTMLElement,props:FrameProps):void{
@@ -22,3 +33,30 @@ export function mountFrame(header:HTMLElement,dock:HTMLElement,props:FrameProps)
  dockRoot!.render(<React.StrictMode><Dock props={props}/></React.StrictMode>);
 }
 export function unmountFrame():void{headerRoot?.unmount();dockRoot?.unmount();headerRoot=null;dockRoot=null;headerElement=null;dockElement=null}
+
+const PAGES:Record<string,React.ComponentType<{ctx:PageContext;start?:string}>>={remediation:Remediation,cet:Cet,issues:Issues,reports:Reports,audit:Audit,reminders:Reminders,setup:Setup,users:Setup};
+/** Pages that load their own data. Returns false when the page is not one of them. */
+export function mountPage(node:HTMLElement,page:string,ctx:PageContext):boolean{
+ const Page=PAGES[page];if(!Page)return false;
+ if(element!==node){root?.unmount();root=createRoot(node);element=node}
+ root!.render(<React.StrictMode><Page key={page} ctx={ctx} start={page==='users'?'users':undefined}/></React.StrictMode>);return true;
+}
+export type LibraryBridgeProps={
+ workspace:RegulatoryWorkspace;error?:string;permissions:string[];
+ onSelect:(id:string)=>Promise<void>;onReview:(p:{p_clause_id:string;p_review_status:string;p_applicability_status:string;p_classification:string;p_rationale:string|null})=>Promise<void>;
+ onUpload:()=>void;onRetry:()=>Promise<void>;ctx?:PageContext;
+};
+export type GapBridgeProps={
+ workspace:GapWorkspace;error?:string;permissions:string[];
+ onSelect:(id:string)=>Promise<void>;onDecision:(p:{p_finding_id:string;p_outcome:string;p_rationale:string|null})=>Promise<void>;
+ onCreate:(p:{p_finding_id:string;p_business_unit_id:string;p_action_title:string;p_action_description:string;p_due_date:string;p_priority:string})=>Promise<void>;
+ onInternalUpload:()=>void;onRetry:()=>Promise<void>;ctx?:PageContext;
+};
+export function mountLibrary(node:HTMLElement,props:LibraryBridgeProps):void{
+ if(element!==node){root?.unmount();root=createRoot(node);element=node}
+ root!.render(<React.StrictMode><RegulatoryLibrary {...props}/></React.StrictMode>);
+}
+export function mountGap(node:HTMLElement,props:GapBridgeProps):void{
+ if(element!==node){root?.unmount();root=createRoot(node);element=node}
+ root!.render(<React.StrictMode><GapAssessment {...props}/></React.StrictMode>);
+}

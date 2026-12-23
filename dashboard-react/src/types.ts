@@ -31,6 +31,7 @@ export interface RemediationSummary {
  due_date?: string; revised_due_date?: string; owner_business_unit?: string
 }
 export interface DashboardProps {
+ overview?: import('react').ReactNode;
  embedded?: boolean;
  businessUnits?: {id?:string;name:string}[];
  regulatoryDocuments?: RegulatoryDocumentSummary[];
