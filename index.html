@@ -324,7 +324,7 @@ function render(){
  const reactMissing=state.page==='home'&&!ReactDashboard?.mount;
  const reactNotice=reactMissing?'<section role="alert" style="margin-bottom:20px;padding:16px 20px;border-radius:14px;border:1px solid #efc78e;background:#fff6e7;color:#6c4915"><strong>The dashboard did not load.</strong><p style="margin:6px 0 0">Refresh with Ctrl+Shift+R. If it happens again, tell your Noventra administrator.</p></section>':'';
  // Keep the old dashboard and all non-dashboard modules available if React cannot mount.
- v.innerHTML=reactNotice+(['remediation','reminders','regulatory'].includes(state.page)?scopeBanner():'')+views[state.page]();
+ v.innerHTML=reactNotice+(['remediation','reminders'].includes(state.page)?scopeBanner():'')+(typeof views[state.page]==='function'?views[state.page](): '<section class="nv-glass" role="alert"><h2>Page unavailable</h2><p>The page could not be loaded. Refresh to try again.</p><button class="nv-btn nv-btn--primary" type="button" onclick="location.reload()">Retry</button></section>');
  v.querySelectorAll('[data-go],[data-page]').forEach(el=>{const k=el.dataset.go||el.dataset.page;if(k&&!canPage(k))el.remove()});
  renderDock();renderSheet();
 }
