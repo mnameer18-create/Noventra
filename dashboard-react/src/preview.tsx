@@ -59,7 +59,7 @@ const sampleGap:GapWorkspace={
  assessments:[{assessment_id:'assessment-1',title:'Technology risk assessment',display_status:'pending_review',regulatory_document_title:'Risk Management in Technology'}],
  business_units:[{id:'bu-ops',name:'IT Operations'},{id:'bu-pay',name:'Cards & Payments'}],
  findings:[
-  {id:'finding-1',assessment_id:'assessment-1',clause_number:'8.2',classification:'S',finding_summary:'Review access governance',status:'pending_review',outcome:'partially_compliant',ai_proposed_outcome:'non_compliant',ai_confidence:0.82,ai_analysis:'Control coverage needs human validation',requirement_text:'The institution shall maintain appropriate access controls.',regulatory_document_title:'Risk Management in Technology',regulatory_section:'Access management',regulatory_page_start:22,internal_document_title:'Technology Access Standard',internal_section_number:'4.3',internal_page_start:11,internal_source_text:'Access review is performed periodically.'},
+  {id:'finding-1',assessment_id:'assessment-1',clause_number:'8.2',classification:'S',finding_summary:'Review access governance',status:'pending_review',outcome:'not_assessed',ai_proposed_outcome:'non_compliant',ai_confidence:0.82,ai_analysis:'Control coverage needs human validation',requirement_text:'The institution shall maintain appropriate access controls.',regulatory_document_title:'Risk Management in Technology',regulatory_section:'Access management',regulatory_page_start:22,internal_document_title:'Technology Access Standard',internal_section_number:'4.3',internal_page_start:11,internal_source_text:'Access review is performed periodically.'},
   {id:'finding-2',assessment_id:'assessment-1',clause_number:'10.1',classification:'G',finding_summary:'Document recovery testing',status:'confirmed',outcome:'non_compliant',ai_proposed_outcome:'non_compliant',ai_confidence:0.91,requirement_text:'The institution should test recovery arrangements.',regulatory_document_title:'Risk Management in Technology',regulatory_section:'Resilience',regulatory_page_start:41,internal_document_title:'BCM Framework',internal_section_number:'9.2',internal_page_start:27,internal_source_text:'Annual exercises are required.'}
  ]
 };
@@ -69,6 +69,7 @@ function Preview(){
  const [library,setLibrary]=useState<RegulatoryWorkspace>(sampleLibrary);
  const [gapData,setGapData]=useState<GapWorkspace>(sampleGap);
  const [notice,setNotice]=useState('');
+ const simulation=new URLSearchParams(window.location.search).get('failure')||'';
  const actionPermissions=['clause_review','gap_review','finding_create','regulatory_upload','internal_upload'];
  const frame={activePage:page,pages:permissionList.map(p=>p.replace('page:','')),permissions:permissionList,roleLabel:'Head of Compliance',onNavigate:setPage,onSignOut:()=>setNotice('Preview only. There is no signed-in session.')};
  const navigation:DashboardProps['onNavigate']=p=>setPage(p);
@@ -78,12 +79,12 @@ function Preview(){
    <div className="nv-row nv-preview-banner"><span className="nv-sample">Sample data</span><strong>Design preview · Synthetic records only · No backend connection</strong></div>
    <div className="nv-preview-menu"><Select label="Preview screen" value={page} onChange={setPage} options={route.map(r=>({value:r.id,label:r.label}))}/></div>
    <AppBar props={frame}/>
-   {page==='regulatory'&&<RegulatoryLibrary workspace={library} permissions={actionPermissions}
-     onSelect={async id=>setLibrary(x=>({...x,selected_document_id:id}))}
+   {page==='regulatory'&&<RegulatoryLibrary workspace={library} error={simulation==='library'?'Document service temporarily unavailable':undefined} permissions={actionPermissions}
+     onSelect={async id=>{if(simulation==='document')throw new Error('Document could not be loaded');setLibrary(x=>({...x,selected_document_id:id}))}}
      onReview={async p=>setLibrary(x=>({...x,clauses:x.clauses.map(c=>c.id===p.p_clause_id?{...c,review_status:p.p_review_status,classification:p.p_classification,applicability_status:p.p_applicability_status,applicability_rationale:p.p_rationale||undefined}:c)}))}
      onUpload={()=>setNotice('Sample data: document upload is available only in the signed-in application.')}
      onRetry={async()=>{}}/>}
-   {page==='gap'&&<GapAssessment workspace={gapData} permissions={actionPermissions}
+   {page==='gap'&&<GapAssessment workspace={gapData} error={simulation==='gap'?'Gap workspace temporarily unavailable':undefined} permissions={actionPermissions}
      onSelect={async id=>setGapData(x=>({...x,selected_assessment_id:id}))}
      onDecision={async p=>setGapData(x=>({...x,findings:x.findings.map(f=>f.id===p.p_finding_id?{...f,status:'confirmed',outcome:p.p_outcome,reviewer_comment:p.p_rationale||undefined}:f)}))}
      onCreate={async p=>setGapData(x=>({...x,findings:x.findings.map(f=>f.id===p.p_finding_id?{...f,remediation_action_id:'sample-action'}:f)}))}
