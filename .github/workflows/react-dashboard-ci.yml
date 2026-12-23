@@ -32,6 +32,9 @@ jobs:
         run: npm run test:smoke
       - name: Test integrated Noventra shell (mock authenticated session)
         run: node tests/integration-smoke.mjs
+      - name: Test real shell using synthetic backend responses
+        working-directory: dashboard-react
+        run: node tests/library-gap-live-smoke.mjs
       - name: Test Library and Gap previews at 1366px and 390px
         run: node tests/library-gap-smoke.mjs
       - name: Capture synthetic preview screenshot
