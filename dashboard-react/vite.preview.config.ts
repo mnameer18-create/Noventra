@@ -8,10 +8,10 @@ export default defineConfig({
  plugins:[react()],
  base:'./',
  build:{
-  outDir:resolve(__dirname),
-  emptyOutDir:false,
+  outDir:resolve(__dirname,'../.noventra-preview-build'),
+  emptyOutDir:true,
   copyPublicDir:false,
   assetsDir:'preview-assets',
-  rollupOptions:{input:resolve(__dirname,'preview.html')}
+  rollupOptions:{input:resolve(__dirname,'preview.template.html')}
  }
 });
