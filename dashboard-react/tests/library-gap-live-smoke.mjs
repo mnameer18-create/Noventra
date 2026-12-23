@@ -53,7 +53,9 @@ try{
   });
   await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
   await page.goto('http://127.0.0.1:5186/index.html',{waitUntil:'domcontentloaded'});
-  await page.getByRole('heading',{name:'Policy documents'}).waitFor({timeout:15000});
+  await page.locator('.nv-dashboard h1').waitFor({timeout:15000});
+  await page.locator('#dock').getByRole('button',{name:/Library/}).click();
+  await page.getByRole('heading',{name:'Policy documents'}).waitFor({timeout:10000});
   const docList=page.locator('.nv-library .nv-split-side');
   await docList.getByRole('button',{name:/Technology risk document A/}).click();
   await docList.getByRole('button',{name:/Business Continuity document B/}).click();
