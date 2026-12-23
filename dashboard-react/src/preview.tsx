@@ -64,7 +64,7 @@ const sampleGap:GapWorkspace={
  ]
 };
 function Preview(){
- const [page,setPage]=useState('home');
+ const [page,setPage]=useState(new URLSearchParams(window.location.search).get('screen')||'home');
  const [data,setData]=useState<DashboardData>(startData);
  const [library,setLibrary]=useState<RegulatoryWorkspace>(sampleLibrary);
  const [gapData,setGapData]=useState<GapWorkspace>(sampleGap);
