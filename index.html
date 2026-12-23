@@ -266,7 +266,7 @@ function render(){
  if(state.page==='regulatory'&&ReactDashboard?.mountLibrary){
   v.replaceChildren(document.createElement('div'));
   const onSelect=async id=>{const {data,error}=await api.rpc('get_regulatory_library_v2',{p_document_id:id,p_include_test:false});if(error)throw new Error(error.message||String(error));state.live.regulatory=data;state.live.selection.regDocument=id;render()};
-  const onReview=async payload=>{const {error}=await api.rpc('review_regulatory_clause_v2',payload);if(error)throw new Error(error.message||String(error));await loadRegulatoryLibraryV2();render()};
+  const onReview=async payload=>{const {error}=await api.rpc('review_regulatory_clause_v2',payload);if(error)throw new Error(error.message||String(error));await loadRegulatoryLibraryV2();render();toast('Clause review saved')};
   ReactDashboard.mountLibrary(v.firstElementChild,{
    workspace:state.live.regulatory||{documents:[],clauses:[]},
    error:state.regulatoryError||'',
@@ -279,8 +279,8 @@ function render(){
  if(state.page==='gap'&&ReactDashboard?.mountGap){
   v.replaceChildren(document.createElement('div'));
   const onSelect=async id=>{const {data,error}=await api.rpc('get_gap_assessment_workspace_v2',{p_assessment_id:id});if(error)throw new Error(error.message||String(error));state.live.gap=data;state.live.selection.gap=id;render()};
-  const onDecision=async payload=>{const {error}=await api.rpc('review_gap_finding_v2',payload);if(error)throw new Error(error.message||String(error));await loadGapWorkspaceV2();render()};
-  const onCreate=async payload=>{const {error}=await api.rpc('create_remediation_from_gap_v1',payload);if(error)throw new Error(error.message||String(error));await loadGapWorkspaceV2();render()};
+  const onDecision=async payload=>{const {error}=await api.rpc('review_gap_finding_v2',payload);if(error)throw new Error(error.message||String(error));await loadGapWorkspaceV2();render();toast('Compliance decision saved')};
+  const onCreate=async payload=>{const {error}=await api.rpc('create_remediation_from_gap_v1',payload);if(error)throw new Error(error.message||String(error));await loadGapWorkspaceV2();render();toast('Remediation action created')};
   ReactDashboard.mountGap(v.firstElementChild,{
    workspace:state.live.gap||{assessments:[],findings:[],business_units:[]},
    error:state.gapError||'',
