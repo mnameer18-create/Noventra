@@ -1,10 +1,10 @@
 import {useMemo,useState} from 'react';
-import {Due,Facts,FileRow,FormSheet,Gate,History,Returned,PageHead,Queue,SearchBox,StatusPill,States,Steps,Tiles,day,severityTone,stepsFrom,today,useLoad,useToast,words,type FileRef,type FormSpec,type PageContext,type TrailEntry} from './lib';
+import {Due,Facts,FileRow,FormSheet,Gate,History,Returned,PageHead,Queue,SearchBox,StatusPill,States,Steps,Tiles,day,severityTone,stepsFrom,today,takeFocus,useLoad,useToast,words,type FileRef,type FormSpec,type PageContext,type TrailEntry} from './lib';
 type Issue={issue_id:string;issue_ref:string;title:string;tags:string[];severity:string;is_repeat:boolean;business_unit:string;status:string;clause_number?:string;document_title?:string;fail_comment?:string;root_cause?:string;corrective_action?:string;due_date?:string;days_overdue:number|null;fix_note?:string;file?:FileRef;created_at:string;closed_at?:string;waiting_for?:string|null;trail:TrailEntry[];available_actions:string[]};
 type Data={counts:Record<string,number>;issues:Issue[]};
 const test:Record<string,(i:Issue)=>boolean>={all:()=>true,open:i=>i.status!=='closed',hod:i=>i.status==='hod_review',compliance:i=>i.status==='compliance_review',overdue:i=>!!i.days_overdue,closed:i=>i.status==='closed',mine:i=>i.available_actions.length>0};
 export default function Issues({ctx}:{ctx:PageContext}){
- const load=useLoad<Data>(ctx,'get_control_issues_v1');const [filter,setFilter]=useState('all'),[q,setQ]=useState(''),[sel,setSel]=useState(''),[form,setForm]=useState<FormSpec|null>(null);const toast=useToast();
+ const [landed]=useState(takeFocus);const load=useLoad<Data>(ctx,'get_control_issues_v1');const [filter,setFilter]=useState('all'),[q,setQ]=useState(''),[sel,setSel]=useState(landed),[form,setForm]=useState<FormSpec|null>(null);const toast=useToast();
  const items=useMemo(()=>(load.data?.issues||[]).filter(test[filter]||test.all).filter(i=>!q||[i.issue_ref,i.title,i.business_unit].join(' ').toLowerCase().includes(q.toLowerCase())),[load.data,filter,q]);
  const i=items.find(x=>x.issue_id===sel)||items[0],c=load.data?.counts||{};
  return <div className="nv-wf"><PageHead eyebrow="Control Issue management" title="Control Issues" text="A failed test always opens an issue. The BU owner fixes it, the HOD verifies, Compliance closes it, and the control is tested again."/>

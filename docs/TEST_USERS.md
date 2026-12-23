@@ -18,6 +18,7 @@ Passwords are held by the owner only. They are never stored in this repository o
 
 ## Rules the database enforces regardless of the app
 - Every function checks the role's permission first.
-- Business Unit users only see their own unit's actions, tests, issues and reminders.
+- BU owners and HODs have a Dashboard, Remediation, CET, Issues and Reminders. They have no Library (since migration 049).
+- Business Unit users only see their own unit's dashboard figures, actions, tests, issues and reminders.
 - Two people are always needed: the person who added a document cannot confirm it, and nobody can approve their own assessment, response, extension or test.
 - Decisions, role changes and settings are recorded in the audit log.

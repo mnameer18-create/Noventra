@@ -1,13 +1,16 @@
 import type {FormSpec,PageContext} from './lib';
 const RESULTS=[{value:'compliant',label:'Compliant'},{value:'partially_compliant',label:'Partially compliant'},{value:'non_compliant',label:'Non-compliant'},{value:'not_applicable',label:'Not applicable'}];
 const has=(...x:string[])=>(v:Record<string,string>)=>x.includes(v.outcome);
-export type ManualFinding={id:string;assessor_outcome?:string|null;existing_control?:string|null;gap_description?:string|null;assessor_rationale?:string|null};
-export function assessForm(ctx:PageContext,f:ManualFinding):FormSpec{return {title:'Fill in assessment',submit:'Send for confirmation',done:'Assessment sent. Another person now confirms it.',
+export type ManualFinding={id:string;assessor_outcome?:string|null;existing_control?:string|null;gap_description?:string|null;assessor_rationale?:string|null;internal_document_section_id?:string|null};
+export type Section={id:string;document_id:string;document_title:string;number?:string|null;title?:string|null;page?:number|null;content:string};
+export const sectionName=(s:Section)=>[s.document_title,s.number&&(/^page/i.test(s.number)?s.number:'section '+s.number),!/^page/i.test(s.number||'')&&s.page&&'page '+s.page].filter(Boolean).join(', ');
+export function assessForm(ctx:PageContext,f:ManualFinding,sections:Section[]=[],shown?:Section):FormSpec{const link=f.internal_document_section_id||shown?.id||'';return {title:'Fill in assessment',submit:'Send for confirmation',done:'Assessment sent. Another person now confirms it.',
  fields:[{name:'outcome',label:'Result',kind:'radio',required:true,options:RESULTS,initial:f.assessor_outcome||''},
-  {name:'control',label:'Control in place',kind:'area',required:true,show:has('compliant','partially_compliant'),help:'Name the policy, section or process that meets this clause.',initial:f.existing_control||''},
+  ...(sections.length?[{name:'section',label:'Section of the internal document',kind:'select' as const,show:has('compliant','partially_compliant','non_compliant'),help:'The section you compared. Leave it empty when no section covers this clause.',initial:link,options:sections.map(x=>({value:x.id,label:(sectionName(x)+' · '+(x.title||x.content).replace(/\s+/g,' ')).slice(0,110)}))}]:[]),
+  {name:'control',label:'Control in place',kind:'area',required:true,show:has('compliant','partially_compliant'),help:'Name the policy, section or process that meets this clause.',initial:f.existing_control||(shown?sectionName(shown):'')},
   {name:'gap',label:'Gap',kind:'area',required:true,show:has('partially_compliant','non_compliant'),help:'What is missing or not working.',initial:f.gap_description||''},
   {name:'reason',label:'Reason for the result',kind:'area',required:true,help:'What you checked.',initial:f.assessor_rationale||''}],
- run:v=>ctx.call('record_gap_assessment_v1',{p_finding_id:f.id,p_outcome:v.outcome,p_existing_control:v.control||null,p_gap_description:v.gap||null,p_rationale:v.reason})}}
+ run:v=>ctx.call('record_gap_assessment_v1',{p_finding_id:f.id,p_outcome:v.outcome,p_existing_control:v.control||null,p_gap_description:v.gap||null,p_rationale:v.reason,p_section_id:v.section||null})}}
 export function reopenForm(ctx:PageContext,id:string):FormSpec{return {title:'Reopen decision',submit:'Reopen',done:'Decision reopened',fields:[{name:'reason',label:'Reason',kind:'area',required:true,help:'The earlier decision stays in the audit log. Two people are needed for the new one.'}],run:v=>ctx.call('reopen_gap_finding_v1',{p_finding_id:id,p_reason:v.reason})}}
 export function startForm(ctx:PageContext,docs:{id:string;title:string;clauses:number}[],units:{id:string;name:string}[],created:(id:string)=>void):FormSpec{return {title:'New Gap Assessment',submit:'Start assessment',done:'Gap Assessment started',
  fields:[{name:'doc',label:'Policy document',kind:'select',required:true,options:docs.map(d=>({value:d.id,label:`${d.title} (${d.clauses} confirmed clauses)`})),help:docs.length?'Only documents with confirmed clauses are listed.':'No document is ready. Confirm its clauses in the Regulatory Library first.'},

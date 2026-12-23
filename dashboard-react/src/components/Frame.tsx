@@ -33,7 +33,7 @@ function allowed(props:FrameProps,page:string){
 }
 export function AppBar({props}:{props:FrameProps}){
  const initials=props.roleLabel.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'N';
- return <header className="nv-appbar"><div className="nv-brand"><span className="nv-mark" aria-hidden="true">N</span><span>Noventra{props.clientName&&<span className="nv-client"> · {props.clientName}</span>}</span></div><div className="nv-row"><span className="nv-pill nv-pill--plain">{props.roleLabel}</span><span className="nv-avatar" aria-label={props.roleLabel}>{initials}</span><button type="button" onClick={props.onSignOut} className="nv-btn nv-btn--ghost">Sign out</button></div></header>
+ return <header className="nv-appbar"><div className="nv-brand"><span className="nv-mark" aria-hidden="true">N</span><span>Noventra{props.clientName&&<span className="nv-client"> · {props.clientName}</span>}</span></div><div id="nv-appbar-slot"/><div className="nv-row"><span className="nv-pill nv-pill--plain">{props.roleLabel}</span><span className="nv-avatar" aria-label={props.roleLabel}>{initials}</span><button type="button" onClick={props.onSignOut} className="nv-btn nv-btn--ghost">Sign out</button></div></header>
 }
 export function Dock({props}:{props:FrameProps}){
  const [showMore,setShowMore]=useState(false);

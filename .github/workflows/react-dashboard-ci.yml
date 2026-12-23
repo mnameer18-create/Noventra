@@ -32,7 +32,7 @@ jobs:
         run: npm run test:smoke
       - name: Clause reader and shell checks
         working-directory: .
-        run: node --test tests/clause-reader.test.mjs tests/ui-shell-contract.test.mjs
+        run: node --test tests/clause-reader.test.mjs tests/ui-shell-contract.test.mjs tests/dashboard-data.test.mjs
       - name: Test integrated Noventra shell (mock authenticated session)
         run: node tests/integration-smoke.mjs
       - name: Test real shell using synthetic backend responses

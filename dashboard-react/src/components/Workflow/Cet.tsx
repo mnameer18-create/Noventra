@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react';
 import {ClauseTag} from '../Shared';
-import {Due,Facts,FileRow,FormSheet,Gate,History,PageHead,Queue,SearchBox,StatusPill,States,Steps,Tiles,day,plural,useLoad,useToast,words,type FileRef,type FormSpec,type PageContext,type TrailEntry} from './lib';
+import {Due,Facts,FileRow,FormSheet,Gate,History,PageHead,Queue,SearchBox,StatusPill,States,Steps,Tiles,day,plural,takeFocus,useLoad,useToast,words,type FileRef,type FormSpec,type PageContext,type TrailEntry} from './lib';
 type Test={test_id:string;test_no:number;kind:string;due_date:string;status:string;note?:string;review_comment?:string;file?:FileRef;trail:TrailEntry[]};
 type Schedule={schedule_id:string;control_title:string;business_unit:string;frequency:string;status:string;clause_number?:string;classification?:string;document_title?:string;retirement_reason?:string;current_test_id?:string;due_date?:string;kind?:string;test_status?:string;days_overdue:number;open_issue_id?:string|null;open_issue_ref?:string|null;trail:TrailEntry[];tests:Test[];available_actions:string[]};
 type Data={counts:Record<string,number>;schedules:Schedule[]};
@@ -9,7 +9,7 @@ const SEV=['low','medium','high','critical'].map(value=>({value,label:words(valu
 function status(s:Schedule):[string,'info'|'success'|'warning'|'danger'|'plain']{if(s.status==='retired')return ['Retired','plain'];if(s.open_issue_ref)return ['Failed, '+s.open_issue_ref+' open','danger'];if(s.test_status==='submitted')return ['With Compliance','info'];if(s.days_overdue)return ['Overdue','danger'];if(s.kind==='retest')return ['Retest','warning'];return ['Scheduled','plain']}
 const test:Record<string,(s:Schedule)=>boolean>={all:()=>true,mine:s=>s.available_actions.some(a=>!['set_frequency','request_retirement','withdraw_retirement'].includes(a)),overdue:s=>s.days_overdue>0,review:s=>s.test_status==='submitted',failed:s=>!!s.open_issue_ref,active:s=>s.status!=='retired'};
 export default function Cet({ctx}:{ctx:PageContext}){
- const load=useLoad<Data>(ctx,'get_cet_cycle_workspace_v1');const [filter,setFilter]=useState('all'),[q,setQ]=useState(''),[sel,setSel]=useState(''),[form,setForm]=useState<FormSpec|null>(null);const toast=useToast();
+ const [landed]=useState(takeFocus);const load=useLoad<Data>(ctx,'get_cet_cycle_workspace_v1');const [filter,setFilter]=useState('all'),[q,setQ]=useState(''),[sel,setSel]=useState(landed),[form,setForm]=useState<FormSpec|null>(null);const toast=useToast();
  const items=useMemo(()=>(load.data?.schedules||[]).filter(test[filter]||test.all).filter(s=>!q||[s.control_title,s.business_unit,s.document_title].join(' ').toLowerCase().includes(q.toLowerCase())),[load.data,filter,q]);
  const s=items.find(x=>x.schedule_id===sel)||items[0],c=load.data?.counts||{};
  return <div className="nv-wf"><PageHead eyebrow="Control effectiveness testing" title="CET Testing" text="Controls are tested as often as Compliance decided. The BU owner sends evidence straight to Compliance."/>
