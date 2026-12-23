@@ -30,6 +30,9 @@ try{
    await page.keyboard.press('Escape');
    assert.equal(await dialog.count(),0,'Escape closes customisation sheet');
    await page.getByRole('button',{name:'Customise'}).click();
+   const layoutName=page.getByRole('textbox',{name:'Layout name'});
+   await layoutName.click();await layoutName.fill('');await page.keyboard.type('Monthly compliance report');
+   assert.equal(await layoutName.inputValue(),'Monthly compliance report','Dashboard customisation input keeps focus while typing');
    await page.getByRole('button',{name:'Save layout'}).click();
    await page.waitForTimeout(150);
    assert.equal(await page.getByRole('dialog').count(),0,'Success closes sheet');
