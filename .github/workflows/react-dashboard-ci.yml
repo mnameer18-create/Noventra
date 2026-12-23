@@ -70,6 +70,8 @@ jobs:
           path: |
             modules/react-dashboard.js
             modules/react-dashboard.css
+            dashboard-react/preview.html
+            dashboard-react/preview-assets/
       - name: Package integrated Noventra test build (internal only)
         working-directory: .
         run: |
