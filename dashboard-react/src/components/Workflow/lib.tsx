@@ -7,7 +7,7 @@ export type TrailEntry={step:string;decision:string;comment?:string|null;by?:str
 export interface PageContext{
  role:string|null;permissions:string[];email:string;committees:string[];
  call:<T>(name:string,args?:Record<string,unknown>)=>Promise<T>;
- uploadPdf:(file:File)=>Promise<{storage_path:string;file_name:string}>;
+ uploadPdf:(file:File,folder?:'evidence'|'regulatory')=>Promise<{storage_path:string;file_name:string}>;
  openFile:(path:string)=>Promise<void>;
  go:(page:string)=>void;canPage:(page:string)=>boolean;reloadAccess:()=>Promise<void>;invite?:(email:string)=>Promise<string>;
 }

@@ -3,7 +3,7 @@
 Projects: Live/Staging `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, ap-northeast-1) and Dev `noventra-dev` (ref `voqqwowlkxpokbhjpfsv`, ap-southeast-1).
 
 ## migrations/
-Ordered SQL files `001`–`044`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–043 are on Dev (23 Dec 2026), 044 is not applied yet and not yet on Live. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`046`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–043 are on Dev (23 Dec 2026), 044–046 are not applied yet; none of 036–046 is on Live. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
@@ -56,3 +56,10 @@ Reminder automation inside the database, built to replace the n8n Reminder workf
 - Raising `open_within_days` moves the opening deadline of issues not yet opened, so they are chased again for the new date.
 - They need `036`–`039` and go to a live environment with them. After running `037` again (for example after a rollback), run `041`, `043` and `044` again too.
 - Tests: `tests/dates_reminders_overview.sql`.
+
+## Client setup, reports, direct upload and manual assessment (045–046, 23 Dec 2026)
+- One database per client. `client_profile` holds the client's name, regulators, committees and switched-off modules; `save_business_unit_v1` manages units; `invite-user` (Edge Function) creates a one-time link for a new user.
+- `045` also adds the audit log, the report pack, reopening a confirmed gap decision, and Dashboard tiles that count confirmed results only.
+- `046`: the browser reads the PDF and `import_regulatory_document_v1` stores its clauses through the same checks as the workflow upload. The person who added a document cannot confirm its clauses. `create_manual_gap_assessment_v1` and `record_gap_assessment_v1` let people fill in an assessment; another person must confirm it. No AI service is needed.
+- Scanned PDFs are refused because they hold no text. Checked with `tests/client_setup.sql`, `tests/upload_and_assessment.sql` and `tests/clause-reader.test.mjs`.
+- The new screens need `036`–`046`. Publish the screens and upgrade the database together.

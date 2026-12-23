@@ -30,6 +30,9 @@ jobs:
           test -s ../modules/react-dashboard.css
       - name: Real Chromium smoke test (3 views, navigation, mobile)
         run: npm run test:smoke
+      - name: Clause reader and shell checks
+        working-directory: .
+        run: node --test tests/clause-reader.test.mjs tests/ui-shell-contract.test.mjs
       - name: Test integrated Noventra shell (mock authenticated session)
         run: node tests/integration-smoke.mjs
       - name: Test real shell using synthetic backend responses
@@ -77,7 +80,7 @@ jobs:
         run: |
           mkdir -p /tmp/noventra-integrated-test/modules
           cp index.html /tmp/noventra-integrated-test/index.html
-          cp modules/* /tmp/noventra-integrated-test/modules/
+          cp -r modules/* /tmp/noventra-integrated-test/modules/
           cat > /tmp/noventra-integrated-test/READ_ME_FIRST.txt <<'TXT'
           NOVENTRA EMERALD REACT — INTERNAL INTEGRATED TEST BUILD
 

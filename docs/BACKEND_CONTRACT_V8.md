@@ -81,6 +81,12 @@ They arrive in the same `reminders.queue` of `get_phase3_7_workspace_v1`, with n
 Nothing is chased while it is under review by the HOD or Compliance (remediation, CET and issues). When it is returned, a new round of reminders starts for the same due date.
 Settings: `reminders.cet` and `reminders.control_issue` appear in `get_automation_settings_v1` with the same propose and approve steps.
 
+## Adding a document and assessing without AI (046)
+- `register_secure_upload_v1` then `import_regulatory_document_v1(p_job_id, p_payload)`: `title`, `source_org`, `page_count`, `checksum_sha256`, `clauses[]` (`clause_number`, `section_title`, `requirement_text`, `page_start`, `page_end`, `classification`), optional `document_code`, `version_label`, `effective_date`. Returns `document_id`, `clauses_stored`, `duplicate`.
+- `confirm_regulatory_clauses_v1(p_clause_ids, p_applicability, p_reason)`: up to 200 at once; reason needed for `not_applicable`; not by the person who added the document.
+- `create_manual_gap_assessment_v1(p_document_id, p_business_unit_id, p_title, p_scope)`: one line per confirmed clause that applies, status `to_assess`.
+- `record_gap_assessment_v1(p_finding_id, p_outcome, p_existing_control, p_gap_description, p_rationale)`: moves it to `pending_review`. `review_gap_finding_v2` by a different person makes it the decision.
+
 ## Not built yet
 Issues verified by Risk (needs a Risk role); accepting a risk; senior officer map; BNM submission record; applicability by unit; report export; audit log feed.
 The older `cet_assessments` tests and `get_phase3_7_workspace_v1` stay available until the new screens replace them.

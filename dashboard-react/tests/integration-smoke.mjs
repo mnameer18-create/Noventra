@@ -6,7 +6,7 @@ const chrome=process.env.CHROME_BIN||['google-chrome','chromium'].map(x=>spawnSy
 if(!chrome)throw Error('Chrome not installed');
 const server=spawn('python3',['-m','http.server','5180','--bind','127.0.0.1','--directory','..'],{stdio:'ignore'});
 try{
- let ok=false;for(let i=0;i<40;i++){try{ok=(await fetch('http://127.0.0.1:5180/index.html')).ok;if(ok)break}catch{}await new Promise(r=>setTimeout(r,300))}
+ let ok=false;for(let i=0;i<40;i++){try{const r=await fetch('http://127.0.0.1:5180/index.html');await r.arrayBuffer();ok=r.ok;if(ok)break}catch{}await new Promise(r=>setTimeout(r,300))}
  assert(ok,'Cannot load Noventra root index.html');
  const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox']});
  try{

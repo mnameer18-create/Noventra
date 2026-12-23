@@ -44,13 +44,13 @@ export function mountPage(node:HTMLElement,page:string,ctx:PageContext):boolean{
 export type LibraryBridgeProps={
  workspace:RegulatoryWorkspace;error?:string;permissions:string[];
  onSelect:(id:string)=>Promise<void>;onReview:(p:{p_clause_id:string;p_review_status:string;p_applicability_status:string;p_classification:string;p_rationale:string|null})=>Promise<void>;
- onUpload:()=>void;onRetry:()=>Promise<void>;
+ onUpload:()=>void;onRetry:()=>Promise<void>;ctx?:PageContext;
 };
 export type GapBridgeProps={
  workspace:GapWorkspace;error?:string;permissions:string[];
  onSelect:(id:string)=>Promise<void>;onDecision:(p:{p_finding_id:string;p_outcome:string;p_rationale:string|null})=>Promise<void>;
  onCreate:(p:{p_finding_id:string;p_business_unit_id:string;p_action_title:string;p_action_description:string;p_due_date:string;p_priority:string})=>Promise<void>;
- onInternalUpload:()=>void;onRetry:()=>Promise<void>;
+ onInternalUpload:()=>void;onRetry:()=>Promise<void>;ctx?:PageContext;
 };
 export function mountLibrary(node:HTMLElement,props:LibraryBridgeProps):void{
  if(element!==node){root?.unmount();root=createRoot(node);element=node}

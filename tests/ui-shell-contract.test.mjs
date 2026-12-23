@@ -16,7 +16,7 @@ test('shell routes approved RPC calls through one API and no direct table reads'
   assert.match(shell,/design-system\/tokens\.css/);
   assert.match(shell,/design-system\/components\/bundle\.css/);
   assert.match(shell,/modules\/app-design-system\.css/);
-  assert.match(shell,/aria-current="page"/);
+  assert.match(readFileSync(new URL('../dashboard-react/src/components/Frame.tsx',import.meta.url),'utf8'),/aria-current/);
 });
 test('environment scripts initialise before shell startup',()=>{
   assert.ok(shell.indexOf('src/api/environment.js')<shell.indexOf('(async()=>'));

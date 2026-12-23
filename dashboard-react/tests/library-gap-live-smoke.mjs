@@ -7,7 +7,7 @@ if(!executablePath)throw Error('Chromium unavailable');
 const server=spawn('python3',['-m','http.server','5186','--bind','127.0.0.1','--directory','..'],{stdio:'ignore'});
 try{
  let ready=false;
- for(let i=0;i<40;i++){try{ready=(await fetch('http://127.0.0.1:5186/index.html')).ok;if(ready)break}catch{}await new Promise(resolve=>setTimeout(resolve,300))}
+ for(let i=0;i<40;i++){try{ready=await fetch('http://127.0.0.1:5186/index.html').then(async r=>{await r.arrayBuffer();return r.ok});if(ready)break}catch{}await new Promise(resolve=>setTimeout(resolve,300))}
  assert(ready,'App shell not served');
  const browser=await chromium.launch({executablePath,args:['--no-sandbox'],headless:true});
  try{
@@ -42,6 +42,7 @@ try{
        else if(name==='review_regulatory_clause_v2')data={ok:true};
        else if(name==='review_gap_finding_v2'){findings[0]={...findings[0],status:'confirmed',outcome:args.p_outcome,reviewer_comment:args.p_rationale};data={ok:true}}
        else if(name==='create_remediation_from_gap_v1'){remediation.actions.push({action_id:'created1',action_title:args.p_action_title,status:'open',owner_business_unit:'IT Operations',priority:args.p_priority,due_date:args.p_due_date});findings[0]={...findings[0],remediation_action_id:'created1'};data={ok:true,action_id:'created1'}}
+       else if(name==='get_remediation_workflow_v1')data={counts:{open:remediation.actions.length},actions:remediation.actions.map(a=>({action_id:a.action_id,title:a.action_title,description:'',severity:a.priority,status:a.status,business_unit:a.owner_business_unit,due_date:a.due_date,effective_due_date:a.due_date,days_overdue:0,submissions:[],extensions:[],old_evidence:[],available_actions:[]}))};
        else if(name==='get_phase9_dashboard_v1')data={metrics:{regulatory_total:2,gap_total:1,actions_open:remediation.actions.length},trend:[],catalog:[],items:[]};
        else if(name==='get_secure_upload_context_v1')data={regulatory_documents:[],remediation_actions:[]};
        else if(name==='get_phase10_intelligence_history_v1')data=[];

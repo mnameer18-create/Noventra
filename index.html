@@ -7,8 +7,8 @@
 <title>Noventra — Compliance</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Built by dashboard-react via Vite, committed only after acceptance -->
-<link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-2">
-<script defer src="./modules/react-dashboard.js?v=ui-wf-2" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mount?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
+<link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-3">
+<script defer src="./modules/react-dashboard.js?v=ui-wf-3" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mount?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:#202b3f;background:#edf2f7;--ink:#202b3f;--sub:#738198;--line:rgba(255,255,255,.86);--glass:rgba(255,255,255,.67);--accent:#397eb3;--border:rgba(96,123,153,.15);--shadow:0 18px 55px rgba(38,61,96,.075);--green:#347765;--amber:#997333;--red:#a6424d}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 60% 42% at 4% -5%,#d5e3ff 0%,transparent 80%),radial-gradient(ellipse 49% 35% at 99% 9%,#e1d9f8 0%,transparent 80%),radial-gradient(ellipse 40% 40% at 60% 95%,#d5f0ed 0%,transparent 85%),#eef3f8;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #72b2ea;outline-offset:2px}.hidden{display:none!important}
@@ -61,7 +61,7 @@ body.noventra-react-home #view.content{max-width:1280px;margin:26px auto 0;anima
 <link rel="stylesheet" href="./design-system/components/bundle.css">
 <link rel="stylesheet" href="./modules/app-design-system.css?v=ui-v1">
 <script src="./src/api/environment.js"></script>
-<script src="./src/api/client.js?v=ui-wf-2"></script>
+<script src="./src/api/client.js?v=ui-wf-3"></script>
 </head>
 <body class="nv-canvas">
 <div id="auth-root"></div>
@@ -231,12 +231,14 @@ const views={home,builder,ai};
 const WORKFLOW_PAGES=['remediation','cet','issues','reports','audit','reminders','setup','users'];
 const PASSWORD_LINK=/[#&]type=(invite|recovery)\b/.test(location.hash);
 // One context for every React workflow page. The database checks each call again.
+// The Library and Gap Assessment pages reload what they changed themselves.
+const rawCall=async(name,args)=>{const {data,error}=await api.rpc(name,args);if(error)throw new Error(error.message||String(error));return data};
 const workflow={
  get role(){return state.access?.role||null},get permissions(){return state.access?.permissions||[]},get email(){return state.user||''},
  get committees(){return state.access?.client?.committees||['Board']},
  canPage,go:page=>{if(canPage(page)){state.page=page;render();window.scrollTo(0,0)}},
- call:async(name,args)=>{const {data,error}=await api.rpc(name,args);if(error)throw new Error(error.message||String(error));if(!/^(get|admin_list)_/.test(name))state.stale=true;return data},
- uploadPdf:async file=>{const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Authentication required');const path=user.id+'/evidence/'+crypto.randomUUID()+'.pdf';const {error}=await sb.storage.from(UPLOAD_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(error)throw new Error('The file could not be uploaded: '+error.message);return {storage_path:path,file_name:file.name}},
+ call:async(name,args)=>{const data=await rawCall(name,args);if(!/^(get|admin_list)_/.test(name))state.stale=true;return data},
+ uploadPdf:async(file,folder='evidence')=>{const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Authentication required');const path=user.id+'/'+folder+'/'+crypto.randomUUID()+'.pdf';const {error}=await sb.storage.from(UPLOAD_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(error)throw new Error('The file could not be uploaded: '+error.message);return {storage_path:path,file_name:file.name}},
  openFile:async path=>{const tab=window.open('','_blank');const {data,error}=await sb.storage.from(UPLOAD_BUCKET).createSignedUrl(path,300);if(error||!data?.signedUrl){tab?.close();throw new Error('This file could not be opened.')}if(tab){tab.opener=null;tab.location.href=data.signedUrl}else location.href=data.signedUrl},
  reloadAccess:async()=>{await loadAccess();renderDock()},
  invite:async email=>{const {data,error}=await sb.functions.invoke('invite-user',{body:{email,redirect_to:location.origin+location.pathname}});if(error){let m='';try{m=(await error.context.json()).error}catch{}throw new Error(m||'The invitation could not be created.')}return data.link}
@@ -271,8 +273,9 @@ function render(preserveReactPage=false){
  v.dataset.workflow=workflowPage;
  if(!preserveReactPage)ReactDashboard?.unmount?.();
  document.body.classList.toggle('noventra-react-home',(state.page==='home'&&Boolean(ReactDashboard?.mount))||Boolean(workflowPage));
- if(workflowPage){v.replaceChildren(document.createElement('div'));ReactDashboard.mountPage(v.firstElementChild,workflowPage,workflow);renderDock();renderSheet();return}
- if(state.stale){state.stale=false;Promise.all([loadDashboard(),loadLiveCompliance(),loadGapWorkspaceV2(),loadDashboardRelationships()]).then(()=>{if(!WORKFLOW_PAGES.includes(state.page))render()})}
+ if(workflowPage){state.lastPage=workflowPage;v.replaceChildren(document.createElement('div'));ReactDashboard.mountPage(v.firstElementChild,workflowPage,workflow);renderDock();renderSheet();return}
+ if(state.lastPage&&state.lastPage!==state.page)state.stale=true;state.lastPage=state.page;
+ if(state.stale){state.stale=false;const from=state.page;Promise.all([loadDashboard(),loadLiveCompliance(),loadGapWorkspaceV2(),loadDashboardRelationships()]).then(()=>{if(state.page===from&&!WORKFLOW_PAGES.includes(from))render(from!=='home')})}
  if(!state.page){v.innerHTML=noAccess();renderDock();renderSheet();return}
  if(state.page==='regulatory'&&ReactDashboard?.mountLibrary){
   if(!preserveReactPage||!v.firstElementChild)v.replaceChildren(document.createElement('div'));
@@ -282,7 +285,7 @@ function render(preserveReactPage=false){
    workspace:state.live.regulatory||{documents:[],clauses:[]},
    error:state.regulatoryError||state.live.error||'',
    permissions:state.access?.permissions||[],
-   onSelect,onReview,onUpload:()=>openSheet('regulatory-upload'),
+   onSelect,onReview,ctx:{...workflow,call:rawCall},onUpload:()=>openSheet('regulatory-upload'),
    onRetry:async()=>{await Promise.all([loadLiveCompliance(),loadRegulatoryLibraryV2()]);render(true)}
   });
   renderDock();renderSheet();return;
@@ -297,7 +300,7 @@ function render(preserveReactPage=false){
    error:state.gapError||state.live.error||'',
    permissions:state.access?.permissions||[],
    onSelect,onDecision,onCreate,
-   onInternalUpload:()=>openSheet('internal-upload'),
+   ctx:{...workflow,call:rawCall},onInternalUpload:()=>openSheet('internal-upload'),
    onRetry:async()=>{await Promise.all([loadLiveCompliance(),loadGapWorkspaceV2()]);render(true)}
   });
   renderDock();renderSheet();return;

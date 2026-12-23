@@ -8,7 +8,7 @@ if(!chrome)throw Error('Chrome executable is unavailable');
 const server=spawn('python3',['-m','http.server','5185','--bind','127.0.0.1','--directory','..'],{stdio:'ignore'});
 const base='http://127.0.0.1:5185';
 try{
- let ready=false;for(let i=0;i<40;i++){try{ready=(await fetch(base+'/dashboard-react/preview.html')).ok;if(ready)break}catch{}await new Promise(r=>setTimeout(r,300))}
+ let ready=false;for(let i=0;i<40;i++){try{ready=await fetch(base+'/dashboard-react/preview.html').then(async r=>{await r.arrayBuffer();return r.ok});if(ready)break}catch{}await new Promise(r=>setTimeout(r,300))}
  assert(ready,'Compiled preview not accessible from repository root');
  const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox']});
  try{
