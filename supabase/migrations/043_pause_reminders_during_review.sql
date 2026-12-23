@@ -4,7 +4,8 @@
 --   * A pending extension request does not pause reminders.
 begin;
 
-create or replace view public.reminder_subjects with (security_invoker=true) as
+drop view if exists public.reminder_subjects;   -- 044 adds a column, so a plain replace could not be run again
+create view public.reminder_subjects with (security_invoker=true) as
   select 'remediation_action'::text entity_type, x.id, x.action_title title, x.severity, x.owner_id, x.owner_business_unit_id business_unit_id, coalesce(x.revised_due_date,x.due_date) due
     from public.remediation_actions x where x.status not in ('closed','cancelled')
      and not exists (select 1 from public.remediation_submissions r where r.action_id=x.id and r.stage in ('hod_review','compliance_review'))

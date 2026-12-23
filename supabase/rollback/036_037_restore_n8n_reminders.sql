@@ -1,6 +1,7 @@
 -- ROLLBACK of the reminder automation (036/037): puts the old engine from 008 back for the n8n workflow.
 -- Run the WHOLE file at once, then switch the n8n Reminder workflow back on. See docs/AUTOMATION_CUTOVER.md.
--- Keeps all reminders, settings history, run log and audit history. To go forward again, apply 037 again.
+-- Keeps all reminders, settings history, run log and audit history. To go forward again, apply 037 again, then 041, 043 and 044 if they were applied before.
+-- The old engine covers remediation only: waiting CET and Control Issue reminders are cancelled and no new ones are made.
 -- Not a migration: never put this file in supabase/migrations.
 begin;
 select cron.unschedule(jobid) from cron.job where jobname in ('noventra_reminder_cycle','noventra_automation_watchdog');
@@ -13,7 +14,7 @@ update public.escalation_rules set is_active = (name in ('Action upcoming due','
  where module_key='compliance' and entity_type='remediation_action';
 
 -- Let the old engine recognise what the new one already sent, so nothing is sent twice.
-update public.reminders r set status='cancelled', dedupe_key=null where r.entity_type='remediation_action' and r.status in ('pending','failed');
+update public.reminders r set status='cancelled', dedupe_key=null where r.entity_type in ('remediation_action','cet_test','control_issue') and r.status in ('pending','failed');
 update public.reminders r set escalation_rule_id = e.id,
    -- One key per action and day: a changed due date can leave two repeat reminders on the same day.
    dedupe_key = case when r.stage='owner_repeat' and not exists (select 1 from public.reminders o where o.entity_type='remediation_action'

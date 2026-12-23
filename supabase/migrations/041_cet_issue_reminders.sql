@@ -25,7 +25,8 @@ returns date language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Everything the engine may chase today: only items waiting for the Business Unit (remediation: as before, until closed).
-create or replace view public.reminder_subjects with (security_invoker=true) as
+drop view if exists public.reminder_subjects;   -- 044 adds a column, so a plain replace could not be run again
+create view public.reminder_subjects with (security_invoker=true) as
   select 'remediation_action'::text entity_type, x.id, x.action_title title, x.severity, x.owner_id, x.owner_business_unit_id business_unit_id, coalesce(x.revised_due_date,x.due_date) due
     from public.remediation_actions x where x.status not in ('closed','cancelled')
   union all

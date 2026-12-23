@@ -3,7 +3,7 @@
 Projects: Live/Staging `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, ap-northeast-1) and Dev `noventra-dev` (ref `voqqwowlkxpokbhjpfsv`, ap-southeast-1).
 
 ## migrations/
-Ordered SQL files `001`–`043`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–043 are on Dev (23 Dec 2026) and not yet on Live. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`044`. Dev (`noventra-dev`) and Live (`aegis-ai-test`) both ran 001–035 schema-identical on 22 Dec 2026; 036–044 are on Dev (23 Dec 2026) and not yet on Live. 034–035 make function and table grants explicit so new projects match Live. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
@@ -47,10 +47,12 @@ Reminder automation inside the database, built to replace the n8n Reminder workf
 - Frontend calls: `docs/BACKEND_CONTRACT_V8.md`. Tests: `tests/compliance_workflow_v8.sql` (runs in CI).
 - **Apply `038` and `039` to a live environment only together with the new Remediation and CET screens.** They close the older route on purpose: evidence through the n8n upload, one-step approval and one-step closure are refused, and an extension needs three approvals. Older evidence still waiting is rejected by Compliance and sent again by the BU.
 
-## Document dates, CET and issue reminders, Dashboard overview (040–043, 23 Dec 2026)
+## Document dates, CET and issue reminders, Dashboard overview (040–044, 23 Dec 2026)
 - `040`: reads the effective date from the clauses (or text blocks) when they are saved; Compliance confirms or corrects. Existing documents are read when the migration runs. A failure is logged and never blocks an upload.
 - `041`: CET tests and Control Issues use the same daily run as remediation: BU before due and on the day, HOD when overdue, Head of Compliance 14 days after the HOD alert. Only items waiting for the BU are chased. An issue the BU has not opened is chased after 7 days. All days are settings with maker-checker.
 - `042`: `get_compliance_overview_v1` for the Dashboard charts.
 - `043`: remediation reminders and escalation pause while a response is with the HOD or Compliance, and start again when it is returned. The due date does not move.
-- They need `036`–`039` and go to a live environment with them. After running `037` again (for example after a rollback), run `041` and `043` again too.
+- `044`: fixes from the independent review: a returned item is chased again from the start (new round), more date wordings, unclear sentences go to Compliance, typed and confirmed dates are never replaced, cancelled assessments and test documents are left out of the Dashboard.
+- Raising `open_within_days` moves the opening deadline of issues not yet opened, so they are chased again for the new date.
+- They need `036`–`039` and go to a live environment with them. After running `037` again (for example after a rollback), run `041`, `043` and `044` again too.
 - Tests: `tests/dates_reminders_overview.sql`.

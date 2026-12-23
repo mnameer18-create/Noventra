@@ -49,9 +49,24 @@ do $$ declare r record; g text; begin  -- 1. Which sentences count
     ('Outsourcing issued on 23 October 2019;',null), ('This policy document supersedes the Guidelines on X which came into effect on 1 March 2013.',null),
     ('The Operational Risk policy document came into effect on 10 May 2016.',null), ('The Act came into force on 30 June 2013.',null),
     ('This policy document replaces the guidelines effective 1 March 2013.',null),
-    ('This policy document comes into effect on 31 February 2025.',null), ('A financial institution must have effective controls by 1 January 2025.',null),
-    ('This policy document comes into effect immediately upon issuance.',null), (null,null)) v(t,w) loop
-    select string_agg(kind||coalesce('['||paragraph_ref||']','')||'='||date_value,';' order by kind) into g from public.extract_effective_dates(r.t);
+    ('This policy document comes into effect on 31 February 2025.','unclear'), ('A financial institution must have effective controls by 1 January 2025.',null),
+    ('This policy document comes into effect immediately upon issuance.','unclear'), 
+    -- added after the independent review
+    ('Paragraph 10.2 of this policy document comes into effect on 1 June 2026','paragraph_effective[Paragraph 10.2]=2026-06-01'), ('Part B of these Guidelines comes into effect on 1 June 2026.','paragraph_effective[Part B]=2026-06-01'),
+    ('The requirements in Part D of this policy document come into effect on 1 June 2026.','paragraph_effective[Part D]=2026-06-01'), ('Subject to paragraph 3.2, this policy document comes into effect on 1 June 2026.','effective=2026-06-01'),
+    ('This policy document comes into effect on 1.1.2026.','effective=2026-01-01'), ('Effective date: 01/02/2026','effective=2026-02-01'), ('This circular shall be effective on 2026-03-01.','effective=2026-03-01'),
+    ('This policy document comes into effect on the 1st day of January 2026.','effective=2026-01-01'), ('The effective date of this policy document is 1 January 2026.','effective=2026-01-01'),
+    ('EFFECTIVE DATE - 1 JANUARY 2026','effective=2026-01-01'), ('Issued on: 1 December 2025 Effective on: 1 January 2026','effective=2026-01-01'), ('The revised policy document comes into effect on 1 January 2026.','effective=2026-01-01'),
+    ('This policy document supersedes the Guidelines issued on 5 May 2020 and comes into effect on 1 January 2026.','effective=2026-01-01'),
+    ('In this document, references to RMiT mean the policy document effective 1 June 2023.',null), ('This policy document does not come into effect on 1 January 2026 but on 1 March 2026.','unclear'),
+    ('This policy document comes into effect on 1 January 2026 for banks; 1 July 2026 for insurers.','effective=2026-01-01;unclear'), ('This paragraph comes into effect on 1 July 2026.','paragraph_effective[This paragraph]=2026-07-01'),
+    ('With effect from 1 January 2026, this policy document shall apply to all banks.','effective=2026-01-01'), ('With effect from 1 January 2026, financial institutions must report monthly.',null),
+    ('This policy document replaces the 2016 policy. It comes into effect on 1 Jan. 2026.','effective=2026-01-01'), ('The effective date of the Companies Act is 31 January 2017.',null),
+    ('This policy document must be read with the policy on Outsourcing which comes into effect on 1 March 2026.',null), ('This policy document is effective in ensuring good conduct.',null),
+    ('Sections 5 and 6 shall come into operation on 1 July 2026; the rest of this policy document comes into effect on 1 January 2026.','effective=2026-01-01;paragraph_effective[Sections 5 and 6]=2026-07-01'),
+    ('This policy document except paragraph 10.2 comes into effect on 1 April 2026.','effective=2026-04-01'),
+    ('This policy document comes into effect on 1 January 1900.','unclear'), (null,null)) v(t,w) loop
+    select string_agg(kind||coalesce('['||paragraph_ref||']','')||coalesce('='||date_value,''),';' order by kind) into g from public.extract_effective_dates(r.t);
     perform pg_temp.want('1 '||coalesce(r.t,'null'),g,r.w); end loop; end $$;
 
 begin; alter table public.regulatory_chunks alter embedding drop not null;
@@ -187,8 +202,78 @@ begin; do $$ declare d uuid; a uuid; b uuid; s uuid; mk uuid; h uuid; cm uuid; b
   perform public.dispatch_due_reminders_v1('2027-06-13 12:00+08',100); perform pg_temp.want('9 queued ones cancelled',(select string_agg(distinct status,',') from public.reminders where entity_id=b),'cancelled');
 end $$; rollback;
 
+begin; alter table public.regulatory_chunks alter embedding drop not null;
+do $$ declare d uuid; e uuid; cm uuid; a uuid; x uuid; y uuid; bm uuid; begin  -- 10. Later readings never overrule a person; fallback; warnings follow a new date
+  cm := pg_temp.usr('compliance_manager',null); bm := pg_temp.usr('bu_maker','OPS');
+  d := pg_temp.doc('Typed','This policy document comes into effect on 31 January 2025.','2024-05-01');
+  insert into public.regulatory_clauses(document_id,clause_number,requirement_text) values (d,'7','More text'); perform public.detect_document_dates(d); perform pg_temp.want('10 typed date survives',pg_temp.st(d),'check 2024-05-01');
+  d := pg_temp.doc('Unclear','This policy document comes into effect immediately upon issuance.'); perform pg_temp.want('10 unclear is flagged',pg_temp.st(d),'check -');
+  if not exists (select 1 from public.regulatory_document_dates where document_id=d and kind='unclear' and source_text like 'This policy document comes into effect immediately%') then raise exception '10 sentence not kept'; end if;
+  d := pg_temp.doc('Fallback','Paragraph 9.48 comes into effect on 19 December 2025.'); perform pg_temp.want('10 paragraph only',pg_temp.st(d),'not_stated -');
+  insert into public.regulatory_chunks(document_id,chunk_index,content,page_number) values (d,0,'This policy document comes into effect on 19 December 2023.',1); perform public.detect_document_dates(d); perform pg_temp.want('10 fallback with a paragraph date present',pg_temp.st(d),'detected 2023-12-19');
+  insert into public.regulatory_chunks(document_id,chunk_index,content,page_number) values (d,1,'This policy document comes into effect on',1); perform public.detect_document_dates(d); perform pg_temp.want('10 cut block ignored',pg_temp.st(d),'detected 2023-12-19');
+  d := pg_temp.doc('Block','x'); insert into public.regulatory_chunks(document_id,chunk_index,content,page_number) values (d,0,'This policy document takes effect one month after issuance.',1); perform public.detect_document_dates(d); perform pg_temp.want('10 unclear block flagged',pg_temp.st(d),'check -');
+  d := pg_temp.doc('Typed2','This policy document comes into effect on 31 January 2025 for banks.','2025-01-31'); perform pg_temp.want('10 typed but split date',pg_temp.st(d),'check 2025-01-31');
+  -- pending warning follows the date, a decided extension does not change
+  e := pg_temp.doc('Warn','Nothing yet'); a := pg_temp.act(e,'OPS','high','2027-03-01');
+  insert into public.remediation_date_extensions(action_id,requested_due_date,reason,requested_by,current_due_date,status) values (a,'2027-05-30','old',bm,'2027-03-01','rejected') returning id into y;
+  insert into public.remediation_date_extensions(action_id,requested_due_date,reason,requested_by,current_due_date) values (a,'2027-06-30','later',bm,'2027-03-01') returning id into x;
+  insert into public.regulatory_clauses(document_id,clause_number,requirement_text) values (e,'2','This policy document comes into effect on 1 January 2026.');
+  perform pg_temp.want('10 warning',(select past_effective_date::text from public.remediation_date_extensions where id=x),'true'); perform pg_temp.want('10 decided one untouched',(select past_effective_date::text from public.remediation_date_extensions where id=y),null);
+  -- confirmed, then a later date appears next to the old one; only a person clears the flag
+  perform pg_temp.call(cm,format('public.confirm_document_effective_date_v1(%L,''2026-01-01'')',e)); insert into public.regulatory_clauses(document_id,clause_number,requirement_text) values (e,'3','This policy document comes into effect on 1 March 2027.');
+  perform pg_temp.want('10 later date flagged',pg_temp.st(e),'check 2026-01-01'); insert into public.regulatory_clauses(document_id,clause_number,requirement_text) values (e,'4','z'); perform pg_temp.want('10 flag stays',pg_temp.st(e),'check 2026-01-01');
+  perform pg_temp.fails('10 settle needs a reason',cm,format('public.confirm_document_effective_date_v1(%L,''2026-01-01'')',e),'comment');
+  -- very long text stays fast
+  set local statement_timeout='5s'; perform pg_temp.doc('Long',repeat('This policy document comes into effect on 1 January 2026 and ',30000)); perform pg_temp.doc('Long2',repeat('This policy document comes into effect on 1 January 2026. ',30000));
+  if exists (select 1 from public.audit_events where action='document_date_reading_failed') then raise exception '10 reading failed'; end if;
+end $$; rollback;
+
+begin; do $$ declare d uuid; a uuid; s uuid; mk uuid; h uuid; hc uuid; i uuid; t uuid; l text; begin  -- 11. A return starts a new round, even after every stage was used
+  mk := pg_temp.usr('bu_maker','OPS'); h := pg_temp.usr('bu_head','OPS'); hc := pg_temp.usr('head_compliance',null);
+  d := pg_temp.doc('R','x'); a := pg_temp.act(d,'OPS','high','2027-03-20'); perform pg_temp.run('2027-03-20','2027-04-10'); l := pg_temp.log(a);
+  if l not like '%hoc_overdue@-15' then raise exception '11 not fully chased: %', l; end if;
+  s := pg_temp.respond(mk,a); perform pg_temp.run('2027-04-11','2027-04-20'); perform pg_temp.want('11 quiet',pg_temp.log(a),l);
+  perform pg_temp.call(h,format('public.review_remediation_hod_v1(%L,''returned'',''Wrong file'')',s)); perform pg_temp.run('2027-04-21','2027-05-10');
+  perform pg_temp.want('11 second round',substr(pg_temp.log(a),length(l)+2),'owner_due@-32 hod_overdue@-32 owner_repeat@-33 owner_repeat@-34 owner_repeat@-35 owner_repeat@-36 owner_repeat@-37 hoc_overdue@-46');
+  perform public.run_reminder_cycle_v1('2027-05-10'); perform pg_temp.want('11 same day twice',(select count(*)::text from public.reminders where entity_id=a and as_of_date='2027-05-10'),'0');
+  l := pg_temp.log(a); s := pg_temp.respond(mk,a); perform pg_temp.call(h,format('public.review_remediation_hod_v1(%L,''verified'',''ok'')',s));
+  perform pg_temp.call(hc,format('public.review_remediation_compliance_v1(%L,''rejected'',''Not enough'')',s)); perform pg_temp.run('2027-05-11','2027-05-11'); perform pg_temp.want('11 rejected by Compliance',substr(pg_temp.log(a),length(l)+2),'owner_due@-52 hod_overdue@-52');
+  -- queued before the response, returned before sending: the old one is dropped
+  perform public.run_reminder_cycle_v1('2027-05-12',false); s := pg_temp.respond(mk,a); perform pg_temp.call(h,format('public.review_remediation_hod_v1(%L,''returned'',''Again'')',s)); perform public.dispatch_due_reminders_v1('2027-05-12 12:00+08',100);
+  perform pg_temp.want('11 old round dropped',(select string_agg(distinct status,',') from public.reminders where entity_id=a and as_of_date='2027-05-12'),'cancelled');
+  i := pg_temp.iss('OPS','open','2027-03-20','2027-03-01',mk); perform pg_temp.run('2027-03-20','2027-04-10'); l := pg_temp.log(i);
+  insert into public.workflow_decisions(entity_type,entity_id,step,decision,comment,actor_user_id,actor_role) values ('control_issue',i,'hod','returned','x',h,'bu_head'); perform pg_temp.run('2027-04-11','2027-04-11');
+  perform pg_temp.want('11 issue',substr(pg_temp.log(i),length(l)+2),'owner_due@-22 hod_overdue@-22');
+  t := pg_temp.cet('OPS','2027-03-20',mk); perform pg_temp.run('2027-03-20','2027-04-10'); l := pg_temp.log(t);
+  insert into public.workflow_decisions(entity_type,entity_id,step,decision,comment,actor_user_id,actor_role) values ('cet_test',t,'compliance','returned','x',hc,'head_compliance'); perform pg_temp.run('2027-04-11','2027-04-11');
+  perform pg_temp.want('11 CET',substr(pg_temp.log(t),length(l)+2),'owner_due@-22 hod_overdue@-22');
+  -- a retired control is not chased
+  t := pg_temp.cet('OPS','2027-03-20',mk); update public.cet_schedules set status='retired' where id=(select schedule_id from public.cet_tests where id=t); perform pg_temp.run('2027-03-20','2027-03-22'); perform pg_temp.want('11 retired',pg_temp.log(t),'');
+end $$; rollback;
+
+begin; do $$ declare d uuid; hc uuid; mk uuid; a uuid; b uuid; t uuid; r jsonb; x date := public.malaysia_today(); ga uuid; begin  -- 12. Overview: the figures the first tests did not pin down
+  hc := pg_temp.usr('head_compliance',null); mk := pg_temp.usr('bu_maker','OPS'); perform pg_temp.usr('bu_head','OPS');
+  d := pg_temp.doc('Synthetic PD','This policy document comes into effect on 31 January 2025.'); a := pg_temp.act(d,'OPS','high',x-40); b := pg_temp.act(d,'OPS','low',x+5); perform pg_temp.act(d,'TECH','low',x+5);
+  update public.regulatory_clauses set classification='G' where id=(select f.regulatory_clause_id from public.remediation_actions q join public.gap_assessment_findings f on f.id=q.finding_id where q.id=a);
+  select id into ga from public.gap_assessments where regulatory_document_id=d;
+  update public.gap_assessment_findings set outcome='not_assessed', status='draft' where id=(select finding_id from public.remediation_actions where id=b);
+  insert into public.gap_assessments(title,regulatory_document_id,status,created_at) values ('Cancelled',d,'cancelled',now()+interval '1 hour'); perform pg_temp.act(pg_temp.doc('Synthetic test paper','x'),'TECH','low',x+5);
+  perform pg_temp.doc('No date','x');
+  insert into public.remediation_date_extensions(action_id,requested_due_date,reason,requested_by,current_due_date,status,reviewed_at) values (b,x+9,'r',mk,x+5,'approved',now()-interval '2 months'),(b,x+9,'r',mk,x+5,'approved',now()-interval '14 months');
+  t := pg_temp.cet('OPS',x-5,mk); update public.cet_tests set status='passed',reviewed_at=now() where id=t; update public.cet_schedules set status='retirement_requested' where id=(select schedule_id from public.cet_tests where id=t);
+  perform pg_temp.run(x-39,x);
+  r := pg_temp.call(hc,'public.get_compliance_overview_v1()');
+  perform pg_temp.want('12 requirement',r->>'open_actions_by_requirement','{"guidance": 1, "standard": 3, "not_tagged": 0}');
+  perform pg_temp.want('12 posture',jsonb_array_length(r->'posture_by_document')||' '||(r#>>'{posture_by_document,0,total}')||' n'||(r#>>'{posture_by_document,0,not_assessed}')||' w'||(r#>>'{posture_by_document,0,awaiting_confirmation}'),'1 3 n1 w1');
+  perform pg_temp.want('12 levels',r->>'overdue_by_level','{"cet": 0, "hod": 0, "total": 1, "issues": 0, "remediation": 1, "not_escalated": 0, "head_compliance": 1}');
+  perform pg_temp.want('12 passed',(r#>>'{cet_by_month,11,passed}')||(r#>>'{cet_by_month,11,failed}'),'10'); perform pg_temp.want('12 approved',r#>>'{extensions,approved_12_months}','1');
+  perform pg_temp.want('12 documents',r->>'documents','{"total": 2, "effective_date_not_stated": 1, "effective_date_to_confirm": 1}');
+  perform pg_temp.want('12 retirement by unit',(r#>>'{waiting_for,3,cet}')||(pg_temp.call(hc,format('public.get_compliance_overview_v1(%L)',pg_temp.bu('TECH')))#>>'{waiting_for,3,cet}'),'10');
+end $$; rollback;
+
 do $$ declare f text; begin  -- 8. Internal functions are closed to the browser and the server key
-  foreach f in array array['extract_effective_dates(text)','detect_document_dates(uuid)','regulatory_clauses_read_dates()','control_issue_deadline(text,date,timestamptz)','sync_reminder_rules(text)','evaluate_reminders_v1(date,text[])','evaluate_remediation_reminders_v1(date)','run_reminder_cycle_v1(date,boolean)','dispatch_due_reminders_v1(timestamptz,integer)'] loop
+  foreach f in array array['extract_effective_dates(text)','detect_document_dates(uuid)','is_test_document(text,text)','parse_written_date(text)','refresh_extension_warnings(uuid,date)','regulatory_clauses_read_dates()','control_issue_deadline(text,date,timestamptz)','sync_reminder_rules(text)','evaluate_reminders_v1(date,text[])','evaluate_remediation_reminders_v1(date)','run_reminder_cycle_v1(date,boolean)','dispatch_due_reminders_v1(timestamptz,integer)'] loop
     if has_function_privilege('authenticated','public.'||f,'EXECUTE') or has_function_privilege('service_role','public.'||f,'EXECUTE') or has_function_privilege('anon','public.'||f,'EXECUTE') then raise exception '8 % is open', f; end if; end loop;
   if has_table_privilege('authenticated','public.reminder_subjects','SELECT') or has_table_privilege('authenticated','public.reminder_engine_dashboard_v1','SELECT') or has_table_privilege('authenticated','public.regulatory_document_dates','SELECT') then raise exception '8 table open'; end if;
   if has_function_privilege('anon','public.get_compliance_overview_v1(uuid)','EXECUTE') or has_function_privilege('anon','public.confirm_document_effective_date_v1(uuid,date,text)','EXECUTE') then raise exception '8 anon'; end if; end $$;
