@@ -98,15 +98,19 @@ jobs:
           name: noventra-emerald-integrated-test
           path: /tmp/noventra-integrated-test/
           if-no-files-found: error
-      - name: Commit verified compiled preview and frontend assets to PR B branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/ui-library-gap'
+      - name: Commit compiled preview and frontend assets to PR B branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ui-library-gap'
         working-directory: .
         run: |
+          cp dashboard-react/preview.html /tmp/noventra-compiled-preview.html
+          git fetch origin refs/heads/ui-library-gap
+          git switch --force-create ui-library-gap FETCH_HEAD
+          cp /tmp/noventra-compiled-preview.html dashboard-react/preview.html
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f modules/react-dashboard.js modules/react-dashboard.css dashboard-react/package-lock.json dashboard-react/preview.html dashboard-react/preview-assets/
           if ! git diff --cached --quiet; then
-            git commit -m "build(ui): compiled preview and embedded React bundle for PR B"
+            git commit -m "build(ui): compiled Library/Gap React bundle and static synthetic preview"
             git push origin HEAD:ui-library-gap
           fi
       - name: Commit generated dashboard bundle and dependency lockfile to pilot branch
