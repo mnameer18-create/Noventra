@@ -17,7 +17,7 @@ fresh() { PGDATABASE=postgres q -c "drop database if exists $1" -c "create datab
 
 fresh noventra_ci
 for f in supabase/migrations/*.sql; do apply "$f"; done
-for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql; do q -f "$t"; echo "PASS $t"; done
+for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql tests/compliance_workflow_v8.sql; do q -f "$t"; echo "PASS $t"; done
 
 fresh noventra_ci_upgrade
 for f in supabase/migrations/0[0-2]*.sql supabase/migrations/03[0-5]*.sql; do apply "$f"; done
@@ -28,3 +28,6 @@ q -f supabase/rollback/036_037_restore_n8n_reminders.sql
 q -f tests/ci/upgrade_3_after_rollback.sql; echo "PASS rollback"
 apply supabase/migrations/037_*.sql
 q -f tests/ci/upgrade_4_forward_again.sql; echo "PASS forward again"
+q -f tests/ci/upgrade_5_before_038.sql
+for n in 1 2; do apply supabase/migrations/038_*.sql; apply supabase/migrations/039_*.sql; done   # twice: must be re-runnable
+q -f tests/ci/upgrade_6_after_038.sql; echo "PASS 038-039 on existing data"
