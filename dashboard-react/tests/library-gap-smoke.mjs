@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {readFileSync} from 'node:fs';
 import {spawn,spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 
@@ -55,6 +56,12 @@ try{
    assert.equal(await page.getByRole('button',{name:'Create action'}).count(),1,'Action offered for confirmed material gap');
    await page.goto(base+'/design-system/components/GapAssessment/index.html',{waitUntil:'networkidle'});
    await page.screenshot({path:'../modules/prb-gap-design-'+width+'.png',fullPage:true});
+   const original=readFileSync('../modules/prb-gap-design-'+width+'.png').toString('base64');
+   const rebuilt=readFileSync('../modules/prb-gap-react-'+width+'.png').toString('base64');
+   const compare=await browser.newPage({viewport:{width:width*2+48,height:900}});
+   await compare.setContent('<html><head><style>body{margin:0;padding:16px;background:#eef3f8;font-family:Arial,sans-serif}main{display:flex;gap:16px;align-items:flex-start}figure{margin:0;width:'+width+'px;flex:none}figcaption{padding:8px 0;font-size:15px;font-weight:700}img{width:100%;height:auto;display:block}</style></head><body><main><figure><figcaption>Approved design · '+width+'px</figcaption><img src="data:image/png;base64,'+original+'"></figure><figure><figcaption>PR B rebuilt · '+width+'px</figcaption><img src="data:image/png;base64,'+rebuilt+'"></figure></main></body></html>');
+   await compare.screenshot({path:'../modules/prb-gap-side-by-side-'+width+'.png',fullPage:true});
+   await compare.close();
    assert.deepEqual(errors,[],'No browser JS exceptions at '+width);
    assert.deepEqual(external,[],'No Supabase, n8n or OpenAI access from synthetic preview');
    await page.close();
