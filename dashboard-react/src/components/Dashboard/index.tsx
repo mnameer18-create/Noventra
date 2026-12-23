@@ -23,7 +23,7 @@ const EXTRA:Partial<Record<MetricKey,string>>={regulatory_pending:'pending revie
 const time=(s:string)=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'}).format(new Date(s))+' MYT';
 const COLORS={compliant:'var(--chart-compliant)',partial:'var(--chart-partial)',non:'var(--chart-noncompliant)',neutral:'var(--chart-na)'};
 const metricAvailable=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
-export default function Dashboard({data,permissions,relationships=[],relationshipError,scopeBusinessUnit,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,regulatoryDocuments=[],remediationActions=[],businessUnits=[]}:DashboardProps){
+export default function Dashboard({overview,data,permissions,relationships=[],relationshipError,scopeBusinessUnit,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,regulatoryDocuments=[],remediationActions=[],businessUnits=[]}:DashboardProps){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[toast,setToast]=useState('');
  const [custom,setCustom]=useState(false);
  const [filters,setFilters]=useState<DashboardFilters>(data.filters||{period_days:365,business_unit:''});
@@ -89,13 +89,14 @@ export default function Dashboard({data,permissions,relationships=[],relationshi
       {clauseChart.length>0&&<div className="dash-w dash-w--wide"><GlassCard title="Gap assessment results"><div className="nv-card-head"><h2 className="text-headline">Gap assessment results</h2>{can('gap')&&<button type="button" className="nv-btn nv-btn--ghost" onClick={()=>onNavigate('gap')}>Open findings</button>}</div><Donut label="Gap findings by result" segments={clauseChart}/></GlassCard></div>}
      </div>
      {relationshipError&&<GlassCard title="Linked records"><States state="error" title="Linked records unavailable" detail={relationshipError} onRetry={()=>act(onRefresh)}/></GlassCard>}
+     {overview}
      {!relationshipError&&can('gap')&&can('regulatory')&&relationships.length>0&&<GlassCard title="Recent findings with source">
        <div className="nv-card-head"><h2 className="text-headline">Recent findings with source</h2><StatusPill label="Recent records only"/></div>
        
        <ul className="nv-queue">{relationships.slice(0,5).map((r,i)=><li key={r.finding.id||i}>
          <QueueItem title={(r.clause.document_title||'Regulatory document')+(r.clause.clause_number?' · Clause '+r.clause.clause_number:'')}
            subtitle={(r.finding.finding_summary||'Finding')+(r.clause.page_start?' · Page '+r.clause.page_start:'')}
-           status={label(r.finding.outcome||r.finding.status)} onClick={()=>onNavigate('gap')}/>
+           status={['confirmed','remediated'].includes(String(r.finding.status))?label(r.finding.outcome):'Waiting for Compliance'} onClick={()=>onNavigate('gap')}/>
          {r.finding.ai_proposed_outcome&&<span className="nv-ai-badge">AI suggested · {label(r.finding.ai_proposed_outcome)}</span>}
        </li>)}</ul>
       </GlassCard>}
