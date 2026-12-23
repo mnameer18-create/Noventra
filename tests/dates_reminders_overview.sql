@@ -169,6 +169,24 @@ begin; do $$ declare d uuid; hc uuid; hod uuid; mk uuid; t uuid; r jsonb; x date
   perform pg_temp.fails('7 BU has no Dashboard',mk,'public.get_compliance_overview_v1()',''); perform pg_temp.fails('7 unknown unit',hc,'public.get_compliance_overview_v1(gen_random_uuid())','not found');
 end $$; rollback;
 
+create function pg_temp.respond(p_user uuid, p_action uuid) returns uuid language plpgsql as $$
+declare v text := p_user||'/evidence/'||gen_random_uuid()||'.pdf'; begin
+  insert into storage.objects(id,bucket_id,name,metadata) values (gen_random_uuid(),'noventra-compliance-files',v,'{"mimetype":"application/pdf","size":1234}');
+  return (pg_temp.call(p_user,format('public.submit_remediation_response_v1(%L,''remediated'',''done'',%L::jsonb)',p_action,jsonb_build_object('storage_path',v,'file_name','proof.pdf')))->>'submission_id')::uuid; end $$;
+begin; do $$ declare d uuid; a uuid; b uuid; s uuid; mk uuid; h uuid; cm uuid; begin  -- 9. Remediation: silence while under review, chased again when returned (043)
+  mk := pg_temp.usr('bu_maker','OPS'); h := pg_temp.usr('bu_head','OPS'); cm := pg_temp.usr('compliance_manager',null); perform pg_temp.usr('head_compliance',null);
+  d := pg_temp.doc('R','x'); a := pg_temp.act(d,'OPS','high','2027-03-20'); perform pg_temp.run('2027-03-13','2027-03-17');
+  perform pg_temp.want('9 before',pg_temp.log(a),'owner_pre@7 hod_pre@7');
+  s := pg_temp.respond(mk,a); perform pg_temp.run('2027-03-18','2027-04-10'); perform pg_temp.want('9 HOD review',pg_temp.log(a),'owner_pre@7 hod_pre@7');
+  perform pg_temp.call(h,format('public.review_remediation_hod_v1(%L,''verified'',''ok'')',s));
+  perform pg_temp.run('2027-04-11','2027-04-12'); perform pg_temp.want('9 Compliance review',pg_temp.log(a),'owner_pre@7 hod_pre@7');
+  perform pg_temp.call(cm,format('public.review_remediation_compliance_v1(%L,''rejected'',''Not enough'')',s)); perform pg_temp.run('2027-04-13','2027-04-13');
+  perform pg_temp.want('9 returned late',pg_temp.log(a),'owner_pre@7 hod_pre@7 owner_due@-24 hod_overdue@-24');
+  -- queued, then the BU responds before it is sent
+  b := pg_temp.act(d,'OPS','high','2027-06-20'); perform public.run_reminder_cycle_v1('2027-06-13',false); perform pg_temp.respond(mk,b);
+  perform public.dispatch_due_reminders_v1('2027-06-13 12:00+08',100); perform pg_temp.want('9 queued ones cancelled',(select string_agg(distinct status,',') from public.reminders where entity_id=b),'cancelled');
+end $$; rollback;
+
 do $$ declare f text; begin  -- 8. Internal functions are closed to the browser and the server key
   foreach f in array array['extract_effective_dates(text)','detect_document_dates(uuid)','regulatory_clauses_read_dates()','control_issue_deadline(text,date,timestamptz)','sync_reminder_rules(text)','evaluate_reminders_v1(date,text[])','evaluate_remediation_reminders_v1(date)','run_reminder_cycle_v1(date,boolean)','dispatch_due_reminders_v1(timestamptz,integer)'] loop
     if has_function_privilege('authenticated','public.'||f,'EXECUTE') or has_function_privilege('service_role','public.'||f,'EXECUTE') or has_function_privilege('anon','public.'||f,'EXECUTE') then raise exception '8 % is open', f; end if; end loop;

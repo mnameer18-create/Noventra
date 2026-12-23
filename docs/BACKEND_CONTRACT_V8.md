@@ -1,6 +1,6 @@
 # Backend contract: remediation, CET and Control Issues (flow v8)
 
-For the frontend. Migrations 038 to 042. **Check the status in `supabase/README.md` before calling these on an environment.**
+For the frontend. Migrations 038 to 043. **Check the status in `supabase/README.md` before calling these on an environment.**
 Show an action only when it appears in `available_actions`. The database checks every rule again. Show its error message as it is.
 
 ## Files (PDF only)
@@ -78,6 +78,7 @@ The issue date is not read yet: it is on the cover page, which is not stored.
 
 ## Reminders for CET and issues (041)
 They arrive in the same `reminders.queue` of `get_phase3_7_workspace_v1`, with new fields `entity_type` ('remediation_action', 'cet_test', 'control_issue'), `entity_id`, `stage`. `action_id` is empty for CET and issues. Show `action_title` and `message` as they are.
+Nothing is chased while it is under review by the HOD or Compliance (remediation, CET and issues).
 Settings: `reminders.cet` and `reminders.control_issue` appear in `get_automation_settings_v1` with the same propose and approve steps.
 
 ## Not built yet
