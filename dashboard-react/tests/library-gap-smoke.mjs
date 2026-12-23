@@ -17,7 +17,14 @@ try{
    page.on('pageerror',e=>errors.push(e.message));
    page.on('request',r=>{if(/supabase\.co|hostingersite\.com|api\.openai\.com/.test(r.url()))external.push(r.url())});
    await page.goto(base+'/dashboard-react/preview.html?screen=regulatory',{waitUntil:'networkidle'});
-   await page.getByRole('heading',{name:'Policy documents'}).waitFor({timeout:12000});
+   try{await page.getByRole('heading',{name:'Policy documents'}).waitFor({timeout:10000})}catch(e){
+     console.error('PREVIEW DEBUG',JSON.stringify(await page.evaluate(()=>({
+       url:location.href,title:document.title,html:document.body.innerText.slice(0,1200),
+       scripts:[...document.scripts].map(x=>x.src),root:document.getElementById('root')?.innerHTML.slice(0,450),
+       ready:document.readyState
+     })),null,2),'PAGE ERRORS:',errors);
+     throw e;
+   }
    assert(await page.getByText('Sample data').first().isVisible(),'Sample data badge visible on preview');
    assert.equal(await page.locator('.nv-library .nv-qitem').count(),2,'Both sample documents appear');
    const query=page.getByRole('textbox',{name:'Search documents'});
