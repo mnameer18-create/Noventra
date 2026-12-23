@@ -43,19 +43,22 @@ declare
   hits constant text := '(?:\m(?:into (?:effect|force|operation)|takes? effect|taking effect|with effect from|effective date)\M[^;0-9]{0,90}?|\meffective[ :–-]*(?:is|from|on|as of|as from|starting)?[ :–-]*)(?:'||d||')';
   noun constant text := '(?:policy document|exposure draft|guidelines?|guidance|circular|notice|standards?|regulations?|rules|code|framework|directive|document|policy|act)\M';
   this constant text := '\m(?:th(?:is|ese)\s+(?:(?!(?:of|to|in|on|for|and|or|by|with|under)\M)\w+\s+){0,3}|the\s+(?:revised|updated|new|amended)\s+|the\s+(?=(?:policy document|guidelines|circular|notice|document)\M))'||noun;
-  num constant text := '(?:[0-9][0-9A-Z.()]*|[A-Z]\M(?:\.?[0-9][0-9.]*)?|[IVX]+\M)';
+  num constant text := '(?:(?!(?:19|20)[0-9]{2}\M)[0-9][0-9A-Z.()]*|[A-Z]\M(?:\.?[0-9][0-9.]*)?|[IVX]+\M)';
   para constant text := '\m(?:paragraphs?|paras?|clauses?|sections?|chapters?|parts?|rules?|regulations?|items?|appendix|appendices|annex(?:es)?|schedules?)\s+'||num||'(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+to\s+|\s*[-–]\s*)'||num||')*';
   own constant text := 'this (?:paragraph|section|part|chapter|appendix|clause)\M';
   lead constant text := '^\W*(?:[0-9]+(?:\.[0-9]+)*[.)]?\s+|\([a-z0-9]{1,4}\)\s*)*';
   verb constant text := '\s+(?:(?:shall|will|is to|are to)\s+)?(?:comes?|is|are|be|becomes?|apply|applies)?\s*$';
   plain constant text := '^(?:into (?:effect|force|operation)|takes? effect|with effect from|effective)[ :–-]*(?:(?:on|from|as of|as from|starting(?: from)?|with effect from)[ :–-]*)?(?:the )?$';
-  s text; prev text; rest text; pre text; seg text; hit text; gap text; dt date; v_ref text; v_ok boolean; v_doc boolean; v_flag boolean; v_seen boolean; v_left text; v_at int; v_sent int := 0;
+  ending constant text := '^\W*$|^\s*[,(]?\s*(?:and\s+(?:it\s+)?(?:(?:shall|will)\s+)?(?:supersed|replac|revok|repeal)|and\s+(?:the\s+\w+\s+in\s+)?'||para||'|(?:supersed|replac|revok|repeal)ing|with the exception|except|excluding|other than|save for)';
+  s text; prev text; v_alone boolean; rest text; pre text; seg text; hit text; gap text; dt date; v_ref text; v_ok boolean; v_doc boolean; v_flag boolean; v_seen boolean; v_left text; v_at int; v_sent int := 0;
 begin
   for s, prev in select q.x, q.b from (select trim(z.x) x, lag(trim(z.x)) over (order by z.o) b from regexp_split_to_table(
         regexp_replace(regexp_replace(regexp_replace(left(coalesce(p_text,''),500000),'\s+',' ','g'),'\m(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.','\1','gi'),'\m(paras?|regs?|secs?|no|app|cl|ch)\.\s?(?=[0-9])','\1 ','gi'), '(?<=[.;])\s+(?=[^\s])') with ordinality z(x,o)) q
      where q.x ~* '(into (effect|force|operation)|tak(es?|ing) effect|with effect from|effective)'
   loop
     v_sent := v_sent + 1; exit when v_sent > 200;
+    -- No other document named just before, so "it" or a bare "effective DATE" can only mean this one
+    v_alone := prev is null or (regexp_replace(prev,this,'','gi') !~* ('('||noun||'|circular)') and regexp_replace(prev,this,'','gi') !~ '\m[A-Z]{2,}');
     s := left(s,2000); rest := s; pre := ''; v_doc := false; v_flag := false; v_seen := false; v_left := ''; source_text := left(s,600);
     for i in 1..10 loop
       v_at := regexp_instr(rest,hits,1,1,0,'i'); exit when v_at = 0;
@@ -68,25 +71,27 @@ begin
         v_seen := true;                                   -- plainly another or an older document: ignore
       elsif dt is not null and dt between date '1950-01-01' and (current_date + interval '15 years')::date then
         if gap ~* '^effective date' then
-          v_ok := pre ~* (lead||'(?:the\s+)?$') and gap ~* ('^effective date\s*(?:of\s+'||this||'\s*)?(?:is|shall be|will be)?[ :–-]*(?:on\s+)?$');
+          v_ok := pre ~* (lead||'(?:the\s+)?$') and gap ~* ('^effective date\s*(?:of\s+'||this||'\s*)?(?:is|shall be|will be)?[ :–-]*(?:on\s+)?$') and (v_alone or gap ~* this);
         elsif gap ~* plain then
-          v_ok := (pre ~* (lead||'(?:(?:subject to|save as|except as|unless)\s[^,;]{1,150},\s*)?(?:the\s+(?:rest|remainder|remaining \w+|other \w+)\s+of\s+)?'||this||'(?:\s*,?\s*(?:except|excluding|other than|save for|with the exception of)\s[^;]{1,250})?,?'||verb) and pre !~* ('\m(?:which|that)'||verb))
-               or pre ~* (lead||this||'\s+(?:supersedes?|replaces?|revokes?|repeals?)\s[^;]*\mand\s+(?:it\s+)?(?:(?:shall|will|is to)\s+)?(?:comes?|is|be|becomes?)?\s*$')
-               or (pre ~* (lead||'it'||verb) and coalesce(prev,'') ~* (lead||this))
-               or (gap ~* '^effective' and pre ~* (lead||'(?:(?:issued?|date of issue|issuance date|issue date)[ :–-]*(?:on|date)?[ :–-]*'||d||'\W*)?$') and rest ~* '^\W*($|issued|applicable)')
-               or (pre ~* (lead||'$') and rest ~* ('^\W*'||this));
+          v_ok := (pre ~* (lead||'(?:(?:subject to|save as|save for|except(?: for| as)?|other than|with the exception of|unless)\s[^;]{1,250},\s*)?(?:the\s+(?:rest|remainder|remaining \w+|other \w+)\s+of\s+)?'||this||'(?:\s*,?\s*(?:except|excluding|other than|save for|with the exception of)\s[^;]{1,250})?,?'||verb) and pre !~* ('\m(?:which|that)'||verb))
+               or pre ~* (lead||this||'\s+(?:supersedes?|replaces?|revokes?|repeals?)\s[^;]*\mand\s+(?:it\s+)?'||case when gap ~* '^takes? effect' then '(?:(?:shall|will)\s+)?$' else '(?:(?:shall|will|is to)\s+)?(?:comes?|is|be|becomes?)\s*$' end)
+               or (pre ~* (lead||'it'||verb) and v_alone and coalesce(prev,'') ~* (lead||this))
+               or (gap ~* '^effective' and v_alone and s !~ ';$' and coalesce(prev,'') !~ ';$' and pre ~* (lead||'(?:(?:issued?|date of issue|issuance date|issue date)[ :–-]*(?:on|date)?[ :–-]*'||d||'\W*)?$') and rest ~* '^\W*($|issued|applicable)')
+               or (pre ~* (lead||'$') and rest ~* ('^\W*'||this||'\s+(?:(?:shall|will)\s+)?(?:appl(?:y|ies)|comes?\s+into|takes?\s+effect|(?:is|be)\s+(?:applicable|effective))\M'));
           if not v_ok then
-            if seg ~* ('('||para||')(?:\s+(?:of|in|under|to)\s+'||this||')?(?:\s*,?\s+(?:which|that))?'||verb) then v_ok := true; v_ref := regexp_substr(seg,para,1,greatest(1,regexp_count(seg,para,1,'i')),'i');
+            if seg ~* ('('||para||')(?:\s+(?:of|in|under|to)\s+'||this||')?\s*,?\s+(?:which|that)'||verb)
+               or seg ~* (lead||'(?:(?:and|but)\s+)?(?:the\s+)?(?:(?:requirements?|provisions?|obligations?|standards?)\s+(?:in|under|of)\s+)?(?:the\s+)?'||para||'(?:\s+(?:of|in|under|to)\s+'||this||')?'||verb) then v_ok := true; v_ref := regexp_substr(seg,para,1,greatest(1,regexp_count(seg,para,1,'i')),'i');
             elsif pre ~* (lead||own||verb) then v_ok := true; v_ref := initcap(split_part(regexp_substr(pre,own,1,1,'i'),' ',1))||' '||lower(split_part(regexp_substr(pre,own,1,1,'i'),' ',2)); end if;
           end if;
         end if;
         if v_ok then
           v_seen := true; kind := case when v_ref is null then 'effective' else 'paragraph_effective' end; paragraph_ref := v_ref; date_value := dt; return next;
-          if v_ref is null then v_doc := true; v_left := ''; end if;
+          if v_ref is null then v_doc := true; v_left := '';
+            v_flag := v_flag or (rest !~* ending and gap !~* '^with effect' and not (gap ~* '^effective' and rest ~* '^\W*(issued|applicable)\s')) or rest ~* '(whichever|such (later|earlier|other)|gazett)'; end if;
         end if;
       end if;
       if not v_ok and not v_seen then   -- about this document or a numbered part, but not in a wording that is certain
-        v_flag := v_flag or (pre||gap) ~* this or ((pre||gap) ~* ('(?:'||para||'|\m'||own||')') and (pre||gap) !~* (para||'\s+(?:of|in|under)\s+(?:the|that)\s')) or (gap ~* '^effective date' and gap !~* '^effective date\s+(of|for)\s');
+        v_flag := v_flag or (pre||gap) ~* this or ((pre||gap) ~* ('(?:'||para||'|\m'||own||')') and (pre||gap) !~* (para||'\s+(?:of|in|under)\s+(?:the|that)\s')) or (gap ~* '^effective date' and gap !~* '^effective date\s+(of|for)\s') or (pre ~* (lead||'it'||verb) and coalesce(prev,'') ~* (lead||this));
       end if;
       if not v_ok then v_seen := false; end if;
       pre := pre||hit;

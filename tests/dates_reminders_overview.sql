@@ -61,7 +61,7 @@ do $$ declare r record; g text; begin  -- 1. Which sentences count
     ('In this document, references to RMiT mean the policy document effective 1 June 2023.',null), ('This policy document does not come into effect on 1 January 2026 but on 1 March 2026.','unclear'),
     ('This policy document comes into effect on 1 January 2026 for banks; 1 July 2026 for insurers.','effective=2026-01-01;unclear'), ('This paragraph comes into effect on 1 July 2026.','paragraph_effective[This paragraph]=2026-07-01'),
     ('With effect from 1 January 2026, this policy document shall apply to all banks.','effective=2026-01-01'), ('With effect from 1 January 2026, financial institutions must report monthly.',null),
-    ('This policy document replaces the 2016 policy. It comes into effect on 1 Jan. 2026.','effective=2026-01-01'), ('The effective date of the Companies Act is 31 January 2017.',null),
+    ('This policy document replaces the 2016 policy. It comes into effect on 1 Jan. 2026.','unclear'), ('This policy document sets out minimum requirements. It comes into effect on 1 Jan. 2026.','effective=2026-01-01'), ('The effective date of the Companies Act is 31 January 2017.',null),
     ('This policy document must be read with the policy on Outsourcing which comes into effect on 1 March 2026.',null), ('This policy document is effective in ensuring good conduct.',null),
     ('Sections 5 and 6 shall come into operation on 1 July 2026; the rest of this policy document comes into effect on 1 January 2026.','effective=2026-01-01;paragraph_effective[Sections 5 and 6]=2026-07-01'),
     ('This policy document except paragraph 10.2 comes into effect on 1 April 2026.','effective=2026-04-01'),
@@ -75,6 +75,14 @@ do $$ declare r record; g text; begin  -- 1. Which sentences count
     ('This policy document comes into effect on 1 January 2026, except for insurers where it applies from 1 July 2026.','effective=2026-01-01;unclear'), ('Section 5 of the Companies Act comes into effect on 1 January 2026.',null),
     ('This policy document, with the exception of paragraph 9.48 which comes into effect on 19 December 2025, comes into effect on 1 January 2024.','effective=2024-01-01;paragraph_effective[paragraph 9.48]=2025-12-19'),
     ('This policy document came into effect on 1 January 2020.','unclear'), ('This policy document amends the guidelines that came into effect on 1 January 2020.',null),
+    -- added after the third review
+    ('With effect from 1 March 2027, this policy document is withdrawn.',null), ('With effect from 1 March 2027, this policy document is no longer applicable.',null),
+    ('This policy document supersedes the Outsourcing policy document issued in 2016 and effective 3 March 2016.','unclear'), ('This policy document supersedes the 2016 guidelines and takes effect on 1 January 2026.','effective=2026-01-01'),
+    ('Related documents: (a) Guidelines on Data; effective 3 March 2013; (b) Circular on Fees; effective date 4 April 2014;','unclear'), ('This policy document refers to the FSA. It comes into force on 30 June 2013.','unclear'),
+    ('This policy document comes into effect on 1 January 2026 or upon gazettement, whichever is later.','effective=2026-01-01;unclear'), ('This policy document comes into effect on 1 January 2026 or such later date as the Bank may specify.','effective=2026-01-01;unclear'),
+    ('This policy document comes into effect on 1 January 2026 only for licensed banks.','effective=2026-01-01;unclear'), ('This policy document comes into effect on 1 January 2026 and supersedes the 2016 guidelines, or upon gazettement.','effective=2026-01-01;unclear'),
+    ('An approval granted under paragraph 8.2 takes effect on 1 January 2026.','unclear'), ('The Payment Systems Regulations 2015 come into operation on 1 January 2015.',null),
+    ('Except for paragraph 10.2, which comes into effect on 1 July 2026, this policy document comes into effect on 1 January 2026.','effective=2026-01-01;paragraph_effective[paragraph 10.2]=2026-07-01'),
     ('The Act was amended. It comes into effect on 1 January 2026.',null), ('A bank must ensure that this policy document takes effect on 1 June 2026 in its branches.','unclear'), ('The requirement in paragraph 9.48 on testing comes into effect on 1 January 2026.','unclear'),
     ('These Operational Risk Guidelines shall take effect on 1 June 2026.','effective=2026-06-01'), ('This policy document applies with effect from 1 June 2026.','effective=2026-06-01'),
     ('This policy document comes into effect on 1 January 1900.','unclear'), (null,null)) v(t,w) loop
