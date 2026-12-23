@@ -5,7 +5,6 @@ import RegulatoryLibrary, {type RegulatoryWorkspace} from './components/Regulato
 import GapAssessment, {type GapWorkspace} from './components/GapAssessment';
 import {AppBar,Dock,type FrameProps} from './components/Frame';
 import './dashboard.css';
-import type {DashboardProps} from './types';
 import type {PageContext} from './components/Workflow/lib';
 import Remediation from './components/Workflow/Remediation';
 import Cet from './components/Workflow/Cet';
@@ -14,17 +13,12 @@ import Reports from './components/Workflow/Reports';
 import Audit from './components/Workflow/Audit';
 import Reminders from './components/Workflow/Reminders';
 import Setup from './components/Workflow/Setup';
-import Overview from './components/Workflow/Overview';
 
 // A single self-contained browser bundle. React takes over the Dashboard,
 // app bar and dock. Legacy pages continue to mount into #view until their PRs.
 let root:Root|null=null,element:HTMLElement|null=null;
 let headerRoot:Root|null=null,headerElement:HTMLElement|null=null;
 let dockRoot:Root|null=null,dockElement:HTMLElement|null=null;
-export function mount(node:HTMLElement,props:DashboardProps&{workflow?:PageContext}):void {
- if(element!==node){root?.unmount();root=createRoot(node);element=node}
- root!.render(<React.StrictMode><Dashboard {...props} overview={props.workflow&&<Overview ctx={props.workflow}/>}/></React.StrictMode>);
-}
 export function unmount():void {root?.unmount();root=null;element=null}
 export function mountFrame(header:HTMLElement,dock:HTMLElement,props:FrameProps):void{
  if(headerElement!==header){headerRoot?.unmount();headerRoot=createRoot(header);headerElement=header}
@@ -34,7 +28,7 @@ export function mountFrame(header:HTMLElement,dock:HTMLElement,props:FrameProps)
 }
 export function unmountFrame():void{headerRoot?.unmount();dockRoot?.unmount();headerRoot=null;dockRoot=null;headerElement=null;dockElement=null}
 
-const PAGES:Record<string,React.ComponentType<{ctx:PageContext;start?:string}>>={remediation:Remediation,cet:Cet,issues:Issues,reports:Reports,audit:Audit,reminders:Reminders,setup:Setup,users:Setup};
+const PAGES:Record<string,React.ComponentType<{ctx:PageContext;start?:string}>>={home:Dashboard,remediation:Remediation,cet:Cet,issues:Issues,reports:Reports,audit:Audit,reminders:Reminders,setup:Setup,users:Setup};
 /** Pages that load their own data. Returns false when the page is not one of them. */
 export function mountPage(node:HTMLElement,page:string,ctx:PageContext):boolean{
  const Page=PAGES[page];if(!Page)return false;

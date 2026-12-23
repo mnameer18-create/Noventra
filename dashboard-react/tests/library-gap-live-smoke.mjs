@@ -43,7 +43,7 @@ try{
        else if(name==='review_gap_finding_v2'){findings[0]={...findings[0],status:'confirmed',outcome:args.p_outcome,reviewer_comment:args.p_rationale};data={ok:true}}
        else if(name==='create_remediation_from_gap_v1'){remediation.actions.push({action_id:'created1',action_title:args.p_action_title,status:'open',owner_business_unit:'IT Operations',priority:args.p_priority,due_date:args.p_due_date});findings[0]={...findings[0],remediation_action_id:'created1'};data={ok:true,action_id:'created1'}}
        else if(name==='get_remediation_workflow_v1')data={counts:{open:remediation.actions.length},actions:remediation.actions.map(a=>({action_id:a.action_id,title:a.action_title,description:'',severity:a.priority,status:a.status,business_unit:a.owner_business_unit,due_date:a.due_date,effective_due_date:a.due_date,days_overdue:0,submissions:[],extensions:[],old_evidence:[],available_actions:[]}))};
-       else if(name==='get_phase9_dashboard_v1')data={metrics:{regulatory_total:2,gap_total:1,actions_open:remediation.actions.length},trend:[],catalog:[],items:[]};
+       else if(name==='get_dashboard_records_v1')data={as_of:'2026-12-23T12:00:00Z',today:'2026-12-23',scope:'all',regulator:'BNM',units:[],documents:[],items:[],tests:[],issues:[],submissions:[],escalation:{hod:1,head:15},layouts:[]};
        else if(name==='get_secure_upload_context_v1')data={regulatory_documents:[],remediation_actions:[]};
        else if(name==='get_phase10_intelligence_history_v1')data=[];
        else if(name==='get_phase8_builder_workspace_v1')data={};
@@ -54,7 +54,7 @@ try{
   });
   await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
   await page.goto('http://127.0.0.1:5186/index.html',{waitUntil:'domcontentloaded'});
-  await page.locator('.nv-dashboard h1').waitFor({timeout:15000});
+  await page.locator('.nv-dash h1').waitFor({timeout:15000});
   await page.locator('#dock').getByRole('button',{name:/Library/}).click();
   await page.getByRole('heading',{name:'Policy documents'}).waitFor({timeout:10000});
   const docList=page.locator('.nv-library .nv-split-side');

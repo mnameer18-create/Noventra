@@ -42,9 +42,9 @@ test('API adapter rejects arbitrary RPC and preserves backend errors',async()=>{
 test('mock adapter explicitly marks synthetic records',async()=>{
   const w={};vm.runInNewContext(apiScript,{window:w});
   const api=w.NoventraAPI.create({rpc:()=>{throw Error('must not call real service')}},{
-    mockEnabled:true,mocks:{get_phase9_dashboard_v1:{title:'Synthetic example'}}
+    mockEnabled:true,mocks:{get_dashboard_records_v1:{title:'Synthetic example'}}
   });
-  const result=await api.rpc('get_phase9_dashboard_v1');
+  const result=await api.rpc('get_dashboard_records_v1');
   assert.equal(result.data.__sample_data,true);
   assert.equal(result.sampleData,true);
 });

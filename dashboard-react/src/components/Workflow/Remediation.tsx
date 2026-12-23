@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react';
 import {ClauseTag} from '../Shared';
-import {Due,Facts,FileRow,FormSheet,Gate,History,Returned,PageHead,Queue,SearchBox,StatusPill,States,Steps,Tiles,day,severityTone,stepsFrom,today,useLoad,useToast,words,type FileRef,type FormSpec,type PageContext,type TrailEntry} from './lib';
+import {Due,Facts,FileRow,FormSheet,Gate,History,Returned,PageHead,Queue,SearchBox,StatusPill,States,Steps,Tiles,day,severityTone,stepsFrom,today,takeFocus,useLoad,useToast,words,type FileRef,type FormSpec,type PageContext,type TrailEntry} from './lib';
 
 type Submission={submission_id:string;round:number;response_type:string;note?:string;stage:string;submitted_at:string;file?:FileRef;trail:TrailEntry[]};
 type Extension={extension_id:string;current_due_date:string;requested_due_date:string;reason:string;status:string;stage:string;past_effective_date?:boolean|null;pd_effective_date?:string|null;trail:TrailEntry[]};
@@ -12,7 +12,7 @@ const test:Record<string,(a:Action)=>boolean>={all:()=>true,mine:a=>a.available_
 function warning(x:{past_effective_date?:boolean|null;pd_effective_date?:string|null}){return x.past_effective_date?'Warning: the new date is after the policy document takes effect ('+day(x.pd_effective_date)+').':x.past_effective_date==null?'The policy document’s effective date is not recorded.':''}
 
 export default function Remediation({ctx}:{ctx:PageContext}){
- const load=useLoad<Data>(ctx,'get_remediation_workflow_v1');const [filter,setFilter]=useState('all'),[q,setQ]=useState(''),[sel,setSel]=useState(''),[form,setForm]=useState<FormSpec|null>(null);const toast=useToast();
+ const [landed]=useState(takeFocus);const load=useLoad<Data>(ctx,'get_remediation_workflow_v1');const [filter,setFilter]=useState('all'),[q,setQ]=useState(''),[sel,setSel]=useState(landed),[form,setForm]=useState<FormSpec|null>(null);const toast=useToast();
  const items=useMemo(()=>(load.data?.actions||[]).filter(test[filter]||test.all).filter(a=>!q||[a.title,a.business_unit,a.document_title,a.clause_number].join(' ').toLowerCase().includes(q.toLowerCase())),[load.data,filter,q]);
  const a=items.find(x=>x.action_id===sel)||items[0];const c=load.data?.counts||{};
  return <div className="nv-wf"><PageHead eyebrow="Remediation" title="Remediation & Evidence" text="The BU owner responds, the HOD checks, Compliance decides. Every step and comment is recorded."/>

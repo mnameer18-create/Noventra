@@ -7,7 +7,7 @@ export type TrailEntry={step:string;decision:string;comment?:string|null;by?:str
 export interface PageContext{
  role:string|null;permissions:string[];email:string;committees:string[];
  call:<T>(name:string,args?:Record<string,unknown>)=>Promise<T>;
- uploadPdf:(file:File,folder?:'evidence'|'regulatory')=>Promise<{storage_path:string;file_name:string}>;
+ uploadPdf:(file:File,folder?:'evidence'|'regulatory'|'internal')=>Promise<{storage_path:string;file_name:string}>;
  openFile:(path:string)=>Promise<void>;
  go:(page:string)=>void;canPage:(page:string)=>boolean;reloadAccess:()=>Promise<void>;invite?:(email:string)=>Promise<string>;
 }
@@ -25,6 +25,9 @@ export function errorText(e:unknown){const m=e instanceof Error?e.message:String
  if(/could not find the function|schema cache|not allowed by Noventra/i.test(m))return 'This part of Noventra is not switched on in this environment yet.';
  if(/statement timeout|canceling statement/i.test(m))return 'This took too long. Please try again.';
  if(/jwt|authentication required/i.test(m))return 'Your session has ended. Please sign in again.';return m}
+
+/** Lets one page open a certain record on the next page. */
+let focus='';export const setFocus=(id:string)=>{focus=id};export const takeFocus=()=>{const id=focus;focus='';return id};
 
 export function useLoad<T>(ctx:PageContext,name:string,args?:Record<string,unknown>){
  const [data,setData]=useState<T|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);const seq=useRef(0);const key=JSON.stringify(args||{});
