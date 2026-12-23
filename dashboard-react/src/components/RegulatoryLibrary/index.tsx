@@ -29,7 +29,7 @@ export default function RegulatoryLibrary({workspace,error,permissions,onSelect,
    {allowed('regulatory_upload')&&<button className="nv-btn nv-btn--primary" type="button" onClick={onUpload}>Add Policy Document</button>}
  </div>
  {(error||loadError)&&<States state="error" title="Unable to load the Regulatory Library" detail={loadError||error} onRetry={async()=>{setLoadError('');await onRetry()}}/>}
- <div className="nv-split nv-library-layout">
+ {!error&&<div className="nv-split nv-library-layout">
   <GlassCard compact className="nv-split-side" title="Policy documents">
    <div className="nv-card-head"><h2 className="text-headline">Documents</h2><StatusPill label={docs.length+' shown'}/></div>
    {!docs.length?<States state={workspace.documents?.length?'filtered-empty':'empty'} title={workspace.documents?.length?'No matching documents':'No documents yet'} detail={workspace.documents?.length?'Clear the document search to see all documents.':'Upload a policy document to start the library.'} onRetry={workspace.documents?.length?()=>{setSearch('');setClauseSearch('');setClassification('');setReviewFilter('')}:undefined}/>:
@@ -40,11 +40,11 @@ export default function RegulatoryLibrary({workspace,error,permissions,onSelect,
    <div className="nv-card-head"><div><div className="text-eyebrow">Selected document</div><h2 className="text-headline">{active.title}</h2><p className="nv-muted">{active.document_code||'Document code not recorded'}</p></div><StatusPill label={words(active.ingestion_status||active.status)} tone="info"/></div>
    <dl className="nv-library-date"><dt>Effective date</dt><dd>{myDate(active.effective_date)}</dd></dl>
    {loadingDocument&&<States state="loading" title="Document clauses"/>}
-   {!loadingDocument&&!(error||loadError)&&!rows.length?<States state="filtered-empty" title="No matching clauses" detail="No clauses match these filters, or this document has no extracted clauses." onRetry={()=>{setClauseSearch('');setClassification('');setReviewFilter('')}}/>:
+   {!loadingDocument&&!(error||loadError)&&!rows.length?<States state="filtered-empty" title="No matching clauses" detail="No clauses match these filters, or this document has no extracted clauses." onRetry={()=>{setSearch('');setClauseSearch('');setClassification('');setReviewFilter('')}}/>:
    !loadingDocument&&!(error||loadError)?<div className="nv-stack">{rows.map(c=><article className="nv-pane" key={c.id}><div className="nv-card-head"><div className="nv-row"><strong>Clause {c.clause_number||'Not numbered'}</strong><ClauseTag classification={c.classification}/><StatusPill label={words(c.review_status)} tone={c.review_status==='confirmed'?'success':c.review_status==='rejected'?'danger':'warning'}/></div>{allowed('clause_review')&&<button className="nv-btn nv-btn--ghost" type="button" onClick={()=>open(c)}>Review clause</button>}</div><p className="nv-muted">{c.section_title||c.clause_title||'Section not recorded'} · Page {c.page_start??'not recorded'}{c.page_end!=null&&c.page_end!==c.page_start?'–'+c.page_end:''}</p><p className="nv-library-requirement">{c.requirement_text||'Source requirement text not yet extracted'}</p>{c.guidance_text&&<p className="nv-library-requirement"><strong>Guidance:</strong> {c.guidance_text}</p>}<p className="nv-muted">Applicability: {words(c.applicability_status)}</p>{c.applicability_rationale&&<p className="nv-muted">Reason: {c.applicability_rationale}</p>}</article>)}</div>:null}
    </>}
   </GlassCard>
- </div>
+ </div>}
  {review&&<Sheet title={'Review clause '+(review.clause_number||'')} onClose={()=>setReview(null)} footer={<div className="nv-row"><button className="nv-btn nv-btn--ghost" type="button" onClick={()=>setReview(null)}>Cancel</button><button className="nv-btn nv-btn--primary" disabled={busy} type="button" onClick={save}>{busy?'Saving…':'Save decision'}</button></div>}>
  <p className="nv-library-requirement">{review.requirement_text||'Source text unavailable'}</p>
  <Select label="Review decision" value={decision} onChange={setDecision} options={[{value:'confirmed',label:'Confirm'},{value:'rejected',label:'Reject'}]}/>
