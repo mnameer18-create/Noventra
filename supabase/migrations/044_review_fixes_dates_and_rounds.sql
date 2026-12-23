@@ -31,61 +31,74 @@ begin
   return make_date(n[3]::int,array_position(array['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],n[2]),n[1]::int);
 exception when others then return null; end $$;
 
--- Effective dates stated in one text, sentence by sentence.
---   effective: the document's own date. paragraph_effective: one paragraph's or part's date.
---   unclear: the sentence is about this document's effective date, but no certain date could be read.
+-- Effective dates stated in one text, sentence by sentence. Only plain, known wordings are accepted; a wrong date is worse than no date.
+--   effective: "this document [shall] come into effect on DATE" and a few listed forms. paragraph_effective: the same for a numbered part.
+--   unclear: the sentence is about this document's effective date, but in any other wording. A person decides.
 create or replace function public.extract_effective_dates(p_text text)
 returns table(kind text, paragraph_ref text, date_value date, source_text text)
 language plpgsql stable set search_path = '' as $$
 declare
   m constant text := '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
   d constant text := '(?:[0-9]{1,2}(?:st|nd|rd|th)? (?:day of )?'||m||',? [0-9]{4}|'||m||' [0-9]{1,2}(?:st|nd|rd|th)?,? [0-9]{4}|[0-9]{1,2} ?[./-] ?[0-9]{1,2} ?[./-] ?[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2})(?![0-9])';
-  verb constant text := '(?:into (?:effect|force|operation)|takes? effect|taking effect|with effect from|effective date)';
-  p constant text := '(?:'||verb||'[^;0-9]{0,90}?|\meffective[ :–-]*(?:is|from|on|as of|as from|starting)?[ :–-]*)(?:'||d||')';
+  hits constant text := '(?:\m(?:into (?:effect|force|operation)|takes? effect|taking effect|with effect from|effective date)\M[^;0-9]{0,90}?|\meffective[ :–-]*(?:is|from|on|as of|as from|starting)?[ :–-]*)(?:'||d||')';
   noun constant text := '(?:policy document|exposure draft|guidelines?|guidance|circular|notice|standards?|regulations?|rules|code|framework|directive|document|policy|act)\M';
-  this constant text := '\m(?:th(?:is|ese)\s+(?:\w+\s+){0,3}|the\s+(?:revised|updated|new|amended)\s+)'||noun;
+  this constant text := '\m(?:th(?:is|ese)\s+(?:(?!(?:of|to|in|on|for|and|or|by|with|under)\M)\w+\s+){0,3}|the\s+(?:revised|updated|new|amended)\s+|the\s+(?=(?:policy document|guidelines|circular|notice|document)\M))'||noun;
   num constant text := '(?:[0-9][0-9A-Z.()]*|[A-Z]\M(?:\.?[0-9][0-9.]*)?|[IVX]+\M)';
-  para constant text := '\m(?:paragraphs?|sections?|chapters?|parts?|appendix|appendices|annex(?:es)?|schedules?)\s+'||num||'(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+to\s+|\s*[-–]\s*)'||num||')*';
-  s text; rest text; seg text; hit text; gap text; whole text; dt date; found boolean; first_hit boolean; v_ref text; v_at int; v_sent int := 0;
+  para constant text := '\m(?:paragraphs?|paras?|clauses?|sections?|chapters?|parts?|rules?|regulations?|items?|appendix|appendices|annex(?:es)?|schedules?)\s+'||num||'(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+to\s+|\s*[-–]\s*)'||num||')*';
+  own constant text := 'this (?:paragraph|section|part|chapter|appendix|clause)\M';
+  lead constant text := '^\W*(?:[0-9]+(?:\.[0-9]+)*[.)]?\s+|\([a-z0-9]{1,4}\)\s*)*';
+  verb constant text := '\s+(?:(?:shall|will|is to|are to)\s+)?(?:comes?|is|are|be|becomes?|apply|applies)?\s*$';
+  plain constant text := '^(?:into (?:effect|force|operation)|takes? effect|with effect from|effective)[ :–-]*(?:(?:on|from|as of|as from|starting(?: from)?|with effect from)[ :–-]*)?(?:the )?$';
+  s text; prev text; rest text; pre text; seg text; hit text; gap text; dt date; v_ref text; v_ok boolean; v_doc boolean; v_flag boolean; v_seen boolean; v_left text; v_at int; v_sent int := 0;
 begin
-  for s in select trim(x) from regexp_split_to_table(
-        regexp_replace(regexp_replace(left(coalesce(p_text,''),2000000),'\s+',' ','g'),'\m(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.','\1','gi'), '(?<=[.;])\s+(?=[^\s])') x
-     where x ~* '(into (effect|force|operation)|tak(es?|ing) effect|with effect from|effective)'
+  for s, prev in select q.x, q.b from (select trim(z.x) x, lag(trim(z.x)) over (order by z.o) b from regexp_split_to_table(
+        regexp_replace(regexp_replace(regexp_replace(left(coalesce(p_text,''),500000),'\s+',' ','g'),'\m(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.','\1','gi'),'\m(paras?|regs?|secs?|no|app|cl|ch)\.\s?(?=[0-9])','\1 ','gi'), '(?<=[.;])\s+(?=[^\s])') with ordinality z(x,o)) q
+     where q.x ~* '(into (effect|force|operation)|tak(es?|ing) effect|with effect from|effective)'
   loop
     v_sent := v_sent + 1; exit when v_sent > 200;
-    s := left(s,2000); rest := s; found := false; first_hit := true;
+    s := left(s,2000); rest := s; pre := ''; v_doc := false; v_flag := false; v_seen := false; v_left := ''; source_text := left(s,600);
     for i in 1..10 loop
-      v_at := regexp_instr(rest,p,1,1,0,'i'); exit when v_at = 0;
-      hit := regexp_substr(rest,p,1,1,'i'); seg := left(rest,v_at-1); rest := substr(rest,v_at+length(hit));
-      gap := regexp_replace(hit,d||'$','','i'); dt := public.parse_written_date(regexp_substr(hit,d||'$',1,1,'i')); whole := seg||gap; v_ref := null;
-      -- Another or an older document, or a definition: ignore
-      if seg ~* '\m(came|had come|took)\s*$' or whole ~* '\m(references? to|refers? to|means?|defined as|known as)\M' then found := true; first_hit := false; continue; end if;
-      if whole ~* '(supersed|repeal|replac|revok)' and seg !~* '(supersed|repeal|replac|revok).*\mand\s+(it\s+)?((shall|will|is to)\s+)?(comes?|is|be|becomes?)?\s*$' then found := true; first_hit := false; continue; end if;
-      -- "... read with the policy on X which comes into effect on ...": that other document
-      if seg ~* '\m(which|that)\s+(?:(?:shall|will)\s+)?(?:comes?|is|are)?\s*$' and seg !~* ('(?:'||this||'|'||para||')\s*,?\s*(?:which|that)\s+(?:(?:shall|will)\s+)?(?:comes?|is|are)?\s*$') then found := true; first_hit := false; continue; end if;
-      -- "does not come into effect on ...", an impossible date, or an unlikely year: a person decides
-      if whole ~* '\mnot\s+(\w+\s+){0,5}$' or dt is null or dt not between date '1950-01-01' and (current_date + interval '15 years')::date then
-        if whole ~* this then exit; end if; first_hit := false; continue; end if;
-      if seg ~* ('('||para||')(?:\s+(?:of|in|under|to)\s+(?:'||this||'|the\s+'||noun||'))?(?:\s*,?\s+(?:which|that))?\s+(?:(?:shall|will|is to|are to)\s+)?(?:comes?|is|are|be|becomes?)?\s*$')
-         and not (first_hit and seg ~* (this||'.*\m(?:except|excluding|other than|save for|subject to)\M') and seg !~* '\m(which|that)\s+(?:(?:shall|will)\s+)?(?:comes?|takes?|is|are)?\s*$') then
-        v_ref := regexp_substr(seg,para,1,greatest(1,regexp_count(seg,para,1,'i')),'i');
-      elsif whole ~* '\mthis (paragraph|section|part|chapter|appendix)\M' and whole !~* this then v_ref := initcap(left(regexp_substr(whole,'this (paragraph|section|part|chapter|appendix)',1,1,'i'),1))||lower(substr(regexp_substr(whole,'this (paragraph|section|part|chapter|appendix)',1,1,'i'),2));
-      elsif whole ~* this then null;
-      elsif seg ~* para then v_ref := regexp_substr(seg,para,1,greatest(1,regexp_count(seg,para,1,'i')),'i');
-      elsif gap ~* 'effective date' and seg ~* '^\W*(?:[0-9.() ]+)?(?:the\s+)?$' and gap !~* 'effective date\s+(of|for)\s' then null;
-      elsif seg ~* ('^\W*(?:[0-9.()]+\s*)?(?:the\s+'||noun||'|it)\s+(?:(?:shall|will)\s+)?\w*\s*$') then null;
-      elsif gap ~* '^effective' and seg ~* ('^\W*[0-9.() ]*(?:(?:issued?|date of issue|issuance date|issue date)[ :–-]*(?:on|date)?[ :–-]*'||d||'\W*)?$') and rest ~* '^\W*($|issued|applicable)' then null;
-      elsif gap ~* '^(with effect from|effective)' and seg ~* '^\W*[0-9.() ]*$' and rest ~* ('^\W*'||this) then null;
-      else first_hit := false; continue;   -- about something else
+      v_at := regexp_instr(rest,hits,1,1,0,'i'); exit when v_at = 0;
+      hit := regexp_substr(rest,hits,1,1,'i'); seg := left(rest,v_at-1); rest := substr(rest,v_at+length(hit)); pre := pre||seg;
+      gap := regexp_replace(hit,d||'$','','i'); dt := public.parse_written_date(regexp_substr(hit,d||'$',1,1,'i')); v_ref := null; v_ok := false;
+      if v_doc then v_left := v_left||' '||seg; end if;
+      if (seg ~* '\m(came|had come|took)\s*$' and pre !~* (lead||this||'\s+came\s*$')) or pre ~* '\m(references? to|refers? to|means?|defined as|known as)\M'
+         or (seg ~* '(supersed|repeal|replac|revok)' and seg !~* '\mand\s+(it\s+)?((shall|will|is to)\s+)?(comes?|is|be|becomes?)?\s*$')
+         or (seg ~* ('\m(which|that)'||verb) and seg !~* ('(?:'||this||'|'||para||')\s*,?\s*(?:which|that)'||verb)) then
+        v_seen := true;                                   -- plainly another or an older document: ignore
+      elsif dt is not null and dt between date '1950-01-01' and (current_date + interval '15 years')::date then
+        if gap ~* '^effective date' then
+          v_ok := pre ~* (lead||'(?:the\s+)?$') and gap ~* ('^effective date\s*(?:of\s+'||this||'\s*)?(?:is|shall be|will be)?[ :–-]*(?:on\s+)?$');
+        elsif gap ~* plain then
+          v_ok := (pre ~* (lead||'(?:(?:subject to|save as|except as|unless)\s[^,;]{1,150},\s*)?(?:the\s+(?:rest|remainder|remaining \w+|other \w+)\s+of\s+)?'||this||'(?:\s*,?\s*(?:except|excluding|other than|save for|with the exception of)\s[^;]{1,250})?,?'||verb) and pre !~* ('\m(?:which|that)'||verb))
+               or pre ~* (lead||this||'\s+(?:supersedes?|replaces?|revokes?|repeals?)\s[^;]*\mand\s+(?:it\s+)?(?:(?:shall|will|is to)\s+)?(?:comes?|is|be|becomes?)?\s*$')
+               or (pre ~* (lead||'it'||verb) and coalesce(prev,'') ~* (lead||this))
+               or (gap ~* '^effective' and pre ~* (lead||'(?:(?:issued?|date of issue|issuance date|issue date)[ :–-]*(?:on|date)?[ :–-]*'||d||'\W*)?$') and rest ~* '^\W*($|issued|applicable)')
+               or (pre ~* (lead||'$') and rest ~* ('^\W*'||this));
+          if not v_ok then
+            if seg ~* ('('||para||')(?:\s+(?:of|in|under|to)\s+'||this||')?(?:\s*,?\s+(?:which|that))?'||verb) then v_ok := true; v_ref := regexp_substr(seg,para,1,greatest(1,regexp_count(seg,para,1,'i')),'i');
+            elsif pre ~* (lead||own||verb) then v_ok := true; v_ref := initcap(split_part(regexp_substr(pre,own,1,1,'i'),' ',1))||' '||lower(split_part(regexp_substr(pre,own,1,1,'i'),' ',2)); end if;
+          end if;
+        end if;
+        if v_ok then
+          v_seen := true; kind := case when v_ref is null then 'effective' else 'paragraph_effective' end; paragraph_ref := v_ref; date_value := dt; return next;
+          if v_ref is null then v_doc := true; v_left := ''; end if;
+        end if;
       end if;
-      found := true; first_hit := false;
-      kind := case when v_ref is null then 'effective' else 'paragraph_effective' end; paragraph_ref := v_ref; date_value := dt; source_text := left(s,600); return next;
-      -- "1 January 2026 for banks; ...": the date depends on who you are
-      if v_ref is null and rest ~* '^\s*,?\s*(for|in the case of|in respect of|in relation to)\s' then kind := 'unclear'; paragraph_ref := null; date_value := null; return next; end if;
+      if not v_ok and not v_seen then   -- about this document or a numbered part, but not in a wording that is certain
+        v_flag := v_flag or (pre||gap) ~* this or ((pre||gap) ~* ('(?:'||para||'|\m'||own||')') and (pre||gap) !~* (para||'\s+(?:of|in|under)\s+(?:the|that)\s')) or (gap ~* '^effective date' and gap !~* '^effective date\s+(of|for)\s');
+      end if;
+      if not v_ok then v_seen := false; end if;
+      pre := pre||hit;
     end loop;
-    if not found and s ~* (this||'[^;]{0,120}(comes?\s+into (effect|force|operation)|(be|is|becomes?)\s+effective\s+(from|on|upon|as|immediately))|'||this||'[^;]{0,120}\mtakes? effect|effective date of '||this) then
-      kind := 'unclear'; paragraph_ref := null; date_value := null; source_text := left(s,600); return next;
+    -- A second date for the same document that was not used ("... for banks and 1 July 2026 for insurers"), or a condition on who it applies to
+    if v_doc then
+      v_left := regexp_replace(v_left||' '||rest,'(issued?|dated|published|gazetted|updated|revised|came into (effect|force|operation))( on)?[ :–-]*'||d,'','gi');
+      v_flag := v_flag or v_left ~* d or rest ~* '^\s*,?\s*(for|in the case of|in respect of|in relation to)\s';
+    elsif pre = '' then   -- no date in the sentence, for example "comes into effect upon issuance"
+      v_flag := s ~* (this||'[^;]{0,120}(comes?\s+into (effect|force|operation)|(be|is|becomes?)\s+effective\s+(from|on|upon|as|immediately))|'||this||'[^;]{0,120}\mtakes? effect|effective date of '||this);
     end if;
+    if v_flag then kind := 'unclear'; paragraph_ref := null; date_value := null; return next; end if;
   end loop;
 end $$;
 
@@ -181,6 +194,20 @@ create or replace view public.reminder_subjects with (security_invoker=true) as
      (select count(*) from public.workflow_decisions w where w.entity_type='control_issue' and w.entity_id=i.id and w.decision in ('returned','rejected'))::int
     from public.control_issues i where i.status in ('awaiting_bu','open');
 revoke all on table public.reminder_subjects from public, anon, authenticated, service_role;
+
+create or replace function public.regulatory_clauses_read_dates()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare v uuid;
+begin
+  for v in select distinct document_id from new_rows loop
+    begin perform public.detect_document_dates(v);
+    exception when others or query_canceled then   -- also when it takes too long: reading a date must never stop a document from being saved
+      insert into public.audit_events(actor_type,action,entity_type,entity_id,module_key,metadata)
+      values ('system','document_date_reading_failed','regulatory_document',v::text,'compliance',jsonb_build_object('error',left(sqlerrm,300)));
+    end;
+  end loop;
+  return null;
+end $$;
 
 create or replace function public.evaluate_reminders_v1(p_as_of date, p_types text[])
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -321,6 +348,37 @@ begin
     'processed',v_sent+v_failed+v_cancelled,'errors',v_errors);
 end $$;
 
+create or replace function public.run_reminder_cycle_v1(p_as_of date default current_date, p_dispatch boolean default true)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare e jsonb; d jsonb := '{"sent":0,"failed":0,"cancelled":0,"rerouted":0,"errors":[]}'::jsonb; v_left int := 0; v_failed int; v_superseded int := 0;
+  v_end timestamptz := (p_as_of + time '23:59:59') at time zone 'Asia/Kuala_Lumpur';
+begin
+  e := public.evaluate_reminders_v1(p_as_of, array['remediation_action','cet_test','control_issue']);
+  if p_dispatch then
+    -- After a delivery gap, send only the newest waiting reminder per item and audience, not the backlog.
+    with waiting as (
+      select r.id, row_number() over (partition by r.entity_id, split_part(r.stage,'_',1)
+               order by r.chase_round desc, r.as_of_date desc, array_position(array['owner_pre','owner_due','owner_repeat','hod_pre','hod_overdue','hoc_overdue'], r.stage) desc) n
+        from public.reminders r where r.entity_type in ('remediation_action','cet_test','control_issue') and r.status in ('pending','failed') and r.stage <> 'legacy'
+    ), c as (
+      update public.reminders r set status='cancelled', dedupe_key=null, error_message=null from waiting w where w.id=r.id and w.n>1
+      returning r.id, r.channel, r.recipient_type)
+    insert into public.reminder_delivery_events(reminder_id,event_type,channel,recipient_type,outcome,payload)
+    select id,'cancelled',channel,recipient_type,'cancelled','{"reason":"Replaced by a newer reminder"}' from c;
+    get diagnostics v_superseded = row_count;
+    d := public.dispatch_due_reminders_v1(v_end, 10000);
+    select count(*) into v_left from public.reminders where status='pending' and scheduled_for <= v_end;
+  end if;
+  v_failed := (e->>'failed')::int + (d->>'failed')::int;
+  return jsonb_build_object('ok', v_failed = 0 and v_left = 0, 'as_of', p_as_of,
+    'generated',(e->>'generated')::int,'sent',(d->>'sent')::int,'failed',v_failed,'cancelled',(d->>'cancelled')::int + v_superseded,
+    'rerouted',(d->>'rerouted')::int,'not_dispatched',v_left,'errors',(e->'errors')||(d->'errors'),
+    'upcoming',(select count(*) from public.reminders where as_of_date=p_as_of and reminder_type='upcoming_due'),
+    'due_today',(select count(*) from public.reminders where as_of_date=p_as_of and reminder_type='due_date'),
+    'overdue',(select count(*) from public.reminders where as_of_date=p_as_of and reminder_type in ('overdue_escalation','overdue_repeat')),
+    'management_escalations',(select count(*) from public.reminders where as_of_date=p_as_of and stage='hoc_overdue'));
+end $$;
+
 create or replace function public.get_compliance_overview_v1(p_business_unit_id uuid default null)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare v_today date := public.malaysia_today();
@@ -385,10 +443,15 @@ begin
 end $$;
 
 revoke all on function public.is_test_document(text,text), public.parse_written_date(text), public.extract_effective_dates(text), public.refresh_extension_warnings(uuid,date),
-  public.detect_document_dates(uuid), public.evaluate_reminders_v1(date,text[]), public.dispatch_due_reminders_v1(timestamptz,integer) from public, anon, authenticated, service_role;
+  public.detect_document_dates(uuid), public.evaluate_reminders_v1(date,text[]), public.dispatch_due_reminders_v1(timestamptz,integer),
+  public.run_reminder_cycle_v1(date,boolean), public.regulatory_clauses_read_dates() from public, anon, authenticated, service_role;
 
 -- Read the existing documents again with the new rules.
-update public.regulatory_documents set effective_date_entered=effective_date where effective_date_status='entered' and effective_date_entered is null;
+-- A date typed before 040 is taken back from the first audit entry, in case 040 already replaced it.
+update public.regulatory_documents d set effective_date_entered=q.typed from (
+    select distinct on (entity_id) entity_id, (before_state->>'effective_date')::date typed from public.audit_events
+     where entity_type='regulatory_document' and actor_type='system' and action like 'document_effective_date_%' and before_state->>'status'='not_checked' order by entity_id, id) q
+ where q.entity_id=d.id::text and q.typed is not null and d.effective_date_entered is null;
 select public.detect_document_dates(id) from public.regulatory_documents;
 
 notify pgrst, 'reload schema';

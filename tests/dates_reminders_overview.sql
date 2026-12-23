@@ -65,6 +65,18 @@ do $$ declare r record; g text; begin  -- 1. Which sentences count
     ('This policy document must be read with the policy on Outsourcing which comes into effect on 1 March 2026.',null), ('This policy document is effective in ensuring good conduct.',null),
     ('Sections 5 and 6 shall come into operation on 1 July 2026; the rest of this policy document comes into effect on 1 January 2026.','effective=2026-01-01;paragraph_effective[Sections 5 and 6]=2026-07-01'),
     ('This policy document except paragraph 10.2 comes into effect on 1 April 2026.','effective=2026-04-01'),
+    -- added after the second review: only plain wordings count, the rest is for a person
+    ('Clause 7.3 of this policy document comes into effect on 1 June 2026.','paragraph_effective[Clause 7.3]=2026-06-01'), ('Para. 10.2 of this policy document comes into effect on 1 June 2026.','paragraph_effective[Para 10.2]=2026-06-01'),
+    ('Rule 12 of these Rules comes into effect on 1 June 2026.','paragraph_effective[Rule 12]=2026-06-01'), ('Regulation 7 of these Regulations shall come into operation on 1 June 2026.','paragraph_effective[Regulation 7]=2026-06-01'),
+    ('The amendments to this policy document come into effect on 1 June 2026.','unclear'), ('This policy document must be read with the Outsourcing policy document, effective 1 June 2023.','unclear'),
+    ('This policy document ceases to be effective on 1 June 2026.','unclear'), ('This policy document comes into effect six months from 1 January 2026.','unclear'), ('This policy document is proposed to come into effect on 1 June 2026.','unclear'),
+    ('This policy document comes into effect for licensed banks on 1 January 2026 and for insurers on 1 July 2026.','unclear'), ('Version 1 effective date 1 January 2020 Version 2 effective date 1 January 2026','unclear'),
+    ('This policy document supersedes the Guidelines effective 1 March 2020 and is effective from 1 January 2026.','effective=2026-01-01'), ('This policy document comes into effect on 1 January 2026 and supersedes the Guidelines issued on 5 May 2020.','effective=2026-01-01'),
+    ('This policy document comes into effect on 1 January 2026, except for insurers where it applies from 1 July 2026.','effective=2026-01-01;unclear'), ('Section 5 of the Companies Act comes into effect on 1 January 2026.',null),
+    ('This policy document, with the exception of paragraph 9.48 which comes into effect on 19 December 2025, comes into effect on 1 January 2024.','effective=2024-01-01;paragraph_effective[paragraph 9.48]=2025-12-19'),
+    ('This policy document came into effect on 1 January 2020.','unclear'), ('This policy document amends the guidelines that came into effect on 1 January 2020.',null),
+    ('The Act was amended. It comes into effect on 1 January 2026.',null), ('A bank must ensure that this policy document takes effect on 1 June 2026 in its branches.','unclear'), ('The requirement in paragraph 9.48 on testing comes into effect on 1 January 2026.','unclear'),
+    ('These Operational Risk Guidelines shall take effect on 1 June 2026.','effective=2026-06-01'), ('This policy document applies with effect from 1 June 2026.','effective=2026-06-01'),
     ('This policy document comes into effect on 1 January 1900.','unclear'), (null,null)) v(t,w) loop
     select string_agg(kind||coalesce('['||paragraph_ref||']','')||coalesce('='||date_value,''),';' order by kind) into g from public.extract_effective_dates(r.t);
     perform pg_temp.want('1 '||coalesce(r.t,'null'),g,r.w); end loop; end $$;
@@ -248,6 +260,13 @@ begin; do $$ declare d uuid; a uuid; s uuid; mk uuid; h uuid; hc uuid; i uuid; t
   t := pg_temp.cet('OPS','2027-03-20',mk); perform pg_temp.run('2027-03-20','2027-04-10'); l := pg_temp.log(t);
   insert into public.workflow_decisions(entity_type,entity_id,step,decision,comment,actor_user_id,actor_role) values ('cet_test',t,'compliance','returned','x',hc,'head_compliance'); perform pg_temp.run('2027-04-11','2027-04-11');
   perform pg_temp.want('11 CET',substr(pg_temp.log(t),length(l)+2),'owner_due@-22 hod_overdue@-22');
+  -- an issue rejected by Compliance also starts a round
+  l := pg_temp.log(i); insert into public.workflow_decisions(entity_type,entity_id,step,decision,comment,actor_user_id,actor_role) values ('control_issue',i,'compliance','rejected','x',hc,'head_compliance'); perform pg_temp.run('2027-04-12','2027-04-12');
+  perform pg_temp.want('11 issue rejected',substr(pg_temp.log(i),length(l)+2),'owner_due@-23 hod_overdue@-23');
+  -- queued, returned and run again on the same day: the new round goes out that day
+  a := pg_temp.act(d,'OPS','high','2027-08-01'); perform pg_temp.run('2027-08-01','2027-08-01'); perform public.run_reminder_cycle_v1('2027-08-02',false); s := pg_temp.respond(mk,a);
+  perform pg_temp.call(h,format('public.review_remediation_hod_v1(%L,''returned'',''Again'')',s)); perform public.run_reminder_cycle_v1('2027-08-02');
+  perform pg_temp.want('11 same-day return',(select string_agg(stage,' ' order by stage) from public.reminders where entity_id=a and as_of_date='2027-08-02' and status='sent' and chase_round=1),'hod_overdue owner_due');
   -- a retired control is not chased
   t := pg_temp.cet('OPS','2027-03-20',mk); update public.cet_schedules set status='retired' where id=(select schedule_id from public.cet_tests where id=t); perform pg_temp.run('2027-03-20','2027-03-22'); perform pg_temp.want('11 retired',pg_temp.log(t),'');
 end $$; rollback;
@@ -271,6 +290,12 @@ begin; do $$ declare d uuid; hc uuid; mk uuid; a uuid; b uuid; t uuid; r jsonb; 
   perform pg_temp.want('12 documents',r->>'documents','{"total": 2, "effective_date_not_stated": 1, "effective_date_to_confirm": 1}');
   perform pg_temp.want('12 retirement by unit',(r#>>'{waiting_for,3,cet}')||(pg_temp.call(hc,format('public.get_compliance_overview_v1(%L)',pg_temp.bu('TECH')))#>>'{waiting_for,3,cet}'),'10');
 end $$; rollback;
+
+begin; do $$ declare d uuid; begin  -- 13. A reading that takes too long is stopped; the upload is still saved
+  create or replace function public.extract_effective_dates(p_text text) returns table(kind text, paragraph_ref text, date_value date, source_text text) language plpgsql as 'begin perform pg_sleep(3); end';
+  perform set_config('statement_timeout','400',true); insert into public.regulatory_documents(title,source_org) values ('Slow','Test') returning id into d;
+end $$; savepoint t; insert into public.regulatory_clauses(document_id,clause_number,requirement_text) select id,'1','comes into effect on 1 May 2026' from public.regulatory_documents where title='Slow';
+do $$ begin if (select count(*) from public.regulatory_clauses c join public.regulatory_documents d on d.id=c.document_id where d.title='Slow')<>1 or not exists (select 1 from public.audit_events where action='document_date_reading_failed') then raise exception '13 upload lost or not logged'; end if; end $$; rollback;
 
 do $$ declare f text; begin  -- 8. Internal functions are closed to the browser and the server key
   foreach f in array array['extract_effective_dates(text)','detect_document_dates(uuid)','is_test_document(text,text)','parse_written_date(text)','refresh_extension_warnings(uuid,date)','regulatory_clauses_read_dates()','control_issue_deadline(text,date,timestamptz)','sync_reminder_rules(text)','evaluate_reminders_v1(date,text[])','evaluate_remediation_reminders_v1(date)','run_reminder_cycle_v1(date,boolean)','dispatch_due_reminders_v1(timestamptz,integer)'] loop
