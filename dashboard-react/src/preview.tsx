@@ -89,6 +89,12 @@ function Preview(){
      onCreate={async p=>setGapData(x=>({...x,findings:x.findings.map(f=>f.id===p.p_finding_id?{...f,remediation_action_id:'sample-action'}:f)}))}
      onInternalUpload={()=>setNotice('Sample data: internal document upload is available only in the signed-in application.')}
      onRetry={async()=>{}}/>}
+   {page==='gap'&&<section className="nv-glass" aria-label="Future review fields"><div className="nv-card-head"><h2 className="text-headline">Additional review concepts</h2><span className="nv-sample">Sample data</span></div>
+      <p className="nv-muted">Design concepts only. Not available in the signed-in application.</p>
+      <dl className="nv-library-date"><dt>AI-suggested Business Unit</dt><dd>IT Operations</dd><dt>Accountable senior officer</dt><dd>Senior Officer (sample)</dd><dt>BNM submission record</dt><dd>Submission recorded (sample)</dd></dl>
+      <p>Highlighted comparison concept: <strong>access controls</strong> appear in the regulatory text and the internal document.</p>
+      <p className="nv-muted">Future PDF navigation: open the cited source document at page 22.</p>
+     </section>}
    {page==='home'?<>
      <Dashboard data={data} permissions={permissionList} relationships={[]} roleLabel="Head of Compliance" previewMode businessUnits={[{name:'IT Operations'},{name:'Cards & Payments'}]} regulatoryDocuments={documents} remediationActions={actions} onNavigate={navigation}
        onRefresh={async()=>setData(d=>({...d,loadError:false}))}
