@@ -67,3 +67,32 @@
 .nv-preview-menu{max-width:420px;margin:var(--space-4) 0 var(--space-6)}
 .nv-preview-screen{width:100%;height:1200px;border:0;display:block;border-radius:var(--radius-xl);background:var(--surface)}
 @media(max-width:640px){.nv-preview-screen{height:1400px}}
+
+/* Library + Gap use existing approved nv- tokens and component surfaces. */
+.nv-library,.nv-gap {min-width:0}
+.nv-library-toolbar,.nv-gap-toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-6) 0}
+.nv-library-toolbar>.nv-field,.nv-gap-toolbar>.nv-field{flex:1 1 180px;min-width:0}
+.nv-library-toolbar>.nv-btn,.nv-gap-toolbar>.nv-btn{min-height:var(--size-touch)}
+.nv-library-layout,.nv-gap-layout{margin-top:var(--space-4);align-items:stretch}
+.nv-library-layout>.nv-split-side,.nv-gap-layout>.nv-split-side{flex:1 1 280px}
+.nv-library-layout>.nv-split-main,.nv-gap-layout>.nv-split-main{flex:999 1 590px}
+.nv-library-layout .nv-qitem,.nv-gap-layout .nv-qitem{min-height:var(--size-touch)}
+.nv-library-layout .nv-glass,.nv-gap-layout .nv-glass{min-width:0}
+.nv-library-layout .nv-card-head,.nv-gap-layout .nv-card-head{margin-bottom:var(--space-3)}
+.nv-library-layout .nv-stack{gap:var(--space-3)}
+.nv-library-date{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-4) 0;padding:var(--space-3);background:var(--surface-sunken);border-radius:var(--radius-md)}
+.nv-library-date dt{font-weight:650;color:var(--ink-secondary)}
+.nv-library-date dd{margin:0;font-weight:650;color:var(--ink)}
+.nv-library-requirement{white-space:pre-wrap;overflow-wrap:anywhere}
+.nv-gap-verdict{margin:var(--space-4) 0}
+.nv-gap .nv-compare{margin:var(--space-4) 0}
+.nv-gap-actions{margin-top:var(--space-5)}
+.nv-library .nv-toast-region,.nv-gap .nv-toast-region{position:fixed}
+@media(max-width:720px){
+ .nv-library-layout,.nv-gap-layout{display:block}
+ .nv-library-layout>.nv-glass,.nv-gap-layout>.nv-glass{margin-bottom:var(--space-3)}
+ .nv-library-toolbar>.nv-field,.nv-gap-toolbar>.nv-field{flex:1 1 100%;width:100%}
+ .nv-library-toolbar>.nv-btn,.nv-gap-toolbar>.nv-btn{width:100%}
+ .nv-library .nv-compare,.nv-gap .nv-compare{grid-template-columns:minmax(0,1fr)}
+ .nv-library-layout .nv-split-main,.nv-gap-layout .nv-split-main{width:100%}
+}
