@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --config vite.preview.config.ts && node scripts/publish-preview.mjs",
     "preview": "vite preview",
     "test:smoke": "node tests/smoke.mjs"
   },

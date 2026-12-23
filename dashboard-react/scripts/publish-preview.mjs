@@ -1,0 +1,13 @@
+import {cpSync,copyFileSync,mkdirSync,existsSync,rmSync} from 'node:fs';
+import {resolve} from 'node:path';
+const root=resolve(import.meta.dirname,'../..');
+const built=resolve(root,'.noventra-preview-build');
+const destination=resolve(root,'dashboard-react');
+const html=resolve(built,'preview.template.html');
+const assets=resolve(built,'preview-assets');
+if(!existsSync(html)||!existsSync(assets))throw new Error('Compiled preview build output is incomplete');
+mkdirSync(resolve(destination,'preview-assets'),{recursive:true});
+rmSync(resolve(destination,'preview-assets'),{recursive:true,force:true});
+cpSync(assets,resolve(destination,'preview-assets'),{recursive:true});
+copyFileSync(html,resolve(destination,'preview.html'));
+rmSync(built,{recursive:true,force:true});
