@@ -28,7 +28,7 @@ export default function RegulatoryLibrary({workspace,error,permissions,onSelect,
    <div className="nv-field"><label className="nv-label" htmlFor="clause-search">Search clauses</label><input className="nv-input" id="clause-search" value={clauseSearch} onChange={e=>setClauseSearch(e.target.value)} placeholder="Clause number or text"/></div>
    {allowed('regulatory_upload')&&<button className="nv-btn nv-btn--primary" type="button" onClick={onUpload}>Add Policy Document</button>}
  </div>
- {(error||loadError)&&<States state="error" title="Unable to load the Regulatory Library" detail={loadError||error} onRetry={async()=>{setLoadError('');await onRetry()}}/>}
+ {(error||loadError)&&<States state="error" title="Unable to load the Regulatory Library" detail={loadError||error} onRetry={async()=>{if(loadError&&selected)await choose(selected);else await onRetry()}}/>}
  {!error&&<div className="nv-split nv-library-layout">
   <GlassCard compact className="nv-split-side" title="Policy documents">
    <div className="nv-card-head"><h2 className="text-headline">Documents</h2><StatusPill label={docs.length+' shown'}/></div>
