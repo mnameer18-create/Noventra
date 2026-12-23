@@ -35,6 +35,9 @@ try{
    await page.getByRole('button',{name:/Risk Management in Technology/}).first().click();
    await page.getByRole('button',{name:'Review clause'}).first().click();
    await page.getByRole('dialog',{name:/Review clause/}).waitFor();
+   const clauseReason=page.getByRole('textbox',{name:/Reason/});
+   await clauseReason.click();await page.keyboard.type('Manual review');
+   assert.equal(await clauseReason.inputValue(),'Manual review','Clause sheet must retain focus while typing');
    await page.keyboard.press('Escape');
    assert.equal(await page.getByRole('dialog').count(),0,'Sheet closes on Escape');
    assert((await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth))<=1,'Library overflows at '+width+'px');
@@ -48,9 +51,14 @@ try{
    await page.getByRole('button',{name:'Record Compliance decision'}).click();
    await page.getByRole('dialog',{name:'Compliance decision'}).waitFor();
    await page.getByRole('button',{name:'Save decision'}).click();
+   await page.getByText('Select a Compliance decision.').waitFor();
+   await page.getByRole('combobox',{name:'Human decision'}).selectOption('partially_compliant');
+   await page.getByRole('button',{name:'Save decision'}).click();
    const reason=page.getByRole('textbox',{name:/Decision reason/});
    await reason.waitFor();
-   await reason.fill('Reviewed and accepted on documented internal control evidence.');
+   await reason.click();
+   await page.keyboard.type('Reviewed and accepted on documented internal control evidence.');
+   assert.equal(await reason.inputValue(),'Reviewed and accepted on documented internal control evidence.','Typing keeps focus throughout review');
    await page.getByRole('button',{name:'Save decision'}).click();
    await page.getByText('Compliance decision saved').waitFor();
    assert.equal(await page.getByRole('button',{name:'Create action'}).count(),1,'Action offered for confirmed material gap');
