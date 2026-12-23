@@ -190,7 +190,7 @@ begin; do $$ declare d uuid; hc uuid; hod uuid; mk uuid; t uuid; r jsonb; x date
   perform pg_temp.iss('OPS','awaiting_bu',null,x-10,mk,'high'); perform pg_temp.iss('OPS','hod_review',x-1,x-30,mk,'low'); perform pg_temp.iss('TECH','compliance_review',x+5,x-30,mk,'medium'); perform pg_temp.iss('TECH','closed',x-5,x-30,mk,'low');
   perform public.run_reminder_cycle_v1(x);
   r := pg_temp.call(hc,'public.get_compliance_overview_v1()');
-  perform pg_temp.want('7 posture',((r#>'{posture_by_document,0}') - array['document_id','assessment_id'])::text,'{"title": "Synthetic PD", "total": 4, "compliant": 0, "not_assessed": 0, "document_code": null, "non_compliant": 4, "not_applicable": 0, "partially_compliant": 0, "awaiting_confirmation": 0}');
+  perform pg_temp.want('7 posture',((r#>'{posture_by_document,0}') - array['document_id','assessment_id','units'])::text,'{"title": "Synthetic PD", "total": 4, "compliant": 0, "not_assessed": 0, "document_code": null, "non_compliant": 4, "not_applicable": 0, "partially_compliant": 0, "awaiting_confirmation": 0}');
   perform pg_temp.want('7 units',(select string_agg((v->>'business_unit')||' '||(v->>'total')||' o'||(v->>'overdue')||' h'||(v->>'high')||' l'||(v->>'low')||' c'||(v->>'critical'),'; ') from jsonb_array_elements(r->'open_actions_by_unit') v),'Operations 2 o1 h1 l1 c0; Technology 1 o1 h0 l0 c1');
   perform pg_temp.want('7 waiting',(select string_agg((v->>'step')||' '||(v->>'remediation')||'/'||(v->>'cet')||'/'||(v->>'issues')||'='||(v->>'total'),'; ') from jsonb_array_elements(r->'waiting_for') v),'bu 2/2/1=5; hod 0/0/1=1; compliance 1/1/1=3; head_compliance 0/0/0=0');
   -- overdue: 2 actions, 1 CET test, 2 issues. All waiting ones were alerted to the HOD today; the issue in HOD review was not chased

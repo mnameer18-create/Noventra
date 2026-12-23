@@ -21,3 +21,13 @@ test('very long text is cut into parts without losing words',()=>{
  const words=Array.from({length:3000},(_,i)=>'word'+i);const r=parseClauses(L(['1.1 One.','1.2 Two.','1.3 '+words.join(' ')]),1);const parts=r.clauses.filter(c=>c.clause_number.startsWith('1.3'));
  assert.ok(parts.length>1&&parts.every(c=>c.requirement_text.length<=12000));assert.equal(parts.map(c=>c.requirement_text).join(' '),words.join(' '));assert.equal(new Set(r.clauses.map(c=>c.clause_number)).size,r.clauses.length);
 });
+test('a footer in a short document does not end up in a clause',()=>{
+ const foot='Sample Policy - Page ',r=parseClauses(L(['Title',foot+1],['1.1 One is here.','1.2 Two is','here.',foot+2],['1.3 Three.',foot+3]),3);
+ assert.deepEqual(r.clauses.map(c=>c.requirement_text),['One is here.','Two is here.','Three.']);
+});
+test('deleted, lettered and long number runs stay separate, and jumps are pointed out',()=>{
+ const r=parseClauses(L(['S 9.1 One.','S 9.1A Added.','G 9.2 Two.','S 9.7 Seven must stay.','G 9.8 Eight.','S 8.1.2 Old number.','S 10.1.2 Ten two.','S 10.1.10 Ten ten.']),1);
+ assert.equal(nums(r),'9.1S 9.1AS 9.2G 9.7S 9.8G 10.1.2S 10.1.10S');assert.ok(r.warnings.some(w=>/9\.2 to 9\.7/.test(w)));assert.ok(r.warnings.some(w=>/8\.1\.2/.test(w)));
+ const x=parseClauses(L(['1.1 The bank must follow paragraph','1.4 which applies to all.','1.2 Next.','1.3 The firm must read paragraph','1.9 Of the act.']),1);assert.equal(x.clauses.map(c=>c.clause_number).join(' '),'1.1 1.2 1.3');
+ assert.equal(parseClauses(L(['1.1 A firm may not lend.','1.2 A firm may lend.','1.3 Text.']),1).clauses[0].classification,'S');
+});

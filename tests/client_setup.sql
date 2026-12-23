@@ -20,7 +20,7 @@ begin; do $$ declare a uuid; h uuid; c uuid; m uuid; e uuid; r jsonb; u uuid; be
   perform pg_temp.call(a,format('public.save_business_unit_v1(%L,''ZZZ'',''Group Finance'')',u)); perform pg_temp.want('1 code kept',(select code||' '||name from public.business_units where id=u),'FIN Group Finance');
   r := pg_temp.call(c,'public.get_client_setup_v1()'); perform pg_temp.want('1 checklist',(select string_agg((x->>'key')||':'||(x->>'ok'),' ') from jsonb_array_elements(r->'checks') x),'profile:true units:true heads:false makers:false compliance:true documents:false reminders:false');
   if r::text not like '%Group Finance%' then raise exception '1 missing HOD not named'; end if;
-  perform pg_temp.fails('1 invite needs admin',h,'public.record_user_invitation_v1(''n@example.test'')','does not permit'); perform pg_temp.fails('1 existing person',a,format('public.record_user_invitation_v1(%L)',upper(m||'@example.test')),'already has an account');
+  perform pg_temp.fails('1 invite needs admin',h,'public.record_user_invitation_v1(''n@example.test'')','does not permit'); update auth.users set last_sign_in_at=now(), encrypted_password='x' where id=m; perform pg_temp.fails('1 existing person',a,format('public.record_user_invitation_v1(%L)',upper(m||'@example.test')),'already has an account');
   perform pg_temp.fails('1 bad email',a,'public.record_user_invitation_v1(''nope'')','valid email'); perform pg_temp.call(a,'public.record_user_invitation_v1('' New@Example.test '')'); perform pg_temp.want('1 invite recorded',(select entity_id from public.audit_events where action='user_invited'),'new@example.test');
 end $$; rollback;
 

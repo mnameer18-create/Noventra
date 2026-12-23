@@ -123,3 +123,4 @@
 .nv-wf-preview{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-height:320px;overflow:auto}
 .nv-wf-bulk{display:flex;flex-wrap:wrap;gap:12px;align-items:end;position:sticky;top:8px;z-index:2}.nv-wf-check{width:22px;height:22px;flex:none}
 .nv-sheet .nv-panel+.nv-field,.nv-sheet .nv-field+.nv-field,.nv-sheet .nv-field+.nv-grid-2{margin-top:14px}
+.nv-panel--warning{border-left:4px solid var(--nv-warning,#a15c00)}

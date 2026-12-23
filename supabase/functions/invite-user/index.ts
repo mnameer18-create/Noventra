@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
   const { data, error } = await asUser.rpc('record_user_invitation_v1', { p_email: String(body.email ?? '') });
   if (error) return reply(403, { error: error.message });
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-  const link = await admin.auth.admin.generateLink({ type: 'invite', email: data.email, options: { redirectTo: redirect } });
+  const link = await admin.auth.admin.generateLink({ type: data.link_type === 'recovery' ? 'recovery' : 'invite', email: data.email, options: { redirectTo: redirect } });
   if (link.error) { console.error('invite failed', link.error.code); return reply(500, { error: 'The account could not be created. Please try again.' }); }
   return reply(200, { link: link.data.properties.action_link });
 });

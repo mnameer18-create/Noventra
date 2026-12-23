@@ -5,7 +5,7 @@ import {readPdf} from './pdf';
 import {parseClauses,type Parsed} from './clauses';
 
 export type DateFound={kind?:string;paragraph?:string|null;date?:string|null;clause_number?:string|null;page?:number|null;text?:string|null};
-export type DatedDocument={id:string;effective_date?:string|null;effective_date_status?:string;effective_date_confirmed_at?:string|null;effective_dates_found?:DateFound[]};
+export type DatedDocument={id:string;added_by_me?:boolean;effective_date?:string|null;effective_date_status?:string;effective_date_confirmed_at?:string|null;effective_dates_found?:DateFound[]};
 const STATUS:Record<string,{label:string;tone:'success'|'warning'|'info'|'plain'}>={confirmed:{label:'Confirmed',tone:'success'},detected:{label:'Read from the document, please confirm',tone:'warning'},check:{label:'Needs a decision',tone:'warning'},entered:{label:'Typed at upload, please confirm',tone:'warning'},not_stated:{label:'No date found in the document',tone:'info'},not_checked:{label:'Not checked yet',tone:'plain'}};
 /** The effective date, where it was found, and the button to confirm or correct it. */
 export function EffectiveDate({doc,ctx,onChanged}:{doc:DatedDocument;ctx:PageContext;onChanged:(m:string)=>Promise<void>|void}){
@@ -15,7 +15,7 @@ export function EffectiveDate({doc,ctx,onChanged}:{doc:DatedDocument;ctx:PageCon
   fields:[{name:'date',label:'Effective date',kind:'date',initial:doc.effective_date||''},{name:'comment',label:'Comment',kind:'area',help:'Needed when you change the date, or when the date was unclear.',required:v=>s==='check'||(v.date||'')!==(doc.effective_date||'')}],
   run:v=>ctx.call('confirm_document_effective_date_v1',{p_document_id:doc.id,p_effective_date:v.date||null,p_comment:v.comment||null})};
  return <div className="nv-library-date"><div className="nv-row"><span className="text-label nv-muted">Effective date</span><strong>{doc.effective_date?day(doc.effective_date):'Not recorded'}</strong><StatusPill label={st.label} tone={st.tone}/>
-  {ctx.permissions.includes('clause_review')&&<button type="button" className="nv-btn nv-btn--ghost nv-btn--sm" onClick={()=>setOpen(true)}>{s==='confirmed'?'Change date':'Confirm date'}</button>}</div>
+  {doc.added_by_me?<span className="nv-muted">A different person confirms this date.</span>:ctx.permissions.includes('clause_review')&&<button type="button" className="nv-btn nv-btn--ghost nv-btn--sm" onClick={()=>setOpen(true)}>{s==='confirmed'?'Change date':'Confirm date'}</button>}</div>
   {!!found.length&&<details><summary>Where this was found ({found.length})</summary>{list}</details>}
   {open&&<FormSheet spec={spec} ctx={ctx} onClose={()=>setOpen(false)} onDone={m=>{setOpen(false);void onChanged(m)}}/>}</div>;
 }
@@ -36,7 +36,7 @@ export function AddDocument({ctx,onClose,onDone}:{ctx:PageContext;onClose:()=>vo
  async function save(){if(!read||lock.current)return;if(!title.trim()||!org.trim()){setError('Enter the document title and who issued it.');return}lock.current=true;setBusy(true);setError('');
   try{if(stored.current?.file!==read.file){const f=await ctx.uploadPdf(read.file,'regulatory');stored.current={file:read.file,path:f.storage_path,name:f.file_name}}
    const job=await ctx.call<{job_id:string}>('register_secure_upload_v1',{p_payload:{module_key:'regulatory',storage_path:stored.current!.path,file_name:stored.current!.name,mime_type:'application/pdf',size_bytes:read.file.size,title:title.trim()}});
-   const r=await ctx.call<{document_id:string;duplicate?:boolean;clauses_stored:number}>('import_regulatory_document_v1',{p_job_id:job.job_id,p_payload:{title:title.trim(),document_code:code.trim(),source_org:org.trim(),version_label:version.trim(),page_count:read.pages,checksum_sha256:read.sha256,clauses:c,appendices_left_out:!annex&&annexCount>0}});
+   const r=await ctx.call<{document_id:string;duplicate?:boolean;clauses_stored:number}>('import_regulatory_document_v1',{p_job_id:job.job_id,p_payload:{title:title.trim(),document_code:code.trim(),source_org:org.trim(),version_label:version.trim(),page_count:read.pages,checksum_sha256:read.sha256,clauses:c,marks_suggested:read.parsed.method!=='numbered'||!read.parsed.marks,appendices_left_out:!annex&&annexCount>0}});
    onDone(r.duplicate?'This file was already in the library':plural(r.clauses_stored,'clause')+' added for review',r.document_id)}
   catch(e){setError(errorText(e))}finally{lock.current=false;setBusy(false)}}
  return <Sheet title="Add policy document" onClose={onClose} footer={<div className="nv-row"><button type="button" className="nv-btn nv-btn--ghost" onClick={onClose}>Cancel</button><button type="button" className="nv-btn nv-btn--primary" disabled={!read||busy} onClick={save}>{busy?'Saving…':'Add to library'}</button></div>}>
@@ -48,6 +48,7 @@ export function AddDocument({ctx,onClose,onDone}:{ctx:PageContext;onClose:()=>vo
    <div className="nv-field"><label className="nv-label" htmlFor="add-org">Issued by</label><input id="add-org" className="nv-input" maxLength={200} value={org} onChange={e=>setOrg(e.target.value)} placeholder="Regulator or issuing body"/></div>
    <div className="nv-grid-2"><div className="nv-field"><label className="nv-label" htmlFor="add-code">Document code (optional)</label><input id="add-code" className="nv-input" maxLength={80} value={code} onChange={e=>setCode(e.target.value)}/></div><div className="nv-field"><label className="nv-label" htmlFor="add-ver">Version (optional)</label><input id="add-ver" className="nv-input" maxLength={80} value={version} onChange={e=>setVersion(e.target.value)}/></div></div>
    {annexCount>0&&annexCount<all.length&&<label className="nv-row nv-wf-tick"><input type="checkbox" className="nv-wf-check" checked={annex} onChange={e=>setAnnex(e.target.checked)}/><span>Include the appendices ({plural(annexCount,'part')})</span></label>}
+   {read.parsed.warnings.length>0&&<div className="nv-panel nv-panel--warning" role="note"><h3 className="text-label">Please check {plural(read.parsed.warnings.length,'place')} in the PDF</h3><ul className="nv-wf-preview">{read.parsed.warnings.slice(0,20).map(w=><li key={w}>{w}</li>)}</ul>{read.parsed.warnings.length>20&&<p>And {read.parsed.warnings.length-20} more.</p>}</div>}
    <details><summary>Check the clauses</summary><ul className="nv-wf-preview">{c.slice(0,40).map(x=><li key={x.clause_number}><strong>{x.clause_number}</strong> <span className="nv-muted">page {x.page_start}</span> {x.requirement_text.slice(0,180)}{x.requirement_text.length>180?'…':''}</li>)}</ul>{c.length>40&&<p className="nv-muted">The first 40 are shown. All {c.length} appear in the library.</p>}</details>
   </>}
   {error&&<p className="nv-error-text" role="alert">{error}</p>}
