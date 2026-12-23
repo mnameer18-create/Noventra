@@ -150,7 +150,7 @@ begin
 
   -- 9. Settings view for the checker shows active, history and recent runs
   r := public.get_automation_settings_v1();
-  if jsonb_array_length(r->'settings') <> 2 or jsonb_array_length(r->'recent_runs') < 4 or r#>>'{schedule,cron}' <> '30 0 * * *'
+  if jsonb_array_length(r->'settings') <> 4 or jsonb_array_length(r->'recent_runs') < 4 or r#>>'{schedule,cron}' <> '30 0 * * *'
     then raise exception 'T9 settings view incomplete'; end if;
 end $$;
 rollback;
