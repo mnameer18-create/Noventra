@@ -41,36 +41,40 @@ try{
   });
   await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
   await page.goto('http://127.0.0.1:5180/index.html',{waitUntil:'domcontentloaded'});
-  try{await page.locator('.ne-embedded h1').waitFor({timeout:8000})}catch(e){
- console.error('INTEGRATION DEBUG',JSON.stringify({
-  errors:errs,
-  reactLoaded:await page.evaluate(()=>({bundle:typeof window.NoventraDashboard?.mount,status:window.__noventraReactBundleStatus,body:document.body.className,auth:document.getElementById('auth-root')?.innerText.slice(0,350),view:document.getElementById('view')?.innerText.slice(0,600),scripts:[...document.scripts].map(x=>x.src).filter(Boolean)})),
-  html:(await page.locator('body').innerText()).slice(0,900)
- },null,2));
- throw e;
-}
-  assert.match(await page.locator('.ne-embedded h1').innerText(),/GRC Command Centre/);
-  assert.equal(await page.locator('.ne-kpi').count(),4);
-  assert.equal(await page.locator('.top').count(),1,'Legacy top bar remains');
-  assert(await page.locator('.top').isVisible(),'Legacy header should be visible');
-  assert(await page.locator('#dock').isVisible(),'Legacy navigation should remain visible');
-  assert.equal(await page.locator('.ne-sidebar').count(),0,'No duplicate React sidebar');
-  assert.equal(await page.getByRole('button',{name:/Card View/}).count(),1);
-  await page.getByRole('button',{name:/Card View/}).click();
-  assert.equal(await page.locator('.ne-module-card').count(),6);
-  await page.getByRole('button',{name:/Intelligence View/}).click();
-  assert.equal(await page.locator('.ne-linked-row').count(),1);
-  await page.locator('.ne-module-card').count();
-  await page.locator('#dock [data-go="regulatory"],#dock [data-page="regulatory"]').first().click();
-  await page.waitForTimeout(250);
-  assert.equal(await page.locator('.ne-embedded').count(),0,'React dashboard unmounted on legacy navigation');
-  assert(await page.locator('.top').isVisible(),'Header should remain when switching to regulatory');
-  await page.locator('#dock [data-go="home"],#dock [data-page="home"]').first().click();
-  await page.locator('.ne-embedded h1').waitFor({timeout:5000});
-  await page.locator('#signout').click();
-  await page.waitForTimeout(250);
-  assert.equal(await page.locator('.ne-embedded').count(),0);
+  try{await page.locator('.nv-dashboard h1').waitFor({timeout:10000})}catch(e){
+   console.error('INTEGRATION DEBUG',JSON.stringify(await page.evaluate(()=>({
+    ready:document.readyState,bundle:typeof (window).NoventraDashboard?.mount,
+    bundleStatus:(window).__noventraReactBundleStatus,
+    bodyClass:document.body.className,
+    html:document.body.innerText.slice(0,1100),
+    appHidden:document.getElementById('app-root')?.className,
+    navigation:document.getElementById('dock')?.innerText.slice(0,250)
+   })),null,2),'PAGE ERRORS',errs);
+   throw e;
+  }
+  assert.match(await page.locator('.nv-dashboard h1').innerText(),/Compliance overview/);
+  assert.equal(await page.locator('.nv-dashboard .nv-metric').count(),4,'Four source-backed KPI tiles');
+  assert.equal(await page.locator('.nv-appbar').count(),1,'One React app bar');
+  assert.equal(await page.locator('.nv-dock').count(),1,'One React bottom dock');
+  assert.equal(await page.locator('.ne-sidebar').count(),0,'No old Emerald sidebar');
+  assert.equal(await page.locator('#dock [aria-current="page"]').count(),1,'Current page marked for assistive technology');
+  await page.getByRole('button',{name:'Customise'}).click();
+  await page.getByRole('dialog',{name:'Customise dashboard'}).waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByRole('dialog').count(),0,'Escape closes iOS-style sheet');
+  await page.locator('#dock').getByRole('button',{name:/Library/}).click();
+  await page.locator('#view').getByText(/Regulatory Library/i).first().waitFor({timeout:5000});
+  assert.equal(await page.locator('.nv-dashboard').count(),0,'Dashboard unmounts for another module');
+  assert.equal(await page.locator('.nv-appbar').count(),1,'App bar remains across pages');
+  await page.locator('#dock').getByRole('button',{name:/Dashboard/}).click();
+  await page.locator('.nv-dashboard h1').waitFor({timeout:5000});
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForTimeout(200);
+  assert((await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth))<=1,'390px viewport must not scroll horizontally');
+  await page.locator('.nv-appbar').getByRole('button',{name:'Sign out'}).click();
+  await page.getByText('Sign in to Noventra.').waitFor({timeout:5000});
+  assert.equal(await page.locator('.nv-dashboard').count(),0);
   assert.equal(errs.length,0,JSON.stringify(errs));
-  console.log('PASS: authenticated-shell mock / mount, 3 views, legacy navigation, header/dock, logout, no browser errors');
+  console.log('PASS: authenticated-shell mock / nv Dashboard, four KPIs, React frame, dock, sheet, 390px layout, navigation and sign-out');
  }finally{await browser.close()}
 }finally{server.kill('SIGTERM')}

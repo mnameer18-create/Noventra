@@ -14,7 +14,7 @@ export interface DashboardMetrics {
 }
 export interface TrendPoint { month: string; findings: number; actions: number; closed?: number }
 export interface DashboardData {
- metrics?: DashboardMetrics; trend?: TrendPoint[]; catalog?: CatalogWidget[];
+ metrics?: DashboardMetrics; trend?: TrendPoint[]; catalog?: CatalogWidget[]; generated_at?: string;
  items?: Widget[]; layouts?: SavedLayout[]; active_layout?: SavedLayout | null;
  filters?: DashboardFilters; loadError?: boolean
 }
@@ -32,6 +32,7 @@ export interface RemediationSummary {
 }
 export interface DashboardProps {
  embedded?: boolean;
+ businessUnits?: {id?:string;name:string}[];
  regulatoryDocuments?: RegulatoryDocumentSummary[];
  remediationActions?: RemediationSummary[];
  onSignOut?: () => void;
@@ -39,6 +40,8 @@ export interface DashboardProps {
  previewMode?: boolean;
  data: DashboardData;
  relationships: Relationship[];
+ relationshipError?: string;
+ scopeBusinessUnit?: string;
  permissions: string[];
  roleLabel: string;
  onNavigate: (page: ModuleKey) => void;
