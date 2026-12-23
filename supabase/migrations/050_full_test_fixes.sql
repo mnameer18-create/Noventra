@@ -65,7 +65,7 @@ with stuck as (update public.gap_assessments g set status='approved', approved_a
 insert into public.audit_events(actor_type,action,entity_type,entity_id,module_key,after_state,metadata) select 'system','gap_assessment_completed','gap_assessment',id::text,'compliance_gap_assessment','{"status":"approved"}','{"comment":"Corrected: every clause was already decided"}' from stuck;
 
 -- B-02: the word comparison took minutes at 300 clauses by 500 sections because of the plan the database chose. Same rule and same results as before.
-create or replace function public.suggest_gap_sections(p_assessment_id uuid) returns integer language plpgsql security definer set search_path = '' as $$
+create or replace function public.suggest_gap_sections(p_assessment_id uuid) returns integer language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
 declare n int; v_sections int;
 begin
   delete from public.gap_section_suggestions s using public.gap_assessment_findings f where f.id=s.finding_id and f.assessment_id=p_assessment_id;
@@ -92,9 +92,10 @@ begin
   return n;
 end $$;
 
--- A-01: a gap that Compliance verified as fixed has its own result. It counts as compliant in the percentage and stays visible as fixed. While a control test for it has failed and the Control Issue is open, the clause goes back to its earlier result. A-20: a rejected clause is not a requirement, so it has no result.
+-- A-01: a gap that Compliance verified as fixed has its own result. It counts as compliant in the percentage and stays visible as fixed. After a failed control test the clause goes back to its earlier result, until the retest passes. A-20: a rejected clause is not a requirement, so it has no result.
 select pg_temp.patch('public.current_gap_findings()','then ''remediated''',
-  'f.outcome, coalesce(f.status,'''') in (''confirmed'',''remediated'') ok','case when f.status=''remediated'' and f.outcome in (''partially_compliant'',''non_compliant'') and not exists (select 1 from public.control_issues ci join public.cet_schedules cs on cs.id=ci.schedule_id where cs.finding_id=f.id and ci.status<>''closed'') then ''remediated'' else f.outcome end outcome, coalesce(f.status,'''') in (''confirmed'',''remediated'') ok',
+  'f.outcome, coalesce(f.status,'''') in (''confirmed'',''remediated'') ok','case when f.status=''remediated'' and f.outcome in (''partially_compliant'',''non_compliant'') and not exists (select 1 from public.cet_schedules cs where (cs.finding_id=f.id or (cs.regulatory_clause_id=f.regulatory_clause_id and cs.business_unit_id=g.business_unit_id)) and cs.status<>''retired''
+      and (exists (select 1 from public.control_issues ci where ci.schedule_id=cs.id and ci.status<>''closed'') or (select t.status from public.cet_tests t where t.schedule_id=cs.id and t.status in (''passed'',''failed'') order by t.test_no desc limit 1)=''failed'')) then ''remediated'' else f.outcome end outcome, coalesce(f.status,'''') in (''confirmed'',''remediated'') ok',
   'join public.gap_assessment_findings f on f.assessment_id=g.id','join public.gap_assessment_findings f on f.assessment_id=g.id join public.regulatory_clauses rc on rc.id=f.regulatory_clause_id and rc.review_status is distinct from ''rejected''');
 select pg_temp.patch('public.get_compliance_overview_v1(uuid)','''remediated''',
   '''partially_compliant'',count(*) filter (where k.n=1 and k.ok and k.outcome=''partially_compliant'')','''remediated'',count(*) filter (where k.n=1 and k.ok and k.outcome=''remediated''),''partially_compliant'',count(*) filter (where k.n=1 and k.ok and k.outcome=''partially_compliant'')');

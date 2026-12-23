@@ -125,7 +125,7 @@ body:has(.nv-scrim) .nv-toast-region{position:fixed;top:14px;bottom:auto;z-index
 .dash-body{min-width:0;overflow-wrap:anywhere}.nv-heat .nv-heat-h{min-width:0}
 
 /* 050: long titles wrap, closing question, print */
-.nv-btn.dash-rec{white-space:normal;overflow-wrap:anywhere;min-width:200px;max-width:420px;text-align:left}.nv-sheet--wide .nv-table td{overflow-wrap:break-word;min-width:84px}
+.nv-btn.dash-rec{white-space:normal;overflow-wrap:anywhere;min-width:200px;max-width:420px;text-align:left;justify-content:flex-start;padding-left:0}.nv-sheet--wide .nv-table td{overflow-wrap:break-word;min-width:76px;padding-left:8px;padding-right:8px}
 .nv-sheet-ask{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warning-soft);color:var(--warning-ink)}
 .nv-print-only{display:none}.nv-heat{align-items:stretch}.nv-heat button{min-height:44px}
 @media print{.nv-print-only{display:flex}.dash-print{justify-content:space-between;gap:16px;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:8px;font-size:12px}

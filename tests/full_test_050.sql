@@ -50,6 +50,10 @@ begin; do $$ declare e uuid; b uuid; h uuid; ad uuid; ad2 uuid; mk uuid; hd uuid
   insert into public.cet_schedules(finding_id,source_action_id,business_unit_id,control_title,frequency,status,anchor_date,created_by) values (f[1],a,tech,'Control','quarterly','active',public.malaysia_today(),b) returning id into iss;
   insert into public.control_issues(schedule_id,business_unit_id,title,tags,severity,status,created_by) values (iss,tech,'Failed',array['CET fail'],'high','awaiting_bu',b) returning id into iss;
   perform pg_temp.want('N-02 failed control',(select outcome from public.current_gap_findings() where finding_id=f[1]),'non_compliant');
+  insert into public.cet_tests(schedule_id,test_no,kind,due_date,status) select schedule_id,1,'cycle',public.malaysia_today(),'failed' from public.control_issues where id=iss; update public.control_issues set status='closed' where id=iss;
+  perform pg_temp.want('N-02 issue closed, retest still due',(select outcome from public.current_gap_findings() where finding_id=f[1]),'non_compliant');
+  insert into public.cet_tests(schedule_id,test_no,kind,due_date,status) select schedule_id,2,'retest',public.malaysia_today(),'passed' from public.control_issues where id=iss;
+  perform pg_temp.want('N-02 retest passed',(select outcome from public.current_gap_findings() where finding_id=f[1]),'remediated');
   -- B-07, A-02, A-20
   perform pg_temp.fails('B-07 reject without a reason',b,format('public.review_regulatory_clause_v3(%L,''rejected'',''applicable'',''S'',null,null)',c[4]),'reject a clause');
   perform pg_temp.fails('A-02 old screen',e,format('public.review_regulatory_clause_v3(%L,''rejected'',''applicable'',''S'',''Heading'',now()-interval ''1 day'')',c[4]),'Another person');

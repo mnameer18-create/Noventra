@@ -11,7 +11,7 @@ type Links={clauses:{clause_id:string;results:Result[];controls:Control[]}[]};
 const OUT:Record<string,{label:string;tone:Tone;dot:string}>={non_compliant:{label:'Non-compliant',tone:'danger',dot:'nv-fill-non'},partially_compliant:{label:'Partially compliant',tone:'warning',dot:'nv-fill-partial'},none:{label:'Not assessed yet',tone:'plain',dot:'nv-fill-muted'},compliant:{label:'Compliant',tone:'success',dot:'nv-fill-compliant'},remediated:{label:'Fixed and verified',tone:'success',dot:'nv-fill-fixed'},not_applicable:{label:'Not applicable',tone:'plain',dot:'nv-fill-na'}};
 const ORDER=['non_compliant','partially_compliant','none','remediated','compliant','not_applicable'];
 /** The result that matters most when several Business Units assessed the same clause. */
-const worst=(c:Clause,l?:Links['clauses'][0])=>{if(c.applicability_status==='not_applicable')return 'not_applicable';const r=(l?.results||[]).map(x=>x.outcome||'none');return r.length?ORDER.find(k=>r.includes(k))!:'none'};
+const worst=(c:Clause,l?:Links['clauses'][0])=>{if(c.applicability_status==='not_applicable'||c.review_status==='rejected')return 'not_applicable';const r=(l?.results||[]).map(x=>x.outcome||'none');return r.length?ORDER.find(k=>r.includes(k))!:'none'};
 const review=(c:Clause):[string,Tone]=>c.review_status==='confirmed'?['Confirmed','success']:c.review_status==='rejected'?['Rejected','danger']:['Awaiting review','warning'];
 const openActions=(l?:Links['clauses'][0])=>(l?.results||[]).flatMap(r=>r.actions).filter(a=>a.status!=='closed');
 function useLinks(ctx:PageContext,id:string){const load=useLoad<Links>(ctx,'get_document_links_v1',{p_document_id:id});const map=useMemo(()=>new Map((load.data?.clauses||[]).map(c=>[c.clause_id,c])),[load.data]);return {load,map}}

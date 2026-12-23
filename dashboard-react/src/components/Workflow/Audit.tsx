@@ -9,7 +9,7 @@ export default function Audit({ctx}:{ctx:PageContext}){
  useEffect(()=>{const t=setTimeout(()=>void get(),q?350:0);return()=>clearTimeout(t)
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[q,mod,from,to,people]);
- return <div className="nv-wf"><PageHead eyebrow="Audit log" title="Audit log" text="Who did what, and when. Records cannot be changed or deleted. Times are Malaysia time."/>
+ return <div className="nv-wf"><PageHead eyebrow="Audit log" title="Audit log" text="Who did what, and when. Records cannot be changed or deleted. Times are Malaysia time. Search looks for item names in the newest 5,000 records, and for people, actions and comments in all of them."/>
   <section className="nv-glass nv-stack"><div className="nv-wf-filters"><SearchBox label="Search person, action or comment" value={q} onChange={setQ}/>
    <div className="nv-field"><label className="nv-label" htmlFor="au-m">Area</label><div className="nv-select-wrap"><select id="au-m" className="nv-select" value={mod} onChange={e=>setMod(e.target.value)}><option value="">All areas</option>{mods.map(m=><option key={m} value={m}>{words(m)}</option>)}</select></div></div>
    <div className="nv-field"><label className="nv-label" htmlFor="au-f">From</label><input id="au-f" type="date" className="nv-input" value={from} max={to||undefined} onChange={e=>setFrom(e.target.value)}/></div>
