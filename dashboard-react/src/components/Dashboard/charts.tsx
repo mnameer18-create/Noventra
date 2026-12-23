@@ -21,7 +21,7 @@ export function Stacked({rows,legend}:{rows:{label:string;sub?:string;segs:Seg[]
 
 export function Heat({rows,cols,value,open,label}:{rows:string[];cols:string[];value:(r:number,c:number)=>number;open:(r:number,c:number)=>void;label:string}){
  const max=Math.max(1,...rows.flatMap((_,r)=>cols.map((_,c)=>value(r,c)))),band=(v:number)=>v?Math.min(5,Math.max(1,Math.ceil(v/max*5))):0;
- return <><div className="nv-heat" role="group" aria-label={label} style={{gridTemplateColumns:`minmax(100px,1.4fr) repeat(${cols.length},minmax(44px,1fr))`}}><div/>{cols.map(c=><div key={c} className="nv-heat-h" style={{justifyContent:'center'}}>{c}</div>)}
+ return <><div className="nv-heat" role="group" aria-label={label} style={{gridTemplateColumns:`minmax(76px,1.4fr) repeat(${cols.length},minmax(40px,1fr))`}}><div/>{cols.map(c=><div key={c} className="nv-heat-h" style={{justifyContent:'center'}}>{c}</div>)}
   {rows.map((r,ri)=>[<div key={r+ri} className="nv-heat-h">{r}</div>,...cols.map((c,ci)=>{const v=value(ri,ci);return <button type="button" key={r+c+ri} className={'h'+band(v)} aria-label={`${r}, ${c}: ${v}`} {...hint(r,[`${c}: ${v} open gaps`],()=>open(ri,ci))}>{v}</button>})])}</div>
   <div className="nv-legend" style={{marginTop:10}}>Fewer <span style={{display:'inline-flex',gap:3}}>{[0,1,2,3,4,5].map(b=><i key={b} style={{width:18,height:12,borderRadius:3,margin:0,background:`var(--heat-${b})`,boxShadow:b?undefined:'inset 0 0 0 1px var(--line)'}}/>)}</span> More · numbers shown in every cell</div></>}
 

@@ -122,3 +122,4 @@
 body:has(.nv-scrim) .nv-toast-region{display:none}
 .nv-lib-table th:nth-child(3){width:44%;min-width:240px}.nv-wf-three>.nv-field{margin-top:0!important}.nv-gap-verdict.nv-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.nv-gap-verdict .nv-panel{padding:14px 18px}.nv-gap-verdict .nv-panel h3,.nv-gap-verdict .nv-panel p{margin:0 0 6px}.nv-gap .nv-source .nv-btn{justify-self:start;align-self:flex-start}
 .dash-range{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.dash-range .nv-grid-2{display:grid;grid-template-columns:1fr 1fr}.nv-dash .nv-grid-2{display:grid;grid-template-columns:1fr 1fr}.nv-sheet td.nv-num{white-space:nowrap}
+.dash-body{min-width:0;overflow-wrap:anywhere}.nv-heat .nv-heat-h{min-width:0}
