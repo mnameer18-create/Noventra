@@ -29,11 +29,13 @@ try{
    await page.getByRole('dialog',{name:/Review clause/}).waitFor();
    await page.keyboard.press('Escape');
    assert.equal(await page.getByRole('dialog').count(),0,'Sheet closes on Escape');
+   assert((await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth))<=1,'Library overflows at '+width+'px');
    await page.screenshot({path:'../modules/prb-library-react-'+width+'.png',fullPage:true});
    await page.goto(base+'/dashboard-react/preview.html?screen=gap',{waitUntil:'networkidle'});
    await page.getByRole('heading',{name:'Gap Assessment'}).waitFor({timeout:12000});
    assert.equal(await page.locator('.nv-gap .nv-compare .nv-source').count(),2,'Real source comparison layout');
    assert(await page.getByText(/Confidence:/).first().isVisible(),'AI confidence visible');
+   assert((await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth))<=1,'Gap overflows at '+width+'px');
    await page.screenshot({path:'../modules/prb-gap-react-'+width+'.png',fullPage:true});
    await page.getByRole('button',{name:'Record Compliance decision'}).click();
    await page.getByRole('dialog',{name:'Compliance decision'}).waitFor();
