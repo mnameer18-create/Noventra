@@ -10,29 +10,29 @@ type Props={workspace:RegulatoryWorkspace;error?:string;permissions:string[];onS
 const clasOptions=[{value:'S',label:'S — Standard'},{value:'G',label:'G — Guidance'},{value:'unclassified',label:'Unclassified'}];
 const appOptions=[{value:'pending_review',label:'Pending review'},{value:'applicable',label:'Applicable'},{value:'partially_applicable',label:'Partially applicable'},{value:'not_applicable',label:'Not applicable'}];
 export default function RegulatoryLibrary({workspace,error,permissions,onSelect,onReview,onUpload,onRetry}:Props){
- const [search,setSearch]=useState(''),[classification,setClassification]=useState(''),[reviewFilter,setReviewFilter]=useState(''),[includeTest,setIncludeTest]=useState(false);
+ const [search,setSearch]=useState(''),[clauseSearch,setClauseSearch]=useState(''),[classification,setClassification]=useState(''),[reviewFilter,setReviewFilter]=useState('');
  const [selected,setSelected]=useState<string|null>(null),[review,setReview]=useState<ClauseRecord|null>(null),[decision,setDecision]=useState('confirmed'),[tag,setTag]=useState('unclassified'),[app,setApp]=useState('applicable'),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[formError,setFormError]=useState('');
  const allowed=(p:string)=>permissions.includes(p);
  const docs=(workspace.documents||[]).filter(x=>(includeTest||!x.is_test_data)&&(!search||[x.title,x.document_code,x.version_label].join(' ').toLowerCase().includes(search.toLowerCase())));
- const active=docs.find(x=>x.id===(selected||workspace.selected_document_id))||docs[0];
- const rows=useMemo(()=>((workspace.clauses||[]).filter(x=>x.document_id===active?.id)).filter(x=>(!classification||x.classification===classification)&&(!reviewFilter||x.review_status===reviewFilter)&&(!search||[x.clause_number,x.clause_title,x.requirement_text,x.section_title].join(' ').toLowerCase().includes(search.toLowerCase()))),[workspace.clauses,active?.id,classification,reviewFilter,search]);
+ const active=(workspace.documents||[]).find(x=>x.id===(selected||workspace.selected_document_id))||(workspace.documents||[])[0];
+ const rows=useMemo(()=>((workspace.clauses||[]).filter(x=>x.document_id===active?.id)).filter(x=>(!classification||x.classification===classification)&&(!reviewFilter||x.review_status===reviewFilter)&&(!clauseSearch||[x.clause_number,x.clause_title,x.requirement_text,x.section_title].join(' ').toLowerCase().includes(clauseSearch.toLowerCase()))),[workspace.clauses,active?.id,classification,reviewFilter,clauseSearch]);
  const open=(x:ClauseRecord)=>{setReview(x);setDecision('confirmed');setTag(x.classification||'unclassified');setApp(x.applicability_status==='pending_review'?'applicable':x.applicability_status||'applicable');setReason(x.applicability_rationale||'');setFormError('')};
  async function save(){if(!review)return;const rationale=reason.trim();if((app==='not_applicable'||tag!==review.classification||decision==='rejected')&&!rationale){setFormError('Provide a reason for this decision.');return}setBusy(true);setFormError('');try{await onReview({p_clause_id:review.id,p_review_status:decision,p_applicability_status:app,p_classification:tag,p_rationale:rationale||null});setReview(null);setMessage('Clause review saved')}catch(e){setFormError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
  async function choose(id:string){setSelected(id);setBusy(true);try{await onSelect(id)}catch(e){setFormError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
  return <div className="nv-library">
  <div className="nv-header"><div className="text-eyebrow">Regulatory Library</div><h1 className="text-title-1">Policy documents</h1><p className="text-body">Browse published requirements and record Compliance decisions. Regulatory source text remains unchanged.</p></div>
  <div className="nv-row nv-library-toolbar">
-   <div className="nv-field"><label className="nv-label" htmlFor="library-search">Search documents and clauses</label><input id="library-search" className="nv-input" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Title, document code or clause text"/></div>
+   <div className="nv-field"><label className="nv-label" htmlFor="library-search">Search documents</label><input id="library-search" className="nv-input" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Title or document code"/></div>
    <Select label="Clause type" value={classification} onChange={setClassification} options={[{value:'',label:'All types'},...clasOptions]}/>
    <Select label="Review status" value={reviewFilter} onChange={setReviewFilter} options={[{value:'',label:'All statuses'},{value:'pending_review',label:'Pending review'},{value:'ai_extracted',label:'Awaiting review'},{value:'confirmed',label:'Confirmed'},{value:'rejected',label:'Rejected'}]}/>
-   <label className="nv-library-check"><input type="checkbox" checked={includeTest} onChange={e=>setIncludeTest(e.target.checked)}/> Include test documents</label>
+   <div className="nv-field"><label className="nv-label" htmlFor="clause-search">Search clauses</label><input className="nv-input" id="clause-search" value={clauseSearch} onChange={e=>setClauseSearch(e.target.value)} placeholder="Clause number or text"/></div>
    {allowed('regulatory_upload')&&<button className="nv-btn nv-btn--primary" type="button" onClick={onUpload}>Add Policy Document</button>}
  </div>
  {error&&<States state="error" title="Unable to load the Regulatory Library" detail={error} onRetry={onRetry}/>}
  <div className="nv-split nv-library-layout">
   <GlassCard compact className="nv-split-side" title="Policy documents">
    <div className="nv-card-head"><h2 className="text-headline">Documents</h2><StatusPill label={docs.length+' shown'}/></div>
-   {!docs.length?<States state={workspace.documents?.length?'filtered-empty':'empty'} title="No matching documents" detail="Change the search or filters to see another document." onRetry={()=>{setSearch('');setIncludeTest(false);setClassification('');setReviewFilter('')}}/>:
+   {!docs.length?<States state={workspace.documents?.length?'filtered-empty':'empty'} title="No matching documents" detail="Change the search or filters to see another document." onRetry={()=>{setClauseSearch('');setClassification('');setReviewFilter('');setClauseSearch('')}}/>:
    <ul className="nv-queue">{docs.map(d=><li key={d.id}><button type="button" className={'nv-qitem '+(active?.id===d.id?'is-selected':'')} aria-current={active?.id===d.id?'true':undefined} onClick={()=>choose(d.id)}><span className="nv-qitem-title">{d.title}</span><span className="nv-qitem-meta">{d.document_code||'Document code not recorded'} · {d.clause_count??'—'} clauses</span>{d.is_test_data&&<span className="nv-sample">Sample data</span>}</button></li>)}</ul>}
   </GlassCard>
   <GlassCard className="nv-split-main" title="Regulatory clauses">
