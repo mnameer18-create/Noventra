@@ -30,7 +30,6 @@ try{
       else if(name==='get_regulatory_library_v2')data=workspace.regulatory;
       else if(name==='get_gap_assessment_workspace_v2')data=workspace.gap;
       else if(name==='get_secure_upload_context_v1')data={regulatory_documents:[],remediation_actions:[]};
-      else if(name==='get_phase10_intelligence_history_v1')data=[];
       else if(name==='get_phase8_builder_workspace_v1')data={};
       return {data,error:null};
      },

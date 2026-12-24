@@ -136,3 +136,9 @@ label.nv-wf-check{width:auto;height:auto;flex:0 1 auto;white-space:nowrap}label.
 @media print{#toast-root,.nv-toast,.toast{display:none!important}}
 @media print{html,body{background:#fff!important}}
 .builderstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.nv-wf .nv-table td .nv-wrap{min-width:160px}
+
+/* 051: AI */
+.nv-ai-panel{border-left:3px solid var(--ai,var(--accent))}.nv-ai-panel .nv-card-head h3{margin-top:6px}.nv-btn--ai{display:inline-flex;align-items:center;gap:8px}
+.nv-ai-ref{display:inline-block;min-width:26px;padding:1px 6px;margin:0 2px;border-radius:999px;background:var(--info-soft);color:var(--info-ink);font-size:11px;font-weight:650;text-align:center;text-decoration:none}
+.nv-ai-list{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}.nv-ai-sources ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.nv-ai-sources li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nv-ai-sources li span{overflow-wrap:anywhere}
+.nv-ai-feedback{align-items:center}.nv-ai-ask{margin:12px 0}

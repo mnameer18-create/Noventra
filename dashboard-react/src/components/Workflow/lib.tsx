@@ -10,6 +10,8 @@ export interface PageContext{
  uploadPdf:(file:File,folder?:'evidence'|'regulatory'|'internal')=>Promise<{storage_path:string;file_name:string}>;
  openFile:(path:string)=>Promise<void>;
  go:(page:string)=>void;canPage:(page:string)=>boolean;reloadAccess:()=>Promise<void>;invite?:(email:string)=>Promise<string>;
+ /** Asks the AI service. It never changes a record. */
+ ai?:<T>(task:string,input:Record<string,unknown>)=>Promise<{request_id:string;question?:string|null;output:T;sources:{ref:string;kind:string;title:string;page?:number|null;id?:string|null}[]}>;
 }
 const dateOnly=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
 const dateTime=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'});

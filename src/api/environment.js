@@ -9,17 +9,13 @@
       name: 'Staging · aegis-ai-test',
       supabaseUrl: 'https://ekndgnhiivfoczewmgpz.supabase.co',
       supabasePublishableKey: 'sb_publishable_idd-JynLjOlmeEY4_lXQGQ_mTDg-8R1',
-      uploadBucket: 'noventra-compliance-files',
-      existingAiWebhook: 'https://woolly-mediumblue-frog-03.hostingersite.com/webhook/noventra-intelligence-v1',
-      existingUploadWebhook: 'https://woolly-mediumblue-frog-03.hostingersite.com/webhook/noventra-secure-upload-intake-v1'
+      uploadBucket: 'noventra-compliance-files'
     },
     dev: {
       name: 'Development · noventra-dev',
       supabaseUrl: '',
       supabasePublishableKey: '',
-      uploadBucket: 'noventra-compliance-files',
-      existingAiWebhook: '',
-      existingUploadWebhook: ''
+      uploadBucket: 'noventra-compliance-files'
     }
   };
   // An explicit deployment config can override defaults; never infer environment from a user-controlled URL parameter.

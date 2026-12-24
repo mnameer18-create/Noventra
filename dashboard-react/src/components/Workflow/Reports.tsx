@@ -1,3 +1,4 @@
+import {ReportSummary} from '../Ai';
 import {useMemo,useState} from 'react';
 import {Gate,PageHead,StatusPill,States,day,moment,plural,today,useLoad,words,type PageContext} from './lib';
 type Row=Record<string,string|number|boolean|null>;
@@ -16,7 +17,7 @@ const keyFigures=(p:Pack):[string,number][]=>[['Actions closed',p.closed_actions
 /** Text that starts like a formula is made harmless before it reaches Excel. */
 function cell(v:string){const x=/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v)?"'"+v:v;return '"'+x.replace(/"/g,'""')+'"'}
 export default function Reports({ctx}:{ctx:PageContext}){
- const periods=useMemo(quarters,[]);const [period,setPeriod]=useState(periods[0].value),[audience,setAudience]=useState(ctx.committees[0]||'Board'),[off,setOff]=useState<string[]>([]);
+ const periods=useMemo(quarters,[]);const [period,setPeriod]=useState(periods[0].value),[summary,setSummary]=useState(''),[audience,setAudience]=useState(ctx.committees[0]||'Board'),[off,setOff]=useState<string[]>([]);
  const [from,to]=period.split('|');const load=useLoad<Pack>(ctx,'get_report_pack_v1',{p_from:from,p_to:to});const p=load.data;const all=p?sections(p):[],shown=all.filter(s=>!off.includes(s.key));
  function csv(){if(!p)return;const lines=[[p.client.organisation_name],[`Compliance report for ${audience}`],[`Period ${day(p.from)} to ${day(p.to)}`],[`Produced ${moment(p.as_of)}`],[],['Key figures'],...keyFigures(p).map(([l,v])=>[l,String(v)]),[]] as string[][];for(const s of shown){lines.push([s.title],...(s.note?[[s.note]]:[]),s.cols.map(c=>c[0]),...s.rows.map(r=>s.cols.map(c=>c[1](r))),[])}
   const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`Compliance report ${from} to ${to}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -24,11 +25,12 @@ export default function Reports({ctx}:{ctx:PageContext}){
   <div className="nv-split">
    <section className="nv-glass nv-split-side nv-stack nv-no-print" aria-label="Report settings"><h2 className="text-headline">Report settings</h2>
     <div className="nv-field"><label className="nv-label" htmlFor="rp-a">Audience</label><div className="nv-select-wrap"><select id="rp-a" className="nv-select" value={audience} onChange={e=>setAudience(e.target.value)}>{(ctx.committees.length?ctx.committees:['Board']).map(c=><option key={c}>{c}</option>)}</select></div></div>
-    <div className="nv-field"><label className="nv-label" htmlFor="rp-p">Period</label><div className="nv-select-wrap"><select id="rp-p" className="nv-select" value={period} onChange={e=>setPeriod(e.target.value)}>{periods.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></div></div>
+    <div className="nv-field"><label className="nv-label" htmlFor="rp-p">Period</label><div className="nv-select-wrap"><select id="rp-p" className="nv-select" value={period} onChange={e=>{setPeriod(e.target.value);setSummary('')}}>{periods.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></div></div>
     <fieldset className="nv-wf-checks"><legend className="nv-label">Sections</legend>{all.map(s=><label key={s.key}><input type="checkbox" checked={!off.includes(s.key)} onChange={e=>setOff(o=>e.target.checked?o.filter(k=>k!==s.key):[...o,s.key])}/>{s.title}</label>)}</fieldset>
-    <div className="nv-row"><button type="button" className="nv-btn nv-btn--primary" disabled={!p||load.loading||!shown.length} onClick={()=>window.print()}>Print or save as PDF</button><button type="button" className="nv-btn" disabled={!p||load.loading||!shown.length} onClick={csv}>Download for Excel</button></div></section>
+    <div className="nv-row"><button type="button" className="nv-btn nv-btn--primary" disabled={!p||load.loading||!shown.length} onClick={()=>window.print()}>Print or save as PDF</button><button type="button" className="nv-btn" disabled={!p||load.loading||!shown.length} onClick={csv}>Download for Excel</button></div>{p&&<ReportSummary key={p.from+p.to} ctx={ctx} from={p.from} to={p.to} text={summary} onText={setSummary}/>}</section>
    <Gate load={load} title="The report">{p&&<article className="nv-glass nv-split-main nv-stack nv-report" aria-busy={load.loading} aria-label="Report preview">
     <header><div className="text-eyebrow">{p.client.organisation_name}</div><h2 className="text-title-3">Compliance report for {audience}</h2><p className="nv-muted">{day(p.from)} to {day(p.to)} · Produced {moment(p.as_of)}</p></header>
+    {summary.trim()&&<section><h3 className="text-headline">Management summary</h3>{summary.trim().split(/\n\s*\n/).map((t,i)=><p className="text-body" key={i}>{t}</p>)}<p className="text-caption nv-muted">First draft written by AI. Responsible for the text: {ctx.email}</p></section>}
     <div className="nv-wf-keyfigs">{keyFigures(p).map(([l,v])=><div key={l}><strong className="nv-num">{v.toLocaleString('en-MY')}</strong><span>{l}</span></div>)}</div>
     {shown.map(s=><section key={s.key}><h3 className="text-headline">{s.title}</h3>{s.note&&<p className="text-caption nv-muted">{s.note}</p>}{s.rows.length?<div className="nv-table-wrap" tabIndex={0} role="region" aria-label="Table"><table className="nv-table"><thead><tr>{s.cols.map(c=><th key={c[0]} scope="col">{c[0]}</th>)}</tr></thead><tbody>{s.rows.map((r,i)=><tr key={i}>{s.cols.map(c=><td key={c[0]}>{c[1](r)}</td>)}</tr>)}</tbody></table></div>:<p className="text-body">{s.empty}</p>}</section>)}
     {!shown.length&&<States state="empty" title="No section chosen" detail="Choose at least one section."/>}
