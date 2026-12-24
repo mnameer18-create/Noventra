@@ -52,7 +52,7 @@ try{
      storage:{from(){return {upload:async()=>({error:null})}}}
     }}};
   });
-  await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+  await page.route('**/modules/vendor/supabase-js*',r=>r.abort());
   await page.goto('http://127.0.0.1:5186/index.html',{waitUntil:'domcontentloaded'});
   await page.locator('.nv-dash h1').waitFor({timeout:15000});
   await page.locator('#dock').getByRole('button',{name:/Library/}).click();
