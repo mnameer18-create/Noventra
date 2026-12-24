@@ -13,6 +13,7 @@ import Reports from './components/Workflow/Reports';
 import Audit from './components/Workflow/Audit';
 import Reminders from './components/Workflow/Reminders';
 import Setup from './components/Workflow/Setup';
+import Intelligence from './components/Ai/Intelligence';
 
 // A single self-contained browser bundle. React takes over the Dashboard,
 // app bar and dock. Legacy pages continue to mount into #view until their PRs.
@@ -28,7 +29,7 @@ export function mountFrame(header:HTMLElement,dock:HTMLElement,props:FrameProps)
 }
 export function unmountFrame():void{headerRoot?.unmount();dockRoot?.unmount();headerRoot=null;dockRoot=null;headerElement=null;dockElement=null}
 
-const PAGES:Record<string,React.ComponentType<{ctx:PageContext;start?:string}>>={home:Dashboard,remediation:Remediation,cet:Cet,issues:Issues,reports:Reports,audit:Audit,reminders:Reminders,setup:Setup,users:Setup};
+const PAGES:Record<string,React.ComponentType<{ctx:PageContext;start?:string}>>={home:Dashboard,remediation:Remediation,cet:Cet,issues:Issues,reports:Reports,audit:Audit,reminders:Reminders,setup:Setup,users:Setup,ai:Intelligence};
 /** Pages that load their own data. Returns false when the page is not one of them. */
 export function mountPage(node:HTMLElement,page:string,ctx:PageContext):boolean{
  const Page=PAGES[page];if(!Page)return false;

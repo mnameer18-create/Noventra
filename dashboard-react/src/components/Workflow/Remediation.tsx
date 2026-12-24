@@ -1,3 +1,4 @@
+import {ExplainAction} from '../Ai';
 import {useMemo,useState} from 'react';
 import {ClauseTag} from '../Shared';
 import {Due,Facts,FileRow,FormSheet,Gate,History,Returned,PageHead,Queue,SearchBox,StatusPill,States,Steps,Tiles,day,severityTone,stepsFrom,today,takeFocus,useLoad,useToast,words,type FileRef,type FormSpec,type PageContext,type TrailEntry} from './lib';
@@ -47,6 +48,7 @@ function Detail({a,ctx,open}:{a:Action;ctx:PageContext;open:(f:FormSpec)=>void})
  return <section className="nv-glass nv-split-main nv-stack nv-wf-detail" id="nv-detail" aria-label="Action detail">
   <div><StatusPill label={isDone(a)?words(a.status):'Awaiting '+(a.waiting_for||'BU owner').replace('BU owner','BU')} tone={isDone(a)?'success':'info'}/><h2 className="text-title-3">{a.title}</h2><p className="text-callout nv-muted nv-row">{[a.document_title,a.clause_number&&'Clause '+a.clause_number].filter(Boolean).join(' · ')}{a.classification&&<ClauseTag classification={a.classification}/>}</p>{a.description&&<p className="text-body">{a.description}</p>}</div>
   <Facts items={[['Business Unit',a.business_unit||'Not set'],['Due date',a.days_overdue?<Due date={a.effective_due_date} overdue={a.days_overdue}/>:day(a.effective_due_date)],['Severity',words(a.severity)],['Round',s?String(s.round):'Not started']]}/>
+  {!isDone(a)&&<ExplainAction ctx={ctx} id={a.action_id}/>}
   {s&&<section className="nv-panel nv-panel--decision" aria-label="BU response"><h3 className="text-headline">BU response: {words(s.response_type).toLowerCase()}</h3>{s.note&&<p className="text-body">{s.note}</p>}<FileRow file={s.file} ctx={ctx}/></section>}
   {s&&!isDone(a)&&<Returned trail={s.trail}/>}
   {a.old_evidence.map(e=><div key={e.evidence_id} className="nv-panel"><FileRow ctx={ctx} label="Sent before the new process" file={e}/>{can('return_old_evidence')&&<button type="button" className="nv-btn" onClick={()=>open({title:'Return old evidence',intro:<p>The BU owner sends it again with the new form.</p>,submit:'Return',danger:true,done:'Returned to the BU owner',fields:[{name:'comment',label:'Comment',kind:'area',required:true}],run:v=>ctx.call('review_remediation_evidence_live_v1',{p_evidence_id:e.evidence_id,p_decision:'rejected',p_comment:v.comment})})}>Return for new submission</button>}</div>)}

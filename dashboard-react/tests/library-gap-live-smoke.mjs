@@ -45,7 +45,6 @@ try{
        else if(name==='get_remediation_workflow_v1')data={counts:{open:remediation.actions.length},actions:remediation.actions.map(a=>({action_id:a.action_id,title:a.action_title,description:'',severity:a.priority,status:a.status,business_unit:a.owner_business_unit,due_date:a.due_date,effective_due_date:a.due_date,days_overdue:0,submissions:[],extensions:[],old_evidence:[],available_actions:[]}))};
        else if(name==='get_dashboard_records_v1')data={as_of:'2026-12-23T12:00:00Z',today:'2026-12-23',scope:'all',regulator:'BNM',units:[],documents:[],items:[],tests:[],issues:[],submissions:[],escalation:{hod:1,head:15},layouts:[]};
        else if(name==='get_secure_upload_context_v1')data={regulatory_documents:[],remediation_actions:[]};
-       else if(name==='get_phase10_intelligence_history_v1')data=[];
        else if(name==='get_phase8_builder_workspace_v1')data={};
        return {data,error:null};
      },

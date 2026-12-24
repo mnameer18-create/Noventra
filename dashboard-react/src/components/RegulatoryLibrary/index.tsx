@@ -1,3 +1,4 @@
+import {DocumentSummary} from '../Ai';
 import {useMemo,useState,useRef} from 'react';
 import {GlassCard,ClauseTag,StatusPill,Sheet,Select,States,Toast} from '../Shared';
 import {AddDocument,BulkConfirm,EffectiveDate,byNumber,type DatedDocument} from '../Workflow/LibraryTools';
@@ -48,6 +49,7 @@ export default function RegulatoryLibrary({workspace,error,permissions,onSelect,
   <GlassCard className="nv-split-main" title="Regulatory clauses">
    {!active?<States state="empty" title="Select a policy document" detail="Choose a document to review its clauses."/>:<>
    <div className="nv-card-head"><div><div className="text-eyebrow">Selected document</div><h2 className="text-headline">{active.title}</h2><p className="nv-muted">{active.document_code||'Document code not recorded'}</p></div><StatusPill label={active.clause_count&&active.pending_review_count===0?'Reviewed':words(active.ingestion_status||active.status)} tone={active.clause_count&&active.pending_review_count===0?'success':'info'}/></div>
+   {ctx&&!!active.clause_count&&<DocumentSummary key={active.id} ctx={ctx} id={active.id}/>}
    {ctx?<EffectiveDate key={active.id} doc={active} ctx={ctx} onChanged={async m=>{setMessage(m);await choose(active.id)}}/>:<dl className="nv-library-date"><dt>Effective date</dt><dd>{myDate(active.effective_date)}</dd></dl>}
    {active.marks_suggested&&<p className="nv-panel" role="note">Standard and Guidance were suggested from the wording, because this document does not mark them. Check each one before you confirm.</p>}
    {active.added_by_me&&<p className="nv-muted">You added this document, so a different person confirms its clauses.</p>}

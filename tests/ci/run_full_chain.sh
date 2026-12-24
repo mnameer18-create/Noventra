@@ -17,7 +17,7 @@ fresh() { PGDATABASE=postgres q -c "drop database if exists $1" -c "create datab
 
 fresh noventra_ci
 for f in supabase/migrations/*.sql; do apply "$f"; done
-for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql tests/compliance_workflow_v8.sql tests/dates_reminders_overview.sql tests/client_setup.sql tests/upload_and_assessment.sql tests/review_fixes_047.sql tests/feedback_049.sql tests/full_test_050.sql; do q -f "$t"; echo "PASS $t"; done
+for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql tests/compliance_workflow_v8.sql tests/dates_reminders_overview.sql tests/client_setup.sql tests/upload_and_assessment.sql tests/review_fixes_047.sql tests/feedback_049.sql tests/full_test_050.sql tests/ai_service_051.sql; do q -f "$t"; echo "PASS $t"; done
 
 fresh noventra_ci_upgrade
 for f in supabase/migrations/0[0-2]*.sql supabase/migrations/03[0-5]*.sql; do apply "$f"; done
@@ -33,4 +33,4 @@ for n in 1 2; do apply supabase/migrations/038_*.sql; apply supabase/migrations/
 q -f tests/ci/upgrade_6_after_038.sql; echo "PASS 038-039 on existing data"
 q -f tests/ci/upgrade_6b_before_040.sql
 for n in 1 2; do for f in supabase/migrations/0[45][0-9]_*.sql; do apply "$f"; done; done
-q -f tests/ci/upgrade_7_after_042.sql; echo "PASS 040-050 on existing data"
+q -f tests/ci/upgrade_7_after_042.sql; echo "PASS 040-051 on existing data"
