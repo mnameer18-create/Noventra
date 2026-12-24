@@ -1,5 +1,5 @@
 {
-  "name": "Noventra | Secure Upload Intake v1 | Phases 3–5",
+  "name": "Noventra | Secure Upload Intake v1.1 | Batched BNM Regulatory Extraction",
   "nodes": [
     {
       "parameters": {
@@ -77,7 +77,12 @@
       "position": [
         -1040,
         80
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -155,7 +160,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const extracted=$input.first().json;const job=$('Claim Secure Upload Job — Supabase').first().json;const body=$('Authenticated Secure Upload Webhook').first().json.body;const pages=Array.isArray(extracted.text)?extracted.text:[String(extracted.text||'')];const cleaned=pages.map((p,i)=>('[PDF page '+(i+1)+']\\n'+String(p||'').replace(/\\r/g,'').trim())).filter(Boolean);const documentText=cleaned.join('\\n\\n');if(documentText.length<80)throw new Error('Regulatory PDF extraction returned insufficient text');let hash=2166136261;for(let i=0;i<documentText.length;i++){hash^=documentText.charCodeAt(i);hash=Math.imul(hash,16777619)}const checksum=(hash>>>0).toString(16).padStart(8,'0').repeat(8);return [{json:{request_id:'secure-upload-'+job.id,title:job.title||job.file_name,document_code:body.document_code||('UPLOAD-'+job.id.slice(0,8).toUpperCase()),source_org:'Bank Negara Malaysia',source_url:body.signed_url,file_name:job.file_name,storage_path:job.storage_path,version_label:body.version_label||'Uploaded version',publication_date:body.publication_date||null,effective_date:body.effective_date||null,document_type:'policy_document',jurisdiction:'Malaysia',document_text:documentText,page_count:Number(extracted.numpages||pages.length),checksum_sha256:checksum,parser_version:String(extracted.version||'n8n-pdf')}}];"
+        "jsCode": "const extracted=$input.first().json;\nconst job=$('Claim Secure Upload Job — Supabase').first().json;\nconst body=$('Authenticated Secure Upload Webhook').first().json.body;\nconst rawPages=Array.isArray(extracted.text)?extracted.text:[String(extracted.text||'')];\nconst sourcePages=rawPages.map((p,i)=>({page:i+1,text:String(p||'').replace(/\\r/g,'').trim()}));\nconst declaredPages=Number(extracted.numpages||rawPages.length);\nif(declaredPages!==sourcePages.length)throw new Error('PDF page count mismatch: extracted '+sourcePages.length+' of '+declaredPages);\nconst documentText=sourcePages.map(p=>'[PDF page '+p.page+']\\n'+p.text).join('\\n\\n');\nif(documentText.length<80)throw new Error('Regulatory PDF extraction returned insufficient text');\nif(sourcePages.some(p=>p.text.length===0))throw new Error('PDF contains pages with no extracted text: run OCR / manual source check before ingesting');\nlet hash=2166136261;for(let i=0;i<documentText.length;i++){hash^=documentText.charCodeAt(i);hash=Math.imul(hash,16777619)}\nconst checksum=(hash>>>0).toString(16).padStart(8,'0').repeat(8);\nreturn [{json:{request_id:'secure-upload-'+job.id,title:job.title||job.file_name,document_code:body.document_code||('UPLOAD-'+job.id.slice(0,8).toUpperCase()),source_org:'Bank Negara Malaysia',source_url:null,file_name:job.file_name,storage_path:job.storage_path,version_label:body.version_label||'Uploaded version',publication_date:body.publication_date||null,effective_date:body.effective_date||null,document_type:'policy_document',jurisdiction:'Malaysia',page_count:declaredPages,source_pages:sourcePages,checksum_sha256:checksum,parser_version:String(extracted.version||'n8n-pdf'),checksum_method:'legacy_fingerprint_not_cryptographic'}}];"
       },
       "id": "reg-normalize",
       "name": "Normalize Secure Regulatory PDF",
@@ -183,7 +188,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({model:'gpt-4o-mini',temperature:0,response_format:{type:'json_object'},messages:[{role:'system',content:'You are extracting a Bank Negara Malaysia policy document for a compliance system. Return one JSON object with a clauses array only. Extract every numbered clause and sub-clause as a separate record. requirement_text MUST reproduce the source clause text verbatim: do not summarise, paraphrase, shorten, merge, rewrite, interpret or add words. Keep lettered/numbered subparagraphs that belong to the clause in the exact source wording. classification must be S only when the source explicitly marks that clause with S, G only when explicitly marked G, otherwise unclassified; never infer S/G from wording. Preserve clause_number, clause_title, section_reference/section_title, page_start/page_end from [PDF page N] markers, and extraction_confidence. guidance_text must be null unless the source contains distinct guidance text attached to that same numbered clause. Definitions, headings, tables and appendices must not be invented as requirements; where they are themselves numbered source provisions, preserve them verbatim and classify only from explicit S/G markers. review_status should be review_required whenever classification is unclassified or confidence is below 0.95. Never generate a compliance conclusion during ingestion.'},{role:'user',content:'Document: '+$json.title+'\\n\\n'+$json.document_text}]}) }}",
+        "jsonBody": "={{ JSON.stringify({model:'gpt-4o-mini',temperature:0,response_format:{type:'json_object'},messages:[{role:'system',content:'Extract ALL numbered clauses and subclauses from this Bank Negara Malaysia PDF PAGE BATCH, not a summary. Return JSON with a clauses array. Every clause must have clause_number, clause_title, section_reference, section_title, page_start, page_end, classification (S, G, or unclassified), requirement_text, guidance_text, extraction_confidence. requirement_text must reproduce source wording verbatim, no paraphrases or inventions. S/G only where explicitly marked by the source. Include tables/appendices as source references in associated clauses, not fabricated obligations. Never give a compliance conclusion. If a clause continues beyond the provided pages, include the visible fragment and give extraction_confidence <= 0.5 so a reviewer can reconcile it.'},{role:'user',content:'Document: '+$json.document_title+'\\nPages '+$json.page_start+'-'+$json.page_end+'\\n\\n'+$json.batch_text}],max_completion_tokens:8000}) }}",
         "options": {
           "timeout": 180000
         }
@@ -193,21 +198,26 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        60,
+        200,
         -260
-      ]
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Noventra OpenAI API (shared)"
+        }
+      }
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const ai=$input.first().json;const source=$('Normalize Secure Regulatory PDF').first().json;let parsed={};try{parsed=JSON.parse(ai?.choices?.[0]?.message?.content||'{}')}catch{}let clauses=Array.isArray(parsed.clauses)?parsed.clauses:[];clauses=clauses.map((c,i)=>{const raw=String(c.classification||'').toUpperCase();const classification=['S','G'].includes(raw)?raw:'unclassified';const confidence=Math.max(0,Math.min(1,Number(c.extraction_confidence??0)));const pageStart=Math.max(1,Number(c.page_start||1));return {clause_number:String(c.clause_number||('AI-'+(i+1))),clause_title:c.clause_title||null,section_reference:c.section_reference||null,section_title:c.section_title||c.section_reference||null,page_start:pageStart,page_end:Math.max(pageStart,Number(c.page_end||pageStart)),classification,requirement_text:String(c.requirement_text||'').trim(),guidance_text:c.guidance_text||null,confidence,extraction_confidence:confidence,review_status:confidence>=0.95&&['S','G'].includes(classification)?'ai_extracted':'review_required',metadata:{source_text_mode:'verbatim',classification_mode:'explicit_source_marker_only'}};}).filter(c=>c.requirement_text);if(!clauses.length)throw new Error('No regulatory clauses extracted');return [{json:{title:source.title,document_code:source.document_code,source_org:source.source_org,source_url:source.source_url,file_name:source.file_name,storage_path:source.storage_path,version_label:source.version_label,effective_date:source.effective_date,publication_date:source.publication_date,document_type:source.document_type,jurisdiction:source.jurisdiction,checksum_sha256:source.checksum_sha256,request_id:source.request_id,extraction_model:'gpt-4o-mini',clauses,metadata:{extraction_method:'secure_ui_upload',parser_version:source.parser_version,page_count:source.page_count,storage_path:source.storage_path,source_text_mode:'verbatim',classification_mode:'explicit_source_marker_only'}}}];"
+        "jsCode": "const results=$input.all();\nconst batches=$('Split Regulatory PDF into Page Batches').all();\nconst source=$('Normalize Secure Regulatory PDF').first().json;\nif(!results.length||results.length!==batches.length)throw new Error('Incomplete AI batch execution: '+results.length+' responses for '+batches.length+' batches');\nconst byKey=new Map();\nlet extractedCount=0;\nfor(let i=0;i<results.length;i++){\n  let parsed;\n  try{parsed=JSON.parse(results[i].json?.choices?.[0]?.message?.content||'');}\n  catch(e){throw new Error('AI returned invalid JSON for PDF batch '+i);}\n  if(!Array.isArray(parsed.clauses))throw new Error('AI returned no clauses array for PDF batch '+i);\n  const span=batches[i].json;\n  for(const c of parsed.clauses){\n    const number=String(c.clause_number||'').trim();\n    const content=String(c.requirement_text||'').trim();\n    if(!number||!content)continue;\n    const first=Number(c.page_start),last=Number(c.page_end||c.page_start);\n    if(!Number.isInteger(first)||!Number.isInteger(last)||first<span.page_start||last>span.page_end||last<first)\n      throw new Error('Invalid source-page mapping for clause '+number+' in PDF batch '+i);\n    const cls=String(c.classification||'').toUpperCase();\n    const classification=['S','G'].includes(cls)?cls:'unclassified';\n    const confidence=Math.max(0,Math.min(1,Number(c.extraction_confidence??0)));\n    const candidate={clause_number:number,clause_title:c.clause_title||null,\n      section_reference:c.section_reference||null,section_title:c.section_title||c.section_reference||null,\n      page_start:first,page_end:last,classification,requirement_text:content,guidance_text:c.guidance_text||null,\n      confidence,extraction_confidence:confidence,review_status:'review_required',\n      metadata:{source_text_mode:'verbatim_unverified',classification_mode:'explicit_source_marker_only',source_batch:i,requires_human_verification:true}};\n    const key=number.toLowerCase();\n    const previous=byKey.get(key);\n    if(!previous||candidate.requirement_text.length>previous.requirement_text.length)byKey.set(key,candidate);\n    extractedCount++;\n  }\n}\nconst clauses=Array.from(byKey.values()).sort((a,b)=>a.page_start-b.page_start||a.clause_number.localeCompare(b.clause_number,undefined,{numeric:true}));\nif(!clauses.length)throw new Error('No regulatory clauses extracted after processing all PDF batches');\nconst covered=new Set();\nfor(const b of batches){for(let p=b.json.page_start;p<=b.json.page_end;p++)covered.add(p);}\nif(covered.size!==source.page_count)throw new Error('PDF page coverage incomplete: '+covered.size+'/'+source.page_count);\nreturn [{json:{title:source.title,document_code:source.document_code,source_org:source.source_org,\n  source_url:source.source_url,file_name:source.file_name,storage_path:source.storage_path,\n  version_label:source.version_label,effective_date:source.effective_date,publication_date:source.publication_date,\n  document_type:source.document_type,jurisdiction:source.jurisdiction,checksum_sha256:source.checksum_sha256,\n  request_id:source.request_id,extraction_model:'gpt-4o-mini',clauses,\n  metadata:{extraction_method:'secure_ui_upload_batched',parser_version:source.parser_version,\n    page_count:source.page_count,processed_page_count:covered.size,ai_batches:batches.length,\n    raw_clause_candidates:extractedCount,distinct_clause_candidates:clauses.length,\n    source_text_mode:'verbatim_unverified',classification_mode:'explicit_source_marker_only',\n    source_review_status:'review_required',checksum_method:source.checksum_method,storage_path:source.storage_path}}}];"
       },
       "id": "reg-prepare",
       "name": "Prepare Secure Clause Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        280,
+        440,
         -260
       ]
     },
@@ -240,7 +250,12 @@
       "position": [
         500,
         -260
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -269,7 +284,12 @@
       "position": [
         720,
         -260
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -446,7 +466,12 @@
       "position": [
         500,
         40
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -536,7 +561,12 @@
       "position": [
         -160,
         320
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -561,6 +591,19 @@
       "position": [
         60,
         320
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Separate AI calls by PDF pages. This prevents long BNM PDs from truncating in one prompt.\n// Overlap a source page between adjacent batches; dedupe by source clause number afterwards.\nconst source=$input.first().json;\nconst pages=source.source_pages||[];\nconst MAX_CHARS=11500;\nif(!pages.length)throw new Error('PDF has no extracted pages');\nconst batches=[];\nlet pos=0;\nwhile(pos<pages.length){\n  const start=pos;\n  let chars=0,end=pos;\n  while(end<pages.length){\n    const add=pages[end].text.length+40;\n    if(add>MAX_CHARS)throw new Error('PDF page '+pages[end].page+' exceeds '+MAX_CHARS+' characters; split large page or use controlled OCR');\n    if(end>start && chars+add>MAX_CHARS)break;\n    chars+=add;end++;\n  }\n  if(end<=start)throw new Error('Unable to form PDF page batch');\n  const selected=pages.slice(start,end);\n  batches.push({json:{\n    batch_index:batches.length,\n    page_start:selected[0].page,page_end:selected[selected.length-1].page,\n    document_title:source.title,\n    batch_text:selected.map(p=>'[PDF page '+p.page+']\\n'+p.text).join('\\n\\n')\n  }});\n  // Use one-page overlap only when it does not prevent forward progress.\n  pos=end<pages.length && end-start>1?end-1:end;\n  if(batches.length>600)throw new Error('Excessive PDF batches; manual source processing required');\n}\nreturn batches;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Split Regulatory PDF into Page Batches",
+      "position": [
+        -30,
+        -260
       ]
     }
   ],
@@ -642,7 +685,7 @@
       "main": [
         [
           {
-            "node": "Extract Uploaded Regulatory Clauses With AI",
+            "node": "Split Regulatory PDF into Page Batches",
             "type": "main",
             "index": 0
           }
@@ -782,6 +825,17 @@
         [
           {
             "node": "Return Evidence Upload Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Regulatory PDF into Page Batches": {
+      "main": [
+        [
+          {
+            "node": "Extract Uploaded Regulatory Clauses With AI",
             "type": "main",
             "index": 0
           }
