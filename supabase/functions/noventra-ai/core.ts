@@ -65,7 +65,7 @@ export function check(b: Begin, out: Record<string, unknown>): Record<string, un
 
 export type Reply = { output: Record<string, unknown>; model: string; input: number; output_tokens: number; cost: number };
 type Usage = { model: string; input: number; output: number; cost: number };
-export class AiError extends Error { usage?: Usage; constructor(message: string, usage?: Usage) { super(message); this.usage = usage; } }
+export class AiError extends Error { usage?: Usage; code?: string; constructor(message: string, usage?: Usage, code?: string) { super(message); this.usage = usage; this.code = code; } }
 export async function ask(b: Begin, s: Settings, fetcher: typeof fetch = fetch): Promise<Reply> {
   const t = TASKS[b.task], model = t.model === 'strong' ? s.strong : s.fast;
   let r: Response;
@@ -74,7 +74,8 @@ export async function ask(b: Begin, s: Settings, fetcher: typeof fetch = fetch):
       body: JSON.stringify({ model, store: false, instructions: RULES, input: [{ role: 'user', content: prompt(b) }], reasoning: { effort: t.effort }, max_output_tokens: t.max, text: { format: { type: 'json_schema', name: b.task, strict: true, schema: t.schema } } }) });
   } catch (e) { throw new AiError((e as Error).name === 'TimeoutError' ? 'The AI took too long' : 'The AI service could not be reached', undefined); }
   const j = await r.json().catch(() => null);
-  if (!r.ok) { const code = j?.error?.code || j?.error?.type || r.status; throw new AiError(r.status === 401 ? 'AI key refused' : r.status === 429 ? (code === 'insufficient_quota' ? 'AI account has no credit' : 'AI service is busy') : 'AI service error ' + code); }
+  if (!r.ok) { const code = String(j?.error?.code || j?.error?.type || r.status), money = j?.error?.type === 'insufficient_quota' || /quota|credit|spend_limit|usage_limit/.test(code);
+    throw new AiError(r.status === 401 ? 'AI key refused' : money ? 'AI account has no credit' : r.status === 429 ? 'AI service is busy' : 'AI service error', undefined, code); }
   const [pi, po] = s.prices[model] || UNKNOWN, input = Number(j?.usage?.input_tokens) || 0, output = Number(j?.usage?.output_tokens) || 0, cost = (input * pi + output * po) / 1e6, usage = { model, input, output, cost };
   const parts = (j?.output || []).filter((x: { type: string }) => x.type === 'message').flatMap((x: { content: unknown[] }) => x.content || []) as { type: string; text?: string }[];
   if (parts.some((p) => p.type === 'refusal')) throw new AiError('The AI declined to answer this', usage);
@@ -83,7 +84,7 @@ export async function ask(b: Begin, s: Settings, fetcher: typeof fetch = fetch):
   catch (e) { throw new AiError(e instanceof SyntaxError ? 'The answer could not be read' : (e as Error).message, usage); }
 }
 
-const USER: Record<string, string> = { 'AI key refused': 'The AI is not connected correctly. Please tell your administrator.', 'AI account has no credit': 'The AI account has no credit left. Please tell your administrator.', 'AI service is busy': 'The AI is busy. Please try again in a minute.', 'The AI took too long': 'The AI took too long. Please try again.' };
+const USER: Record<string, string> = { 'AI key refused': 'The AI is not connected correctly. Please tell your administrator.', 'AI account has no credit': 'The AI account has no credit left or has reached its spending limit. Please tell your administrator.', 'AI service is busy': 'The AI is busy. Please try again in a minute.', 'The AI took too long': 'The AI took too long. Please try again.' };
 export type Db = { begin: (task: string, input: unknown) => Promise<{ data: Begin | null; error: string | null }>; finish: (args: Record<string, unknown>) => Promise<string | null> };
 export async function run(body: { task?: unknown; input?: unknown }, db: Db, s: Settings, fetcher: typeof fetch = fetch): Promise<{ status: number; body: Record<string, unknown> }> {
   const task = String(body.task || '');
@@ -97,11 +98,11 @@ export async function run(body: { task?: unknown; input?: unknown }, db: Db, s: 
     if (bad) { console.error('ai finish failed', bad); return { status: 500, body: { error: 'The answer could not be saved, so it is not shown. Please try again.' } }; }
     return { status: 200, body: { request_id: b.data.request_id, task, question: b.data.question, output: a.output, model: a.model, sources: b.data.sources.map(({ ref, kind, title, page, id }) => ({ ref, kind, title, page, id })) } };
   } catch (e) {
-    const u = (e as AiError).usage, m = (e as Error).message;
+    const u = (e as AiError).usage, m = (e as Error).message, why = (e as AiError).code ? `${m} (${(e as AiError).code})` : m;
     // A request that timed out may still be charged, so it is counted at an estimate.
     const cost = u?.cost ?? (m === 'The AI took too long' ? 0.05 : 0);
-    const bad = await finish(false, { p_model: u?.model ?? null, p_input_tokens: u?.input ?? 0, p_output_tokens: u?.output ?? 0, p_cost: cost, p_error: m }); if (bad) console.error('ai finish failed', bad);
-    console.error('ai failed', task, m);
+    const bad = await finish(false, { p_model: u?.model ?? null, p_input_tokens: u?.input ?? 0, p_output_tokens: u?.output ?? 0, p_cost: cost, p_error: why }); if (bad) console.error('ai finish failed', bad);
+    console.error('ai failed', task, why);
     return { status: 502, body: { error: USER[m] || 'The AI could not give a reliable answer. Please try again, or ask in another way.' } };
   }
 }
