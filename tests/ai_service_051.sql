@@ -24,6 +24,11 @@ begin
   perform pg_temp.want('1 BU maker sees own unit only',concat_ws(' ',r::text like '%Opsonly%',r::text like '%Techonly%',(r->'sources')::text like '%portable%',r::text like '%own Business Unit only%'),'t f f t');
   r := pg_temp.call(e,$q$public.ai_begin_v1('ask','{"question":"router kiosk zebra encrypt portable devices"}')$q$); perform pg_temp.finish(r,true,0.01);
   perform pg_temp.want('1 Compliance sees all, no rejected clause',concat_ws(' ',r::text like '%Opsonly%',r::text like '%Techonly%',r::text like '%must encrypt%',r::text like '%Rejected wording%',r#>>'{sources,0,ref}'),'t t t f S1');
+  -- 1b (052). a second search with other words, for the own running request only; a rare word counts more than common ones
+  r := pg_temp.call(e,$q$public.ai_begin_v1('ask','{"question":"How do we protect laptops?"}')$q$); perform pg_temp.want('1b not found by the own words',((r->'sources')::text like '%must encrypt%')::text,'false');
+  r2 := pg_temp.call(e,format('public.ai_search_v1(%L,''encryption portable devices'')',r->>'request_id')); perform pg_temp.want('1b found by other words',concat_ws(' ',(select x->>'text' like '%must encrypt%' from jsonb_array_elements(r2) x where x->>'kind'='clause' limit 1),r2::text like '%Rejected wording%',(select sources::text like '%clause 1.1%' from public.ai_requests where id=(r->>'request_id')::uuid)),'t f t');
+  perform pg_temp.fails('1b another person',e2,format('public.ai_search_v1(%L,''x'')',r->>'request_id'),'not running'); perform pg_temp.finish(r,true,0.01); perform pg_temp.fails('1b finished',e,format('public.ai_search_v1(%L,''x'')',r->>'request_id'),'not running');
+  r := pg_temp.call(m,$q$public.ai_begin_v1('ask','{"question":"x"}')$q$); r2 := pg_temp.call(m,format('public.ai_search_v1(%L,''encrypt portable router'')',r->>'request_id')); perform pg_temp.want('1b BU still own unit only',concat_ws(' ',r2::text like '%must encrypt%',r2::text like '%Techonly%'),'f f'); perform pg_temp.finish(r,true,0.01);
   -- 2. who may ask for what
   perform pg_temp.fails('2 report',m,$q$public.ai_begin_v1('report_summary','{"from":"2026-01-01","to":"2026-03-31"}')$q$,'permit'); perform pg_temp.fails('2 document',m,format('public.ai_begin_v1(''document_summary'',''{"id":"%s"}'')',d),'permit');
   perform pg_temp.fails('2 gap',m,format('public.ai_begin_v1(''gap_suggest'',''{"id":"%s"}'')',f[2]),'permit'); perform pg_temp.fails('2 other unit action',t,format('public.ai_begin_v1(''explain_action'',''{"id":"%s"}'')',a[1]),'not found');
@@ -39,7 +44,7 @@ begin
   r2 := pg_temp.call(e,format('public.ai_begin_v1(''action_draft'',''{"id":"%s"}'')',f[1])); perform pg_temp.finish(r2,true,0.01);
   -- 4. feedback and history belong to the person who asked
   perform pg_temp.fails('4 feedback by another',e2,format('to_jsonb(public.ai_feedback_v1(%L,''helpful'')::text)',r->>'request_id'),'not found'); perform pg_temp.fails('4 word',e,format('to_jsonb(public.ai_feedback_v1(%L,''x'')::text)',r->>'request_id'),'Unknown'); perform pg_temp.call(e,format('to_jsonb(public.ai_feedback_v1(%L,''helpful'')::text)',r->>'request_id'));
-  perform pg_temp.want('4 history',concat_ws(' ',jsonb_array_length(pg_temp.call(e,'public.get_ai_overview_v1()')->'history'),jsonb_array_length(pg_temp.call(e2,'public.get_ai_overview_v1()')->'history'),jsonb_typeof(pg_temp.call(m,'public.get_ai_overview_v1()')->'usage')),'1 0 null');
+  perform pg_temp.want('4 history',concat_ws(' ',jsonb_array_length(pg_temp.call(e,'public.get_ai_overview_v1()')->'history'),jsonb_array_length(pg_temp.call(e2,'public.get_ai_overview_v1()')->'history'),jsonb_typeof(pg_temp.call(m,'public.get_ai_overview_v1()')->'usage')),'2 0 null');
   -- 5. nobody signed in can write an answer or read the table
   perform pg_temp.fails('5 finish',h,format('to_jsonb(public.ai_finish_v1(%L,true,''{}'',''m'',1,1,0)::text)',r->>'request_id'),'permission denied'); perform pg_temp.fails('5 table',h,'(select to_jsonb(count(*)) from public.ai_requests)','permission denied');
   perform pg_temp.fails('5 old approval',h,'public.review_phase10_intelligence_response_v1(gen_random_uuid(),''approved'',null)','permission denied'); perform pg_temp.fails('5 sources',e,'public.ai_sources_ask(''x'')','permission denied');
@@ -55,5 +60,5 @@ begin
   update public.client_profile set disabled_modules='{ai}'; perform pg_temp.fails('7 module off, other page',e,format('public.ai_begin_v1(''document_summary'',''{"id":"%s"}'')',d),'permit');
   -- 8. no compliance record changed, and every answer is in the audit record
   perform pg_temp.want('8 nothing changed',(select md5(string_agg(x::text,'|' order by x::text)) from (select to_jsonb(q) x from public.remediation_actions q union all select to_jsonb(q) from public.gap_assessment_findings q union all select to_jsonb(q) from public.regulatory_clauses q) z),before);
-  select count(*) into n from public.audit_events where action in ('ai_answered','ai_failed') and actor_user_id in (e,e2,m); perform pg_temp.want('8 audited',n::text,'6');
+  select count(*) into n from public.audit_events where action in ('ai_answered','ai_failed') and actor_user_id in (e,e2,m); perform pg_temp.want('8 audited',n::text,'8');
 end $$; rollback;

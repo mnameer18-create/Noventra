@@ -1,6 +1,6 @@
 // Entry point of the Noventra AI service. The AI key stays here, in the Supabase secret OPENAI_API_KEY; the browser never sees it.
 import { createClient } from 'npm:@supabase/supabase-js@2.89.0';
-import { PRICES, run, type Begin } from './core.ts';
+import { PRICES, run, type Begin, type Source } from './core.ts';
 
 const env = (k: string, d = '') => (Deno.env.get(k) ?? '').trim() || d;
 const allowed = env('NOVENTRA_APP_URLS', 'https://mnameer18-create.github.io/Noventra/').split(',').map((u) => u.trim()).filter(Boolean);
@@ -20,6 +20,7 @@ Deno.serve(async (req) => {
   const service = createClient(url, env('SUPABASE_SERVICE_ROLE_KEY'), off);
   const r = await run(body, {
     begin: async (task, input) => { const { data, error } = await asUser.rpc('ai_begin_v1', { p_task: task, p_input: input }); return { data: data as Begin | null, error: error?.message ?? null }; },
+    search: async (id, words) => { const { data, error } = await asUser.rpc('ai_search_v1', { p_request_id: id, p_terms: words }); if (error) console.error('ai search failed', error.message); return error ? null : data as Source[]; },
     finish: async (args) => (await service.rpc('ai_finish_v1', args)).error?.message ?? null,
   }, { key: env('OPENAI_API_KEY'), base: env('AI_BASE_URL', 'https://api.openai.com').replace(/\/+$/, ''), strong: env('AI_MODEL_STRONG', 'gpt-6.2-sol'), fast: env('AI_MODEL_FAST', 'gpt-6-luna'), prices: PRICES, timeoutMs: 110000 });
   return reply(r.status, r.body);

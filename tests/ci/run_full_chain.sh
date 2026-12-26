@@ -33,4 +33,4 @@ for n in 1 2; do apply supabase/migrations/038_*.sql; apply supabase/migrations/
 q -f tests/ci/upgrade_6_after_038.sql; echo "PASS 038-039 on existing data"
 q -f tests/ci/upgrade_6b_before_040.sql
 for n in 1 2; do for f in supabase/migrations/0[45][0-9]_*.sql; do apply "$f"; done; done
-q -f tests/ci/upgrade_7_after_042.sql; echo "PASS 040-051 on existing data"
+q -f tests/ci/upgrade_7_after_042.sql; echo "PASS 040-052 on existing data"
