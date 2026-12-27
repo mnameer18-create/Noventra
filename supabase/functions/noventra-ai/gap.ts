@@ -46,14 +46,19 @@ const SCHEMA = (sections: Source[]) => obj({
     quote: str('The exact words of that section that show it, copied letter for letter, 5 to 40 words, without "...". Empty only when the status is missing and no section speaks about it'), note: str('Why, up to 30 words') })),
   contradicts: { type: 'boolean', description: 'true when the policy speaks about this subject but its rule goes against the requirement' },
   control: str('What the policy does about the requirement, one or two sentences. Empty if nothing'), gap: str('Exactly what is missing or weaker, with the numbers from both texts. Empty if nothing'),
-  reason: str('Why, up to 60 words'), check: str('What a person should still check, for example proof that the control works'), sureness: { type: 'string', enum: ['high', 'medium', 'low'] } });
+  reason: str('Why, up to 60 words'), check: str('What a person should still check: first any small doubt about scope or wording, then proof that the control works'), sureness: { type: 'string', enum: ['high', 'medium', 'low'] } });
 
 async function judge(clause: Source, sections: Source[], extra: string, s: Settings, f: typeof fetch, paid: Usage[]): Promise<Judged> {
   const ask = async (more: string) => { const { json, usage } = await send({ model: s.strong, effort: 'medium', max: 9000, name: 'gap_check', rules: RULES, timeoutMs: 90000, retries: 2, schema: SCHEMA(sections),
     text: `${show(sections)}\n\n<requirement>\n${clean(clause.title)}\n${clean(clause.text || '')}\n</requirement>\n\nTask: compare the requirement with the policy sections above.
 - "met": the policy sets the same rule or a stricter one, for the same people, systems and cases. "partly": it sets a weaker, narrower or less exact rule. "missing": no section sets it.
 - Compare numbers and units exactly. A shorter time limit or a higher frequency than required is stricter, so it is met. A longer time limit is partly.
-- A rule for only some systems, staff or cases does not meet a rule for all of them.
+- A rule for only some systems, staff or cases does not meet a rule for all of them, when the policy itself shows who or what is left out: it names a limit, an exception, or only one of several groups.
+- Read both texts as a fair and experienced compliance officer would. Different words for the same thing are the same: client and customer, supplier and service provider, administrator account and privileged account, employee list and staff list. A rule that fits the normal meaning of the requirement is met.
+- Do not call a part "partly" only because the policy does not repeat every word, does not say "all", defines a term, uses a normal list of examples, or could in theory leave something out. Use "partly" only when you can name a real difference that is written in the policy: a weaker number, a named exception, a named group left out, a missing step, a weaker verb.
+- Something extra in the policy, or an exception the law forces such as a court order, is not a gap.
+- If you only have a small doubt about the scope or a word, mark the part "met" and write the doubt in "check" as a question for a person.
+- When the policy only has a rule about another activity or another group of people, the part is "missing", not "partly". Testing a plan is not an independent review of it.
 - "Should", "where possible" or "aims to" in the policy does not meet a "must" in the requirement.
 - If two sections disagree, use the weaker one, mark the part "partly" and say so in the note.
 - A plan, a title or a mention of the subject is not a rule.
@@ -62,6 +67,8 @@ async function judge(clause: Source, sections: Source[], extra: string, s: Setti
   let j = await ask(''), wrong = bad(j);
   if (wrong.length) { j = await ask(`\n- Your earlier answer quoted words that are not in the policy: ${wrong.map((p) => JSON.stringify(p.quote.slice(0, 200))).join(', ')}. Copy the exact words from one source, or mark the part "missing".`); wrong = bad(j); }
   if (wrong.length) throw new AiError('The answer could not be proved with the words of the policy');
+  // Words about another subject are not evidence for a missing part; they stay only when the policy goes against the requirement.
+  if (!j.contradicts) for (const p of j.parts || []) if (p.status === 'missing') { p.quote = ''; p.section_ref = null; }
   if (j.has_requirement && !(j.parts || []).length) throw new AiError('The answer did not name the parts of the requirement');
   return j;
 }
@@ -71,7 +78,7 @@ export function outcome(j: Pick<Judged, 'has_requirement' | 'parts' | 'contradic
   if (!j.has_requirement) return 'not_applicable';
   const met = j.parts.filter((p) => p.status === 'met').length, partly = j.parts.filter((p) => p.status === 'partly').length;
   if (met === j.parts.length) return 'compliant'; if (met + partly) return 'partially_compliant';
-  return j.contradicts || j.parts.some((p) => p.section_ref) ? 'non_compliant' : 'not_enough_information';
+  return j.contradicts ? 'non_compliant' : 'not_enough_information';
 }
 
 export async function checkGap(b: Begin, s: Settings, fetcher: typeof fetch, paid: Usage[]): Promise<Record<string, unknown>> {
