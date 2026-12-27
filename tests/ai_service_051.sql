@@ -58,7 +58,7 @@ begin
   update public.ai_requests set status='failed' where status='running';
   -- 7. limits and the off switch
   insert into public.ai_requests(user_id,user_role,task,status,cost_usd) values (h,'x','ask','done',19.99); perform pg_temp.fails('7 month',e,$q$public.ai_begin_v1('ask','{"question":"a"}')$q$,'spending limit');
-  delete from public.ai_requests where cost_usd>19; insert into public.ai_requests(user_id,user_role,task,status) select h,'x','ask','done' from generate_series(1,100); perform pg_temp.fails('7 day',h,$q$public.ai_begin_v1('ask','{"question":"a"}')$q$,'for today');
+  delete from public.ai_requests where cost_usd>19; insert into public.ai_requests(user_id,user_role,task,status) select h,'x','ask','done' from generate_series(1,100); perform pg_temp.finish(pg_temp.call(h,$q$public.ai_begin_v1('ask','{"question":"a"}')$q$),true,0); perform pg_temp.want('7 no daily limit',(public.ai_setting() ? 'requests_per_person_per_day')::text,'false');
   update public.automation_setting_catalog set default_value=default_value||'{"ai_enabled":false}' where setting_key='ai.service'; delete from public.automation_settings where setting_key='ai.service'; perform pg_temp.fails('7 off',e,$q$public.ai_begin_v1('ask','{"question":"a"}')$q$,'switched off'); perform pg_temp.want('7 off shown',pg_temp.call(e,'public.get_ai_overview_v1()')->>'enabled','false');
   update public.client_profile set disabled_modules='{ai}'; perform pg_temp.fails('7 module off, other page',e,format('public.ai_begin_v1(''document_summary'',''{"id":"%s"}'')',d),'permit');
   -- 8. no compliance record changed, and every answer is in the audit record
