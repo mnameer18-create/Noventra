@@ -33,10 +33,17 @@ function allowed(props:FrameProps,page:string){
 }
 /** The logo comes from modules/brand.js, the same drawing as on the sign-in page. */
 type Brand={icon:(move:string)=>string;word:(ink?:string,short?:boolean)=>string};
+type Theme={get:()=>string;set:(mode:string)=>void};
+function ThemeButton(){
+ const theme=(window as unknown as {NoventraTheme?:Theme}).NoventraTheme,[mode,setMode]=useState(theme?.get()||'light');
+ useEffect(()=>{const on=(e:Event)=>setMode((e as CustomEvent<string>).detail);window.addEventListener('noventra-theme',on);return()=>window.removeEventListener('noventra-theme',on)},[]);
+ if(!theme)return null;const next=mode==='dark'?'light':'dark',label=next==='dark'?'Dark mode':'Light mode';
+ return <button type="button" className="nv-btn nv-btn--ghost nv-theme" title={label} aria-label={'Switch to '+label.toLowerCase()} onClick={()=>theme.set(next)}><Icon name={next==='dark'?'moon':'sun'}/></button>
+}
 export function AppBar({props}:{props:FrameProps}){
- const brand=(window as unknown as {NoventraBrand?:Brand}).NoventraBrand,[mark]=useState(()=>brand?.icon('soft')||''),[name]=useState(()=>brand?.word('#202b3f',true)||'');
+ const brand=(window as unknown as {NoventraBrand?:Brand}).NoventraBrand,[mark]=useState(()=>brand?.icon('soft')||''),[name]=useState(()=>brand?.word('currentColor',true)||'');
  const initials=props.roleLabel.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'N';
- return <header className="nv-appbar"><div className="nv-brand">{brand?<><span className="nv-mark nv-mark--logo" aria-hidden="true" dangerouslySetInnerHTML={{__html:mark}}/><span className="nv-brand-name"><span dangerouslySetInnerHTML={{__html:name}}/>{props.clientName&&<span className="nv-client">{props.clientName}</span>}</span></>:<><span className="nv-mark" aria-hidden="true">N</span><span>Noventra{props.clientName&&<span className="nv-client"> · {props.clientName}</span>}</span></>}</div><div id="nv-appbar-slot"/><div className="nv-row"><span className="nv-pill nv-pill--plain">{props.roleLabel}</span><span className="nv-avatar" aria-label={props.roleLabel}>{initials}</span><button type="button" onClick={props.onSignOut} className="nv-btn nv-btn--ghost">Sign out</button></div></header>
+ return <header className="nv-appbar"><div className="nv-brand">{brand?<><span className="nv-mark nv-mark--logo" aria-hidden="true" dangerouslySetInnerHTML={{__html:mark}}/><span className="nv-brand-name"><span dangerouslySetInnerHTML={{__html:name}}/>{props.clientName&&<span className="nv-client">{props.clientName}</span>}</span></>:<><span className="nv-mark" aria-hidden="true">N</span><span>Noventra{props.clientName&&<span className="nv-client"> · {props.clientName}</span>}</span></>}</div><div id="nv-appbar-slot"/><div className="nv-row"><span className="nv-pill nv-pill--plain">{props.roleLabel}</span><span className="nv-avatar" aria-label={props.roleLabel}>{initials}</span><ThemeButton/><button type="button" onClick={props.onSignOut} className="nv-btn nv-btn--ghost">Sign out</button></div></header>
 }
 export function Dock({props}:{props:FrameProps}){
  const [showMore,setShowMore]=useState(false);

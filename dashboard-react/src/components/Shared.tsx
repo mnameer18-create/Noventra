@@ -26,6 +26,8 @@ export function Icon({name,size=20}:{name:string;size?:number}){
  check:<path d="m4 12 5 5L20 6"/>,
  alert:<><path d="M12 3 2 21h20z"/><path d="M12 9v5m0 3v.3"/></>,
  info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.4"/></>,
+ moon:<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>,
+  sun:<><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></>,
  spark:<><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></>,
  settings:<><circle cx="12" cy="12" r="3.5"/><path d="m12 2 1.5 3 3 .7 2.6-1.4 2 3.5-2.1 2.1v3l2.1 2.1-2 3.5-2.6-1.4-3 .7L12 21l-1.5-3-3-.7-2.6 1.4-2-3.5L5 13v-3L2.9 7.8l2-3.5 2.6 1.4 3-.7z"/></>
  };

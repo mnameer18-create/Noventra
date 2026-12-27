@@ -68,6 +68,10 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(200);
   assert((await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth))<=1,'390px viewport must not scroll horizontally');
+  const bg=()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()),light=await bg();
+  await page.getByRole('button',{name:'Switch to dark mode'}).click();
+  assert.notEqual(await bg(),light);assert.equal(await page.evaluate(()=>localStorage.getItem('noventra-theme')),'dark');
+  await page.getByRole('button',{name:'Switch to light mode'}).click();assert.equal(await bg(),light);
   await page.locator('.nv-appbar').getByRole('button',{name:'Sign out'}).click();
   await page.getByRole('heading',{name:'Sign in'}).waitFor({timeout:5000});
   if(!await page.locator('.nv-lockup .nvl').count())throw new Error('Sign-in has no logo');

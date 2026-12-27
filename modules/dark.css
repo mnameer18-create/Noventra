@@ -1,0 +1,70 @@
+/* Dark mode. The colours come from design-system/tokens.css; this file covers what is outside the design system. */
+:root[data-theme="dark"]{--sub:var(--ink-secondary);--sev-critical:#a3283a;--sev-high:#cb404b;--sev-medium:#e0a044;--sev-low:#2f8357}
+[data-theme="dark"] .nv-pill.nv-pill--sev-high{background:#48202a;color:#f7bcc2}[data-theme="dark"] .nv-pill.nv-pill--sev-medium{background:#43320f;color:#f4d08a}[data-theme="dark"] .nv-pill.nv-pill--sev-low{background:#173a2b;color:#a3e0c4}
+[data-theme="dark"] .nv-heat .sev-low,[data-theme="dark"] .nv-heat .sev-high{color:#fff}
+[data-theme="dark"] .nv-heat button.sev{background:color-mix(in srgb,var(--sev) max(var(--k,100%),80%),#0d1420)}
+[data-theme="dark"] .nv-wf .nv-stackbar span{color:#0d1420}
+[data-theme="dark"] #auth-root .authcard{border-color:rgba(140,190,255,.3);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+/* Older pages (Builder and its sheets) */
+[data-theme="dark"] .brandname span{color:color-mix(in srgb,#588fb0 30%,var(--ink))}
+[data-theme="dark"] .chip{color:color-mix(in srgb,#56677d 30%,var(--ink))}
+[data-theme="dark"] .avatar{background:var(--surface);border-color:var(--line);color:color-mix(in srgb,#6383a4 30%,var(--ink))}
+[data-theme="dark"] .hero:after{background:var(--surface)}
+[data-theme="dark"] .hero p{color:color-mix(in srgb,#66788c 30%,var(--ink))}
+[data-theme="dark"] .halo{background:color-mix(in srgb,#abd5fa 14%,var(--surface))}
+[data-theme="dark"] .orb:after{background:var(--surface)}
+[data-theme="dark"] .kicker{color:color-mix(in srgb,#507a9a 30%,var(--ink))}
+[data-theme="dark"] .spark{color:color-mix(in srgb,#6b84ce 30%,var(--ink))}
+[data-theme="dark"] .btn{border-color:var(--line);background:var(--surface);color:color-mix(in srgb,#4b617a 30%,var(--ink))}
+[data-theme="dark"] .bubble{background:var(--surface)}
+[data-theme="dark"] .pill{background:var(--surface);color:color-mix(in srgb,#4b789d 30%,var(--ink))}
+[data-theme="dark"] .pill.amber{background:color-mix(in srgb,#fbefd7 14%,var(--surface))}
+[data-theme="dark"] .pill.green{background:var(--surface)}
+[data-theme="dark"] .pill.red{background:var(--surface)}
+[data-theme="dark"] .banner{background:var(--surface);border-color:var(--line);color:color-mix(in srgb,#52708d 30%,var(--ink))}
+[data-theme="dark"] .uploadzone{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .uploadzone:hover{background:var(--surface)}
+[data-theme="dark"] .uploadmeta input,[data-theme="dark"] .uploadmeta select{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .spinner{border-color:var(--line)}
+[data-theme="dark"] .fileitem{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .moduleframe{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .moduleframe iframe{background:var(--surface)}
+[data-theme="dark"] .askbar{background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] .answer{background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] .audit th,[data-theme="dark"] .audit td{border-bottom-color:var(--line)}
+[data-theme="dark"] .audit th{color:color-mix(in srgb,#72849a 30%,var(--ink))}
+[data-theme="dark"] .authgate{background:color-mix(in srgb,#d5e3ff 14%,var(--surface))}
+[data-theme="dark"] .field{color:color-mix(in srgb,#60738b 30%,var(--ink))}
+[data-theme="dark"] .field input{border-color:var(--line);background:var(--surface);color:color-mix(in srgb,#243851 30%,var(--ink))}
+[data-theme="dark"] .cetmethod{border-left-color:var(--line)}
+[data-theme="dark"] .livebar input,[data-theme="dark"] .livebar select{border-color:var(--line);background:var(--surface);color:color-mix(in srgb,#4b617a 30%,var(--ink))}
+[data-theme="dark"] .liveitem{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .liveitem.active{border-color-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .livecopy{color:color-mix(in srgb,#40536a 30%,var(--ink))}
+[data-theme="dark"] .liveerror{background:var(--surface)}
+[data-theme="dark"] .detailgrid div{background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] .subcard{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .templatecard{border-bottom-color:var(--line)}
+[data-theme="dark"] .builderrow{background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] .builderfield input,[data-theme="dark"] .builderfield select,[data-theme="dark"] .builderfield textarea{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .rulebox{background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] .fieldpreview input{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .catalogitem{background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] .dashnotice{background:var(--surface);border-color:var(--line);color:color-mix(in srgb,#65778c 30%,var(--ink))}
+[data-theme="dark"] .promptchips button{border-color:var(--line);background:var(--surface);color:color-mix(in srgb,#587087 30%,var(--ink))}
+[data-theme="dark"] .answertext{color:color-mix(in srgb,#34465d 30%,var(--ink))}
+[data-theme="dark"] .citationmark{background:var(--surface);color:color-mix(in srgb,#386c98 30%,var(--ink))}
+[data-theme="dark"] .sourcecard,[data-theme="dark"] .suggestioncard{background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] .sourcecard a{color:color-mix(in srgb,#397eb3 30%,var(--ink))}
+[data-theme="dark"] .aireview{border-top-color:var(--line)}
+[data-theme="dark"] .historyitem{border-bottom-color:var(--line)}
+[data-theme="dark"] .scopebanner{background:var(--surface);color:color-mix(in srgb,#28466e 30%,var(--ink))}
+[data-theme="dark"] .usertable select{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .sheet{background:var(--surface);border-color:var(--line)}
+[data-theme="dark"] .sheetgrab{background:color-mix(in srgb,#bbc9d5 14%,var(--surface))}
+[data-theme="dark"] .sheetclose{background:var(--surface);color:color-mix(in srgb,#62778c 30%,var(--ink))}
+[data-theme="dark"] .sheetfield input,[data-theme="dark"] .sheetfield select,[data-theme="dark"] .sheetfield textarea{border-color:var(--line);background:var(--surface)}
+[data-theme="dark"] .testtag{background:var(--surface);color:color-mix(in srgb,#75518b 30%,var(--ink))}
+[data-theme="dark"] .override{border-color:var(--line);background:var(--surface)!important}
+[data-theme="dark"] .overrideflag{color:color-mix(in srgb,#a44d21 30%,var(--ink))}
+[data-theme="dark"] .readonlynote{background:var(--surface);color:color-mix(in srgb,#5c7187 30%,var(--ink))}
