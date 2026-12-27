@@ -8,7 +8,6 @@
 <link rel="icon" type="image/svg+xml" href="./modules/favicon.svg?v=ui-wf-17">
 <script src="./modules/vendor/supabase-js-2.121.0.js"></script>
 <script src="./modules/brand.js?v=ui-wf-17"></script>
-<script src="./modules/login-scene.js?v=ui-wf-17"></script>
 <!-- Built by dashboard-react via Vite, committed only after acceptance -->
 <link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-17">
 <script defer src="./modules/react-dashboard.js?v=ui-wf-17" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mountPage?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
@@ -259,8 +258,8 @@ function render(preserveReactPage=false){
 window.addEventListener('noventra-react-ready',()=>{if(state.user)render()});
 // The logo moves in once; a wrong password does not play it again.
 let lockupShown=false;
-function lockup(){const b=window.NoventraBrand;window.NoventraScene?.show();if(!b)return '<div class="brand"><div class="brandname">Noventra</div></div>';const s='<div class="nv-lockup">'+b.icon(lockupShown?'':'full')+b.word()+'</div>';lockupShown=true;return s}
-new MutationObserver(()=>{const off=document.getElementById('auth-root').classList.contains('hidden');if(off){window.NoventraScene?.hide();lockupShown=false}}).observe(document.getElementById('auth-root'),{attributes:true,attributeFilter:['class']});
+function lockup(){const b=window.NoventraBrand;if(!b)return '<div class="brand"><div class="brandname">Noventra</div></div>';const s='<div class="nv-lockup">'+b.icon(lockupShown?'':'full')+b.word()+'</div>';lockupShown=true;return s}
+new MutationObserver(()=>{const off=document.getElementById('auth-root').classList.contains('hidden');if(off)lockupShown=false}).observe(document.getElementById('auth-root'),{attributes:true,attributeFilter:['class']});
 function renderAuth(msg=''){document.getElementById('auth-root').innerHTML='<section class="authgate"><div class="glass authcard">'+lockup()+'<h1>Sign in</h1><p class="sub">Your secure compliance workspace.</p>'+(msg?'<div class="banner">'+esc(msg)+'</div>':'')+'<form id="login"><label class="field">Email<input name="email" type="email" required autocomplete="username"></label><label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label><button class="btn primary" type="submit">Sign in</button></form></div></section>'}
 async function loadUploadContext(){if(!(can('regulatory_upload')||can('internal_upload')||can('evidence_upload')||canPage('remediation')))return;const {data,error}=await api.rpc('get_secure_upload_context_v1');if(!error&&data)state.context=data}
 async function loadRegulatoryLibraryV2(documentId){if(!canPage('regulatory'))return;const seq=++state.regSelectionSeq;const {data,error}=await api.rpc('get_regulatory_library_v2',{p_document_id:documentId||state.live.selection.regDocument||null,p_include_test:false});if(seq!==state.regSelectionSeq)return;state.regulatoryError=error?friendlyError(error):'';if(!error&&data){state.live.regulatory=data;if(data.selected_document_id)state.live.selection.regDocument=data.selected_document_id}}
