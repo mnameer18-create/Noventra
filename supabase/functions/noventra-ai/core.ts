@@ -1,8 +1,9 @@
 // The one AI service of Noventra. The database decides who may ask and what may be read (ai_begin_v1); this file asks the model and checks the answer.
-// To use another AI company, change only ask() and the prices.
-export type Source = { ref: string; kind: string; title: string; text?: string; page?: number | null; id?: string };
+// To use another AI company, change only send() and the prices.
+import { checkGap } from './gap.ts';
+export type Source = { ref: string; kind: string; title: string; text?: string; page?: number | null; id?: string; near?: boolean; doc?: string };
 export type Begin = { request_id: string; task: string; question?: string | null; today: string; role: string; sources: Source[]; document?: string; units?: string[]; cut?: boolean };
-export type Settings = { key?: string; base: string; strong: string; fast: string; prices: Record<string, [number, number]>; timeoutMs: number };
+export type Settings = { key?: string; base: string; strong: string; fast: string; prices: Record<string, [number, number]>; timeoutMs: number; waitMs?: number };
 
 /** US dollars per million tokens, input and output (OpenAI price list, 24 Dec 2026). An unknown model is counted at a high price so that the limit stays safe. */
 export const PRICES: Record<string, [number, number]> = { 'gpt-6.2-sol': [2, 10], 'gpt-6.1-terra': [1, 5], 'gpt-6-luna': [0.1, 0.5] };
@@ -23,8 +24,8 @@ type Task = { model: 'strong' | 'fast'; effort: string; max: number; ask: (b: Be
 export const TASKS: Record<string, Task> = {
   ask: { model: 'strong', effort: 'low', max: 4000, ask: (b) => `Answer the question of a signed-in user (role: ${b.role.replace(/_/g, ' ')}). Today is ${b.today}. Start with the direct answer. Use the figures source for totals; the record list may be shortened, so do not count from it.\n\nQuestion: ${b.question}`,
     schema: obj({ found: { type: 'boolean', description: 'false when the sources do not answer the question' }, points: list('The answer in one to six short paragraphs, most important first', obj({ text: str('One paragraph, up to 80 words'), refs })), next_steps: list('Up to three suggested next steps for a person, or empty', str('One sentence')) }) },
-  gap_suggest: { model: 'strong', effort: 'medium', max: 5000, ask: () => `Source S1 is a requirement. The other sources are sections of the organisation's own policy. Compare them. Check every part of the requirement: who, what, time limits, frequency, approval, records. A section that only mentions the subject does not meet it. Suggest "not_enough_information" when the sections do not cover the subject, because the control may exist in another document. In the texts, write "the requirement" and "the policy", never S1 or S2, and do not list what the requirement does not ask for.`,
-    schema: (b) => obj({ outcome: { type: 'string', enum: ['compliant', 'partially_compliant', 'non_compliant', 'not_enough_information'] }, section_ref: { type: ['string', 'null'], enum: [...b.sources.filter((s) => s.kind === 'internal').map((s) => s.ref), null], description: 'Reference of the one policy section that covers the requirement best, or null when none covers it' }, control: str('What the policy says it does, in one or two sentences. Empty if nothing'), gap: str('What is missing or weaker than required. Empty if nothing'), reason: str('Why, comparing the requirement with the section, up to 80 words'), check: str('What a person should still check, for example proof that the control works'), sureness: { type: 'string', enum: ['high', 'medium', 'low'] }, refs }) },
+  // The gap check has more than one step: see gap.ts. This entry only makes the task known.
+  gap_suggest: { model: 'strong', effort: 'medium', max: 0, ask: () => '', schema: obj({}) },
   action_draft: { model: 'fast', effort: 'medium', max: 3000, ask: () => 'Draft a remediation action that closes the confirmed gap. Do not name people, systems or dates that are not in the sources.',
     schema: obj({ title: str('Up to 12 words, starting with a verb'), description: str('What must be done, two to four sentences'), evidence: list('Proof the Business Unit should attach, one to four items'), severity: { type: 'string', enum: ['low', 'medium', 'high', 'critical'] }, severity_reason: str('One sentence'), refs }) },
   explain_action: { model: 'fast', effort: 'low', max: 3000, ask: () => 'Explain this action to the Business Unit person who must do it and who is not a compliance expert.',
@@ -50,15 +51,11 @@ export function check(b: Begin, out: Record<string, unknown>): Record<string, un
     if (!v || typeof v !== 'object') return typeof v === 'string' ? v.replace(/\s*[[(]S\d+(\s*,\s*S\d+)*[\])]/g, '').trim().slice(0, 6000) : v;
     return Object.fromEntries(Object.entries(v).map(([k, x]) => {
       if (k === 'refs' && Array.isArray(x)) { const ok = [...new Set(x.map((r) => String(r).replace(/[^A-Za-z0-9]/g, '')).filter((r) => known.has(r)))]; given += x.length; kept += ok.length; return [k, ok]; }
-      if (k === 'section_ref') { const r = String(x ?? '').replace(/[^A-Za-z0-9]/g, ''); return [k, known.has(r) && r !== 'S1' ? r : null]; }
       return [k, walk(x)];
     }));
   };
   const o = walk(out) as Record<string, unknown>;
   if (b.task === 'document_summary') o.units = ((o.units as { name: string }[]) || []).filter((u) => (b.units || []).includes(u.name));
-  // The section may be missing or written in another way: use the first policy section that the answer itself refers to.
-  if (b.task === 'gap_suggest' && !o.section_ref && ['compliant', 'partially_compliant', 'non_compliant'].includes(String(o.outcome))) o.section_ref = ((o.refs as string[]) || []).find((r) => b.sources.some((s) => s.ref === r && s.kind === 'internal')) || null;
-  if (b.task === 'gap_suggest' && ['compliant', 'partially_compliant'].includes(String(o.outcome)) && !o.section_ref) { o.outcome = 'not_enough_information'; o.sureness = 'low'; }
   const saysFound = b.task !== 'ask' || o.found === true;
   if (saysFound && !kept) throw new Error(given ? 'The answer pointed to sources that do not exist' : 'The answer had no source');
   if (b.cut) o.shortened = true;
@@ -66,10 +63,14 @@ export function check(b: Begin, out: Record<string, unknown>): Record<string, un
 }
 
 export type Reply = { output: Record<string, unknown>; model: string; input: number; output_tokens: number; cost: number };
-type Usage = { model: string; input: number; output: number; cost: number };
+export type Usage = { model: string; input: number; output: number; cost: number };
 export class AiError extends Error { usage?: Usage; code?: string; constructor(message: string, usage?: Usage, code?: string) { super(message); this.usage = usage; this.code = code; } }
-type Call = { model: string; effort: string; max: number; name: string; schema: unknown; rules: string; text: string; timeoutMs: number };
-async function send(c: Call, s: Settings, fetcher: typeof fetch): Promise<{ json: Record<string, unknown>; usage: Usage }> {
+type Call = { model: string; effort: string; max: number; name: string; schema: unknown; rules: string; text: string; timeoutMs: number; retries?: number };
+/** Asks once. With retries, a busy or broken connection is tried again after a short wait. */
+export async function send(c: Call, s: Settings, fetcher: typeof fetch): Promise<{ json: Record<string, unknown>; usage: Usage }> {
+  for (let n = 0; ; n++) { try { return await once(c, s, fetcher); } catch (e) { if (n >= (c.retries || 0) || !/busy|service error|could not be reached|took too long|not complete|could not be read/.test((e as Error).message)) throw e; await new Promise((r) => setTimeout(r, (s.waitMs ?? 1500) * (n + 1) * (1 + Math.random()))); } }
+}
+async function once(c: Call, s: Settings, fetcher: typeof fetch): Promise<{ json: Record<string, unknown>; usage: Usage }> {
   let r: Response;
   try {
     r = await fetcher(s.base + '/v1/responses', { method: 'POST', signal: AbortSignal.timeout(c.timeoutMs), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
@@ -101,7 +102,13 @@ export async function searchWords(question: string, s: Settings, fetcher: typeof
   } catch (e) { return { words: '', usage: (e as AiError).usage }; }
 }
 
-const USER: Record<string, string> = { 'AI key refused': 'The AI is not connected correctly. Please tell your administrator.', 'AI account has no credit': 'The AI account has no credit left or has reached its spending limit. Please tell your administrator.', 'AI service is busy': 'The AI is busy. Please try again in a minute.', 'The AI took too long': 'The AI took too long. Please try again.' };
+async function gap(b: Begin, s: Settings, fetcher: typeof fetch): Promise<Reply> {
+  const paid: Usage[] = [], sum = () => ({ model: s.strong + ' + ' + s.fast, input: paid.reduce((n, u) => n + u.input, 0), output: paid.reduce((n, u) => n + u.output, 0), cost: paid.reduce((n, u) => n + u.cost, 0) });
+  try { const output = await checkGap(b, s, fetcher, paid), u = sum(); return { output, model: u.model, input: u.input, output_tokens: u.output, cost: u.cost }; }
+  catch (e) { const own = (e as AiError).usage; if (own) paid.push(own); throw new AiError((e as Error).message, paid.length ? sum() : undefined, (e as AiError).code); }
+}
+
+const USER: Record<string, string> = { 'AI key refused': 'The AI is not connected correctly. Please tell your administrator.', 'AI account has no credit': 'The AI account has no credit left or has reached its spending limit. Please tell your administrator.', 'AI service is busy': 'The AI is busy. Please try again in a minute.', 'The AI took too long': 'The AI took too long. Please try again.', 'The answer could not be proved with the words of the policy': 'The AI could not prove its answer with the exact words of the policy, so it is not shown. Please ask again, or assess this clause yourself.', 'Too many sections speak about this clause': 'Too many sections of the policy speak about this clause for one check. Please assess it yourself.' };
 export type Db = { begin: (task: string, input: unknown) => Promise<{ data: Begin | null; error: string | null }>; finish: (args: Record<string, unknown>) => Promise<string | null>; search?: (requestId: string, words: string) => Promise<Source[] | null> };
 export async function run(body: { task?: unknown; input?: unknown }, db: Db, s: Settings, fetcher: typeof fetch = fetch): Promise<{ status: number; body: Record<string, unknown> }> {
   const task = String(body.task || '');
@@ -117,9 +124,9 @@ export async function run(body: { task?: unknown; input?: unknown }, db: Db, s: 
       const w = await searchWords(b.data.question || '', s, fetcher); extra = w.usage;
       const more = w.words ? await db.search(b.data.request_id, w.words) : null; if (more?.length) b.data.sources = more;
     }
-    const a = await ask(b.data, s, fetcher), bad = await finish(true, { p_output: a.output, p_model: a.model, ...plus({ input: a.input, output: a.output_tokens, cost: a.cost }) });
+    const a = task === 'gap_suggest' ? await gap(b.data, s, fetcher) : await ask(b.data, s, fetcher), bad = await finish(true, { p_output: a.output, p_model: a.model, ...plus({ input: a.input, output: a.output_tokens, cost: a.cost }) });
     if (bad) { console.error('ai finish failed', bad); return { status: 500, body: { error: 'The answer could not be saved, so it is not shown. Please try again.' } }; }
-    return { status: 200, body: { request_id: b.data.request_id, task, question: b.data.question, output: a.output, model: a.model, sources: b.data.sources.map(({ ref, kind, title, page, id }) => ({ ref, kind, title, page, id })) } };
+    return { status: 200, body: { request_id: b.data.request_id, task, question: b.data.question, output: a.output, model: a.model, sources: (task === 'gap_suggest' ? b.data.sources.filter((x) => (a.output.refs as string[]).includes(x.ref)) : b.data.sources).map(({ ref, kind, title, page, id }) => ({ ref, kind, title, page, id })) } };
   } catch (e) {
     const u = (e as AiError).usage, m = (e as Error).message, why = (e as AiError).code ? `${m} (${(e as AiError).code})` : m;
     // A request that timed out may still be charged, so it is counted at an estimate.
