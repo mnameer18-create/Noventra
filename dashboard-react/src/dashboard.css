@@ -142,3 +142,8 @@ label.nv-wf-check{width:auto;height:auto;flex:0 1 auto;white-space:nowrap}label.
 .nv-ai-ref{display:inline-block;min-width:26px;padding:1px 6px;margin:0 2px;border-radius:999px;background:var(--info-soft);color:var(--info-ink);font-size:11px;font-weight:650;text-align:center;text-decoration:none}
 .nv-ai-list{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}.nv-ai-sources ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.nv-ai-sources li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nv-ai-sources li span{overflow-wrap:anywhere}
 .nv-ai-feedback{align-items:center}.nv-ai-ask{margin:12px 0}
+
+/* Gap Assessment: the list keeps its place beside the clause, and the AI result comes first */
+.nv-gap-detail{scroll-margin-top:16px}.nv-gap .nv-ai-panel{margin:var(--space-4) 0}.nv-gap .nv-ai-panel.nv-stack{gap:10px}.nv-gap .nv-ai-panel p{margin:0}.nv-gap-tip{display:block;margin-top:8px}
+.nv-gap .nv-source:focus{outline:none}.nv-gap .nv-source.is-shown{box-shadow:0 0 0 3px var(--focus-ring);border-color:var(--accent)}
+@media(min-width:1000px){.nv-gap-layout.nv-split{align-items:flex-start;flex-wrap:nowrap}.nv-gap-layout>.nv-split-side{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100dvh - 116px)}.nv-gap-layout>.nv-split-side>.nv-queue{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:4px;margin:-4px}}
