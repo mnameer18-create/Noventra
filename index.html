@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eef3f8">
 <title>Noventra — Compliance</title>
-<link rel="icon" type="image/svg+xml" href="./modules/favicon.svg?v=ui-wf-17">
+<link rel="icon" type="image/svg+xml" href="./modules/favicon.svg?v=ui-wf-20">
 <script src="./modules/vendor/supabase-js-2.121.0.js"></script>
-<script src="./modules/brand.js?v=ui-wf-17"></script>
+<script src="./modules/theme.js?v=ui-wf-20"></script>
+<script src="./modules/brand.js?v=ui-wf-20"></script>
 <!-- Built by dashboard-react via Vite, committed only after acceptance -->
-<link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-17">
-<script defer src="./modules/react-dashboard.js?v=ui-wf-17" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mountPage?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
+<link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-20">
+<script defer src="./modules/react-dashboard.js?v=ui-wf-20" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mountPage?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:#202b3f;background:#edf2f7;--ink:#202b3f;--sub:#738198;--line:rgba(255,255,255,.86);--glass:rgba(255,255,255,.67);--accent:#397eb3;--border:rgba(96,123,153,.15);--shadow:0 18px 55px rgba(38,61,96,.075);--green:#347765;--amber:#997333;--red:#a6424d}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 60% 42% at 4% -5%,#d5e3ff 0%,transparent 80%),radial-gradient(ellipse 49% 35% at 99% 9%,#e1d9f8 0%,transparent 80%),radial-gradient(ellipse 40% 40% at 60% 95%,#d5f0ed 0%,transparent 85%),#eef3f8;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #72b2ea;outline-offset:2px}.hidden{display:none!important}
@@ -57,9 +58,10 @@ body.noventra-react-home #view.content{max-width:1280px;margin:26px auto 0;anima
 </style>
 <link rel="stylesheet" href="./design-system/tokens.css">
 <link rel="stylesheet" href="./design-system/components/bundle.css">
-<link rel="stylesheet" href="./modules/app-design-system.css?v=ui-wf-17">
+<link rel="stylesheet" href="./modules/app-design-system.css?v=ui-wf-20">
+<link rel="stylesheet" href="./modules/dark.css?v=ui-wf-20">
 <script src="./src/api/environment.js"></script>
-<script src="./src/api/client.js?v=ui-wf-17"></script>
+<script src="./src/api/client.js?v=ui-wf-20"></script>
 </head>
 <body class="nv-canvas">
 <div id="auth-root"></div>
@@ -173,7 +175,7 @@ const workflow={
  canPage,go:page=>{if(canPage(page)){state.page=page;render();window.scrollTo(0,0)}},
  call:async(name,args)=>{const data=await rawCall(name,args);if(!/^(get|admin_list)_/.test(name))state.stale=true;return data},
  uploadPdf:async(file,folder='evidence')=>{const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Authentication required');const path=user.id+'/'+folder+'/'+crypto.randomUUID()+'.pdf';const {error}=await sb.storage.from(UPLOAD_BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});if(error)throw new Error('The file could not be uploaded: '+error.message);return {storage_path:path,file_name:file.name}},
- openFile:async path=>{const tab=window.open('','_blank');const {data,error}=await sb.storage.from(UPLOAD_BUCKET).createSignedUrl(path,300);if(error||!data?.signedUrl){tab?.close();throw new Error('This file could not be opened.')}if(tab){tab.opener=null;tab.location.href=data.signedUrl}else location.href=data.signedUrl},
+ openFile:async path=>{const demo=/^evidence\/([0-9a-f-]{36}\.pdf)$/.exec(path||'');/* files of the made-up demo company; client files always start with a user id */if(demo){window.open('./demo-evidence/'+demo[1],'_blank','noopener');return}const tab=window.open('','_blank');const {data,error}=await sb.storage.from(UPLOAD_BUCKET).createSignedUrl(path,300);if(error||!data?.signedUrl){tab?.close();throw new Error('This file could not be opened.')}if(tab){tab.opener=null;tab.location.href=data.signedUrl}else location.href=data.signedUrl},
  reloadAccess:async()=>{await loadAccess();renderDock()},
  invite:async email=>{const {data,error}=await sb.functions.invoke('invite-user',{body:{email,redirect_to:location.origin+location.pathname}});if(error){let m='';try{m=(await error.context.json()).error}catch{}throw new Error(m||'The invitation could not be created.')}return data.link},
  ai:async(task,input)=>{const {data,error}=await sb.functions.invoke('noventra-ai',{body:{task,input}});if(error){let m='';try{m=(await error.context.json()).error}catch{}throw new Error(m||(/not found/i.test(error.message||'')?'The AI is not connected yet.':'The AI could not be reached. Please try again.'))}return data}
@@ -258,7 +260,7 @@ function render(preserveReactPage=false){
 window.addEventListener('noventra-react-ready',()=>{if(state.user)render()});
 // The logo moves in once; a wrong password does not play it again.
 let lockupShown=false;
-function lockup(){const b=window.NoventraBrand;if(!b)return '<div class="brand"><div class="brandname">Noventra</div></div>';const s='<div class="nv-lockup">'+b.icon(lockupShown?'':'full')+b.word()+'</div>';lockupShown=true;return s}
+function lockup(){const b=window.NoventraBrand;if(!b)return '<div class="brand"><div class="brandname">Noventra</div></div>';const s='<button type="button" class="nv-theme-auth" data-theme-toggle></button><div class="nv-lockup">'+b.icon(lockupShown?'':'full')+b.word()+'</div>';lockupShown=true;return s}
 new MutationObserver(()=>{const off=document.getElementById('auth-root').classList.contains('hidden');if(off)lockupShown=false}).observe(document.getElementById('auth-root'),{attributes:true,attributeFilter:['class']});
 function renderAuth(msg=''){document.getElementById('auth-root').innerHTML='<section class="authgate"><div class="glass authcard">'+lockup()+'<h1>Sign in</h1><p class="sub">Your secure compliance workspace.</p>'+(msg?'<div class="banner">'+esc(msg)+'</div>':'')+'<form id="login"><label class="field">Email<input name="email" type="email" required autocomplete="username"></label><label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label><button class="btn primary" type="submit">Sign in</button></form></div></section>'}
 async function loadUploadContext(){if(!(can('regulatory_upload')||can('internal_upload')||can('evidence_upload')||canPage('remediation')))return;const {data,error}=await api.rpc('get_secure_upload_context_v1');if(!error&&data)state.context=data}

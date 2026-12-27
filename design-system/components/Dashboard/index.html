@@ -66,7 +66,7 @@
 <div class="nv-row" style="justify-content:space-between"><p class="text-callout" style="margin:0"><b>Customize.</b> Drag cards, or use the arrows to reorder. Change width, remove, or add widgets. Layouts are saved per view.</p><button type="button" class="nv-btn nv-btn--primary" id="nv-done">Done</button></div>
 <div class="nv-row" style="margin-top:10px;gap:10px;align-items:flex-start">
 <div class="nv-select-wrap"><select class="nv-select" id="nv-add" aria-label="Add a widget" style="min-width:220px"></select></div>
-<div class="nv-field" style="flex:0 1 240px"><input class="nv-input" id="nv-lname" placeholder="Layout name, e.g. MARCC Q4" aria-label="Layout name" aria-describedby="nv-lname-err"><span class="nv-error-text" id="nv-lname-err" hidden>Name the layout to save it.</span></div>
+<div class="nv-field" style="flex:0 1 240px"><input class="nv-input" id="nv-lname" placeholder="Layout name, e.g. Management meeting Q4" aria-label="Layout name" aria-describedby="nv-lname-err"><span class="nv-error-text" id="nv-lname-err" hidden>Name the layout to save it.</span></div>
 <button type="button" class="nv-btn" id="nv-save">Save layout</button>
 <div class="nv-select-wrap"><select class="nv-select" id="nv-saved" aria-label="Apply a saved layout" style="min-width:200px"></select></div>
 <button type="button" class="nv-btn nv-btn--ghost" id="nv-reset">Reset to default</button></div></section>
@@ -320,7 +320,7 @@ var NV = (function () {
     pipeline: { title: 'Approval pipeline', roles: ['exec', 'queue', 'audit'], def: 'm' },
     cet: { title: 'CET results', roles: ['exec', 'queue', 'audit'], def: 'm' },
     cim: { title: 'Control Issues (CIM)', roles: ['exec', 'queue', 'audit'], def: 's' },
-    ext: { title: 'Extensions for MARCC', roles: ['exec', 'queue', 'audit'], def: 's' },
+    ext: { title: 'Extensions for Management meeting', roles: ['exec', 'queue', 'audit'], def: 's' },
     bnm: { title: 'BNM submissions', roles: ['exec', 'audit'], def: 's' },
     officers: { title: 'Accountable senior officers', roles: ['exec', 'audit'], def: 'l' }
   };

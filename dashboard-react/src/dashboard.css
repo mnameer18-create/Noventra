@@ -104,9 +104,9 @@
 .dash-stack{display:grid;grid-template-columns:minmax(120px,220px) 1fr 40px;gap:12px;align-items:center;min-height:36px}.dash-stack-label{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dash-pipe li{list-style:none}.dash-pipe button{width:100%;height:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:96px}.dash-pipe-n{font-size:28px;font-weight:700;letter-spacing:-.8px;line-height:1.1}
 .dash-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}.dash-rec{padding:0 6px;margin-left:-6px;font-weight:650;text-align:left;white-space:normal;height:auto}
-.nv-dash .nv-table td{vertical-align:top}#nv-appbar-slot{margin-left:auto}#nv-appbar-slot:empty{display:none}.nv-appbar .nv-segmented span{min-height:38px}.nv-appbar{flex-wrap:wrap;gap:10px}
+.nv-dash .nv-table td{vertical-align:top}.nv-appbar .nv-segmented span{min-height:38px}.nv-appbar{flex-wrap:wrap;gap:10px}
 @media (max-width:1100px){.dash-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-grid .dash-w{grid-column:span 12 !important}}
-@media (max-width:640px){.dash-filters{grid-template-columns:1fr}#nv-appbar-slot{order:3;width:100%;margin:0}#nv-appbar-slot .nv-segmented{display:flex}#nv-appbar-slot label{flex:1 1 0}#nv-appbar-slot span{width:100%;padding:0 6px;text-align:center;font-size:12px}.dash-stack{grid-template-columns:1fr 32px}.dash-stack>:first-child{grid-column:1/-1}.dash-w.nv-glass{padding:var(--space-4)}.dash-range{right:auto;left:0}}
+@media (max-width:640px){.dash-filters{grid-template-columns:1fr}.dash-stack{grid-template-columns:1fr 32px}.dash-stack>:first-child{grid-column:1/-1}.dash-w.nv-glass{padding:var(--space-4)}.dash-range{right:auto;left:0}}
 @media print{.dash-grid .dash-w{break-inside:avoid}.dash-w button.nv-btn--primary{display:none}}
 
 /* Library: cards, table and map. Gap Assessment: internal document next to the clause */
@@ -174,3 +174,5 @@ label.nv-wf-check{width:auto;height:auto;flex:0 1 auto;white-space:nowrap}label.
 .dash-stack{grid-template-columns:minmax(120px,270px) 1fr 40px}@media(max-width:640px){.dash-stack{grid-template-columns:1fr 32px}}
 .nv-library-toolbar>.nv-field,.nv-gap-toolbar>.nv-field{margin:0!important}.nv-library-toolbar>.nv-btn,.nv-gap-toolbar>.nv-btn{margin:0;align-self:flex-end}
 @media(min-width:360px) and (max-width:640px){.dash-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-filters .nv-select{font-size:13px;padding-left:12px;text-overflow:ellipsis}.dash-filters .nv-segmented span{padding:0 4px}}
+
+.nv-brand{color:var(--ink)}.nv-btn.nv-theme{width:44px;padding:0;justify-content:center}

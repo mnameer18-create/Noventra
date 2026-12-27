@@ -57,6 +57,7 @@ body.nv-canvas, body { color: var(--ink); background:
 .nv-lockup{display:grid;justify-items:center;gap:14px;margin-bottom:26px}.nv-lockup .nvl{width:172px;height:auto}.nv-lockup .nvl-word{width:min(276px,100%);height:auto}
 #auth-root .authcard h1{color:#fff;font-size:24px;letter-spacing:-.6px;margin:0 0 6px}#auth-root .authcard .sub{color:#c3d1e6;font-size:14px;margin:0;line-height:1.5}
 #auth-root .authcard .field{color:#d5e0f0;font-size:13px}#auth-root .authcard .field input{margin-top:6px;min-height:48px;background:rgba(255,255,255,.96);border-color:transparent;font-size:15px}
-#auth-root .authcard .btn.primary{width:100%;min-height:48px;margin-top:8px;font-size:15px;border:0;background:linear-gradient(100deg,#0b5fe0,#0d8ff0)}#auth-root .authcard .btn.primary:hover{background:linear-gradient(100deg,#0a54c8,#0b7fd8)}
+#auth-root .authcard .btn.primary{color:#fff;width:100%;min-height:48px;margin-top:8px;font-size:15px;border:0;background:linear-gradient(100deg,#0b5fe0,#0d8ff0)}#auth-root .authcard .btn.primary:hover{background:linear-gradient(100deg,#0a54c8,#0b7fd8)}
 #auth-root .authcard .banner{background:#4a1a24;color:#ffd9dd;border:1px solid #8e3a48}#auth-root :where(input,button):focus-visible{outline-color:#7cc7ff!important}
 @media(max-width:900px){.nv-lockup .nvl{width:132px}.nv-lockup{margin-bottom:18px;gap:10px}#auth-root .authcard{padding:26px 22px}}
+#auth-root .authcard{position:relative}.nv-theme-auth{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:14px;background:none;color:#c3d1e6}.nv-theme-auth:hover{background:rgba(255,255,255,.1);color:#fff}

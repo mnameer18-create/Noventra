@@ -6,7 +6,7 @@ Users are BU owners, HODs, Compliance officers, the Head of Compliance (HoC), se
 
 - Write plainly, in sentence case: "Confirm and assign to BU", "Record submission". Button labels start with a verb.
 - Name roles exactly: BU owner, HOD, Compliance, Head of Compliance (short form HoC only in tight spaces such as pills and chart axes).
-- Keep regulatory terms intact: BNM, PD (policy document), S (Standard, mandatory), G (Guidance), CET (control effectiveness testing), CIM (Control Issue), MARCC, BRMC, Responsibility Map.
+- Keep regulatory terms intact: BNM, PD (policy document), S (Standard, mandatory), G (Guidance), CET (control effectiveness testing), CIM (Control Issue), Management meeting, BRMC, Responsibility Map.
 - Say who acted and when: "HOD verified · 12 Jan 2027 · Farid Ismail". Never write a passive sentence that hides the actor.
 - Mark AI output as AI, every time: the `AI suggested` badge, the AI verdict half of the verdict pair, the "AI summary" label. Add "Check the records before acting" under any AI summary.
 - Dates are Malaysia time, written `31 Jan 2027` (day, short month, four-digit year). Times add `MYT`: `22:12 MYT`. Ranges use an en dash: `1 Jan 2026 – 17 Dec 2026`. Use `Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' })`.
@@ -47,4 +47,4 @@ Line icons on a 24px grid, 1.75px stroke, round caps and joins, drawn inline as 
 
 ## Components
 
-Components are plain CSS classes in `components/bundle.css` (prefix `nv-`); there is no JavaScript bundle. Each component card shows the markup and every state. Mark up controls with real `<button>`, `<a href>`, `<input>`, `<select>`, `<label>` and `<fieldset>`. The screen cards (Gap Assessment, Remediation, CET Testing, Control Issues, Board & MARCC Reports, Phone width) show the system applied, and the Compliance dashboard card is a working home screen with sample data.
+Components are plain CSS classes in `components/bundle.css` (prefix `nv-`); there is no JavaScript bundle. Each component card shows the markup and every state. Mark up controls with real `<button>`, `<a href>`, `<input>`, `<select>`, `<label>` and `<fieldset>`. The screen cards (Gap Assessment, Remediation, CET Testing, Control Issues, Board & Management meeting Reports, Phone width) show the system applied, and the Compliance dashboard card is a working home screen with sample data.
