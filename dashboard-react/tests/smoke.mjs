@@ -29,12 +29,12 @@ try{
    await page.getByRole('button',{name:'Customize'}).click();const name=page.getByRole('textbox',{name:'Layout name'});await name.click();await page.keyboard.type('Monthly compliance report');
    assert.equal(await name.inputValue(),'Monthly compliance report','Input keeps focus while typing');
    await page.getByRole('button',{name:'Remove CET results'}).click();assert.equal(await page.locator('.dash-w').count(),9,'A widget can be removed');await page.getByRole('button',{name:'Undo'}).click();assert.equal(await page.locator('.dash-w').count(),10,'Undo');
-   await page.getByRole('radio',{name:'Audit (read-only)'}).check();assert.equal(await page.getByRole('button',{name:'Customize'}).count(),0,'Audit view cannot be changed');
+   await page.getByRole('combobox',{name:'Add a widget'}).selectOption({label:'My work queue'});assert.equal(await page.locator('.dash-w').count(),11,'The work queue can be added');assert.equal(await page.getByRole('radio',{name:/Executive|Audit|My work/}).count(),0,'One dashboard, no view switch');
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
    assert(overflow<=1,'Horizontal overflow at '+width+'px: '+overflow);
    assert.deepEqual(errors,[],'No browser exceptions at '+width+'px');
    await page.close();
   }
-  process.stdout.write('PASS: nv Dashboard, responsive dock, sample marker, records behind numbers, layout, audit view, responsive viewport and console checks\n');
+  process.stdout.write('PASS: nv Dashboard, responsive dock, sample marker, records behind numbers, layout, work queue, responsive viewport and console checks\n');
  }finally{await browser.close()}
 }finally{server.kill('SIGTERM')}

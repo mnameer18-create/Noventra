@@ -56,7 +56,7 @@ function Preview(){
  const simulation=new URLSearchParams(window.location.search).get('failure')||'';
  const actionPermissions=['clause_review','gap_review','finding_create','regulatory_upload','internal_upload'];
  const frame={activePage:page,pages:permissionList.map(p=>p.replace('page:','')),permissions:permissionList,roleLabel:'Head of Compliance',onNavigate:setPage,onSignOut:()=>setNotice('Preview only. There is no signed-in session.')};
- const sampleCtx:PageContext={role:'head_compliance',permissions:permissionList,email:'preview',committees:['Board','MARCC'],call:async<T,>()=>sampleRecords as T,uploadPdf:async()=>{throw new Error('Preview only')},openFile:async()=>{},go:setPage,canPage:()=>true,reloadAccess:async()=>{}};
+ const sampleCtx:PageContext={role:'head_compliance',permissions:permissionList,email:'preview',committees:['Board','Management meeting'],call:async<T,>()=>sampleRecords as T,uploadPdf:async()=>{throw new Error('Preview only')},openFile:async()=>{},go:setPage,canPage:()=>true,reloadAccess:async()=>{}};
  return <div className="nv-canvas" data-preview-only="true"><div className="nv-page">
    <div className="nv-row nv-preview-banner"><span className="nv-sample">Sample data</span><strong>Design preview · Synthetic records only · No backend connection</strong></div>
    <div className="nv-preview-menu"><Select label="Preview screen" value={page} onChange={setPage} options={route.map(r=>({value:r.id,label:r.label}))}/></div>

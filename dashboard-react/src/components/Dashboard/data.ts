@@ -4,7 +4,7 @@ export type Rec={kind:'gap'|'cet'|'cim';id:string;title:string;finding_id?:strin
 export type Submission={id:string;pd?:string|null;title:string;regulator:string;due:string;status:'required'|'submitted';submitted_on?:string|null;reference?:string|null};
 export type Item={id:string;size:'s'|'m'|'l'};
 export type Layout={id:string;name:string;view:View;items:Item[];active:boolean};
-export type View='exec'|'queue'|'audit';
+export type View='exec'|'queue';
 export type Records={as_of:string;today:string;scope:'all'|'business_unit';business_unit_id?:string|null;regulator?:string|null;units:{id:string;name:string;officer?:string|null}[];documents:{id:string;title:string;code?:string|null}[];
  client?:string|null;items:Rec[];tests:(Omit<Rec,'status'>&{result:string})[];issues:Rec[];submissions:Submission[]|null;escalation:{hod:number;head:number};layouts:Layout[]};
 export type Filters={pd:string;type:string;bu:string;officer:string;severity:string;status:string;from:string;to:string;preset:string};

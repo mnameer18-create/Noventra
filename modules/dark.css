@@ -1,5 +1,5 @@
 /* Dark mode. The colours come from design-system/tokens.css; this file covers what is outside the design system. */
-:root[data-theme="dark"]{--sub:var(--ink-secondary);--sev-critical:#a3283a;--sev-high:#cb404b;--sev-medium:#e0a044;--sev-low:#2f8357}
+:root[data-theme="dark"]{background:#0d1420;--sub:var(--ink-secondary);--sev-critical:#a3283a;--sev-high:#cb404b;--sev-medium:#e0a044;--sev-low:#2f8357}
 [data-theme="dark"] .nv-pill.nv-pill--sev-high{background:#48202a;color:#f7bcc2}[data-theme="dark"] .nv-pill.nv-pill--sev-medium{background:#43320f;color:#f4d08a}[data-theme="dark"] .nv-pill.nv-pill--sev-low{background:#173a2b;color:#a3e0c4}
 [data-theme="dark"] .nv-heat .sev-low,[data-theme="dark"] .nv-heat .sev-high{color:#fff}
 [data-theme="dark"] .nv-heat button.sev{background:color-mix(in srgb,var(--sev) max(var(--k,100%),80%),#0d1420)}
@@ -33,7 +33,6 @@
 [data-theme="dark"] .answer{background:var(--surface);border-color:var(--line)}
 [data-theme="dark"] .audit th,[data-theme="dark"] .audit td{border-bottom-color:var(--line)}
 [data-theme="dark"] .audit th{color:color-mix(in srgb,#72849a 30%,var(--ink))}
-[data-theme="dark"] .authgate{background:color-mix(in srgb,#d5e3ff 14%,var(--surface))}
 [data-theme="dark"] .field{color:color-mix(in srgb,#60738b 30%,var(--ink))}
 [data-theme="dark"] .field input{border-color:var(--line);background:var(--surface);color:color-mix(in srgb,#243851 30%,var(--ink))}
 [data-theme="dark"] .cetmethod{border-left-color:var(--line)}
