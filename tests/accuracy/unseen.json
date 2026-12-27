@@ -1,0 +1,925 @@
+[
+{
+"number": "21.1",
+"cls": "",
+"text": "In this document, a critical system is a system whose failure can stop payments for more than one hour.",
+"accept": [
+"not_applicable"
+],
+"sections": [],
+"trap": "",
+"near": [
+"7.1",
+"7.5",
+"10.1",
+"11.5",
+"19.9",
+"20.1",
+"27.4",
+"30.7"
+],
+"closest": [
+"7.5"
+]
+},
+{
+"number": "21.2",
+"cls": "",
+"text": "The requirements in this part apply from 1 January 2027.",
+"accept": [
+"not_applicable"
+],
+"sections": [],
+"trap": "",
+"near": [
+"2.2",
+"12.2",
+"19.5",
+"19.6",
+"19.7",
+"19.8",
+"19.9",
+"19.10"
+],
+"closest": [
+"12.2"
+]
+},
+{
+"number": "21.3",
+"cls": "S",
+"text": "Every user must have an account of their own that is not shared with others.",
+"accept": [
+"compliant"
+],
+"sections": [
+"4.2"
+],
+"trap": "",
+"near": [
+"4.1",
+"4.2",
+"4.8",
+"4.9",
+"6.3",
+"9.2",
+"25.3",
+"25.4"
+],
+"closest": [
+"4.2",
+"4.1",
+"6.3",
+"4.9",
+"4.8"
+]
+},
+{
+"number": "21.4",
+"cls": "S",
+"text": "A password must be changed when there is a suspicion that it is known to somebody else.",
+"accept": [
+"compliant"
+],
+"sections": [
+"4.3"
+],
+"trap": "",
+"near": [
+"2.2",
+"4.3",
+"8.7",
+"9.1",
+"10.1",
+"10.2",
+"10.7",
+"17.3"
+],
+"closest": [
+"4.3",
+"17.3",
+"10.1"
+]
+},
+{
+"number": "21.5",
+"cls": "S",
+"text": "The records of access reviews must be kept for at least three years.",
+"accept": [
+"partially_compliant",
+"non_compliant"
+],
+"sections": [
+"4.4"
+],
+"trap": "",
+"near": [
+"4.1",
+"4.4",
+"9.4",
+"10.4",
+"14.1",
+"18.3",
+"18.5",
+"18.6"
+],
+"closest": [
+"4.4",
+"9.4",
+"4.1",
+"14.1",
+"10.4"
+]
+},
+{
+"number": "22.1",
+"cls": "S",
+"text": "The board must receive a report on technology at least every six months.",
+"accept": [
+"compliant"
+],
+"sections": [
+"2.1"
+],
+"trap": "",
+"near": [
+"2.1",
+"2.4",
+"2.5",
+"13.1",
+"30.4",
+"30.5",
+"30.7",
+"30.10"
+],
+"closest": [
+"2.1",
+"2.4",
+"13.1",
+"2.5"
+]
+},
+{
+"number": "22.2",
+"cls": "S",
+"text": "All policies must be approved by the board.",
+"accept": [
+"not_enough_information",
+"non_compliant"
+],
+"sections": [
+"3.1"
+],
+"trap": "",
+"near": [
+"2.2",
+"2.5",
+"3.1",
+"10.1",
+"16.9",
+"20.1",
+"21.6",
+"21.7"
+],
+"closest": [
+"3.1",
+"16.9"
+]
+},
+{
+"number": "22.3",
+"cls": "S",
+"text": "Each policy must be reviewed at least once a year.",
+"accept": [
+"compliant"
+],
+"sections": [
+"3.1"
+],
+"trap": "",
+"near": [
+"3.1",
+"4.4",
+"14.1",
+"16.9",
+"18.3",
+"18.4",
+"18.5",
+"18.6"
+],
+"closest": [
+"3.1",
+"4.4",
+"14.1",
+"16.9"
+]
+},
+{
+"number": "22.4",
+"cls": "G",
+"text": "An institution should have a committee for technology matters that meets at least every quarter.",
+"accept": [
+"compliant"
+],
+"sections": [
+"2.4"
+],
+"trap": "",
+"near": [
+"2.1",
+"2.4",
+"3.1",
+"20.1",
+"20.3",
+"20.5",
+"20.7",
+"20.9"
+],
+"closest": [
+"2.4",
+"3.1",
+"2.1"
+]
+},
+{
+"number": "22.5",
+"cls": "S",
+"text": "Internal audit must examine the management of technology risk every year.",
+"accept": [
+"not_enough_information",
+"non_compliant"
+],
+"sections": [
+"14.1"
+],
+"trap": "",
+"near": [
+"2.2",
+"2.4",
+"2.5",
+"14.1",
+"30.4",
+"30.5",
+"30.7",
+"30.10"
+],
+"closest": [
+"14.1",
+"2.2",
+"2.5",
+"2.4"
+]
+},
+{
+"number": "23.1",
+"cls": "S",
+"text": "Information must be classified by its sensitivity.",
+"accept": [
+"compliant"
+],
+"sections": [
+"5.1"
+],
+"trap": "",
+"near": [
+"2.3",
+"5.1",
+"5.2",
+"5.3",
+"5.6",
+"5.8",
+"8.4",
+"11.1"
+],
+"closest": []
+},
+{
+"number": "23.2",
+"cls": "S",
+"text": "Data on equipment must be destroyed when the equipment is taken out of use.",
+"accept": [
+"compliant"
+],
+"sections": [
+"6.1"
+],
+"trap": "",
+"near": [
+"4.6",
+"6.1",
+"6.5",
+"7.5",
+"18.3",
+"18.6",
+"19.9",
+"26.1"
+],
+"closest": [
+"6.1",
+"7.5",
+"4.6",
+"6.5"
+]
+},
+{
+"number": "23.3",
+"cls": "S",
+"text": "Personal data of customers may leave Malaysia only with the consent of the customer.",
+"accept": [
+"partially_compliant",
+"non_compliant"
+],
+"sections": [
+"5.8"
+],
+"trap": "",
+"near": [
+"5.2",
+"5.3",
+"5.8",
+"7.5",
+"8.7",
+"20.1",
+"20.7",
+"20.9"
+],
+"closest": [
+"7.5",
+"8.7",
+"5.2",
+"5.8",
+"5.3"
+]
+},
+{
+"number": "23.4",
+"cls": "S",
+"text": "An institution must assess the risks of a cloud service before it is used.",
+"accept": [
+"not_enough_information"
+],
+"sections": [],
+"trap": "",
+"near": [
+"2.2",
+"7.2",
+"11.5",
+"18.3",
+"18.5",
+"18.6",
+"19.9",
+"20.1"
+],
+"closest": [
+"11.5",
+"2.2"
+]
+},
+{
+"number": "24.1",
+"cls": "S",
+"text": "A data centre must have a second source of power and spare cooling.",
+"accept": [
+"compliant"
+],
+"sections": [
+"6.5"
+],
+"trap": "",
+"near": [
+"4.7",
+"5.6",
+"6.1",
+"6.5",
+"7.2",
+"7.5",
+"11.5",
+"18.6"
+],
+"closest": [
+"6.5",
+"7.5"
+]
+},
+{
+"number": "24.2",
+"cls": "S",
+"text": "Fire suppression equipment in the data centre must be serviced at least every six months.",
+"accept": [
+"partially_compliant",
+"non_compliant"
+],
+"sections": [
+"6.5"
+],
+"trap": "",
+"near": [
+"6.1",
+"6.5",
+"7.5",
+"30.4",
+"30.5",
+"30.7",
+"30.8",
+"30.10"
+],
+"closest": [
+"6.5",
+"7.5",
+"6.1"
+]
+},
+{
+"number": "24.3",
+"cls": "S",
+"text": "Recovery plans must be tested at least every two years.",
+"accept": [
+"compliant"
+],
+"sections": [
+"7.3"
+],
+"trap": "",
+"near": [
+"2.5",
+"7.1",
+"7.3",
+"10.4",
+"10.8",
+"18.3",
+"18.5",
+"18.6"
+],
+"closest": [
+"7.3",
+"7.1",
+"2.5",
+"10.4",
+"10.8"
+]
+},
+{
+"number": "24.4",
+"cls": "S",
+"text": "Backups must be kept at another location and must be encrypted.",
+"accept": [
+"partially_compliant"
+],
+"sections": [
+"7.5"
+],
+"trap": "",
+"near": [
+"5.3",
+"20.1",
+"20.3",
+"20.7",
+"20.9",
+"29.7",
+"29.8",
+"29.10"
+],
+"closest": []
+},
+{
+"number": "24.5",
+"cls": "S",
+"text": "An institution must have insurance against losses from cyber attacks.",
+"accept": [
+"not_enough_information"
+],
+"sections": [],
+"trap": "",
+"near": [
+"5.6",
+"6.1",
+"7.2",
+"8.4",
+"10.8",
+"11.5",
+"18.6",
+"19.9"
+],
+"closest": [
+"10.8"
+]
+},
+{
+"number": "25.1",
+"cls": "S",
+"text": "The regulator must be told of a confirmed cyber incident within 24 hours.",
+"accept": [
+"partially_compliant",
+"non_compliant"
+],
+"sections": [
+"8.4"
+],
+"trap": "",
+"near": [
+"4.4",
+"8.4",
+"19.5",
+"19.6",
+"19.7",
+"19.8",
+"19.9",
+"19.10"
+],
+"closest": [
+"8.4",
+"4.4"
+]
+},
+{
+"number": "25.2",
+"cls": "S",
+"text": "Security logs must be kept for at least five years.",
+"accept": [
+"partially_compliant",
+"non_compliant"
+],
+"sections": [
+"9.4"
+],
+"trap": "",
+"near": [
+"2.3",
+"4.6",
+"9.1",
+"9.4",
+"12.1",
+"20.1",
+"20.7",
+"20.9"
+],
+"closest": [
+"9.4",
+"9.1",
+"4.6",
+"12.1",
+"2.3"
+]
+},
+{
+"number": "25.3",
+"cls": "S",
+"text": "Security logs must be kept for at least one year.",
+"accept": [
+"compliant"
+],
+"sections": [
+"9.4"
+],
+"trap": "",
+"near": [
+"2.3",
+"9.1",
+"9.2",
+"9.4",
+"12.1",
+"20.1",
+"30.7",
+"30.10"
+],
+"closest": [
+"9.4",
+"9.1",
+"12.1",
+"2.3",
+"9.2"
+]
+},
+{
+"number": "25.4",
+"cls": "S",
+"text": "Security alerts must be reviewed at least once every working day.",
+"accept": [
+"compliant"
+],
+"sections": [
+"9.3"
+],
+"trap": "",
+"near": [
+"2.3",
+"4.4",
+"9.3",
+"12.1",
+"14.1",
+"18.3",
+"18.5",
+"18.6"
+],
+"closest": [
+"4.4",
+"2.3",
+"14.1",
+"9.3",
+"12.1"
+]
+},
+{
+"number": "26.1",
+"cls": "S",
+"text": "A change must have a plan to return to the earlier version if it fails.",
+"accept": [
+"compliant"
+],
+"sections": [
+"10.2"
+],
+"trap": "",
+"near": [
+"9.1",
+"10.1",
+"10.2",
+"20.1",
+"20.7",
+"20.9",
+"27.4",
+"27.5"
+],
+"closest": [
+"10.2",
+"9.1",
+"10.1"
+]
+},
+{
+"number": "26.2",
+"cls": "S",
+"text": "A change must be tested before it is put into live use.",
+"accept": [
+"compliant"
+],
+"sections": [
+"10.1"
+],
+"trap": "",
+"near": [
+"7.3",
+"10.1",
+"10.2",
+"10.4",
+"10.8",
+"19.9",
+"20.1",
+"21.6"
+],
+"closest": [
+"10.1",
+"10.2",
+"7.3",
+"10.4",
+"10.8"
+]
+},
+{
+"number": "26.3",
+"cls": "S",
+"text": "Critical security patches must be installed within seven days of release.",
+"accept": [
+"partially_compliant",
+"non_compliant"
+],
+"sections": [
+"10.6"
+],
+"trap": "",
+"near": [
+"4.6",
+"10.6",
+"18.3",
+"18.4",
+"18.5",
+"18.6",
+"19.6",
+"19.9"
+],
+"closest": [
+"10.6"
+]
+},
+{
+"number": "27.1",
+"cls": "S",
+"text": "A service provider may use a subcontractor only after the institution has agreed.",
+"accept": [
+"not_enough_information"
+],
+"sections": [],
+"trap": "",
+"near": [
+"11.1",
+"11.2",
+"11.3",
+"11.5",
+"20.1",
+"20.3",
+"20.7",
+"20.9"
+],
+"closest": [
+"11.2",
+"11.5",
+"11.1",
+"11.3"
+]
+},
+{
+"number": "27.2",
+"cls": "S",
+"text": "The security controls of a service provider must be assessed before it is appointed.",
+"accept": [
+"compliant"
+],
+"sections": [
+"11.1"
+],
+"trap": "",
+"near": [
+"2.3",
+"7.2",
+"11.1",
+"11.2",
+"11.3",
+"11.5",
+"12.1",
+"18.6"
+],
+"closest": [
+"11.5",
+"11.1",
+"11.2",
+"11.3"
+]
+},
+{
+"number": "28.1",
+"cls": "S",
+"text": "New employees must be trained in information security within 30 days of joining.",
+"accept": [
+"compliant"
+],
+"sections": [
+"12.1"
+],
+"trap": "",
+"near": [
+"2.3",
+"9.3",
+"10.6",
+"12.1",
+"18.3",
+"18.4",
+"18.5",
+"18.6"
+],
+"closest": [
+"2.3",
+"9.3",
+"12.1"
+]
+},
+{
+"number": "28.2",
+"cls": "S",
+"text": "An institution must run a phishing exercise at least every two months.",
+"accept": [
+"partially_compliant",
+"non_compliant"
+],
+"sections": [
+"12.4"
+],
+"trap": "",
+"near": [
+"2.4",
+"7.3",
+"10.4",
+"10.8",
+"12.4",
+"30.4",
+"30.7",
+"30.10"
+],
+"closest": [
+"12.4",
+"7.3",
+"10.4",
+"10.8"
+]
+},
+{
+"number": "29.1",
+"cls": "S",
+"text": "Customers must be able to make a complaint in at least two ways.",
+"accept": [
+"compliant"
+],
+"sections": [
+"13.1"
+],
+"trap": "",
+"near": [
+"13.1",
+"13.2",
+"18.3",
+"18.4",
+"18.5",
+"18.6",
+"18.8",
+"18.9"
+],
+"closest": [
+"13.1",
+"13.2"
+]
+},
+{
+"number": "29.2",
+"cls": "S",
+"text": "Complaints must be resolved within 14 days, and within 30 days when an investigation is needed.",
+"accept": [
+"compliant"
+],
+"sections": [
+"13.2"
+],
+"trap": "",
+"near": [
+"13.1",
+"13.2",
+"18.3",
+"18.4",
+"18.5",
+"18.6",
+"18.9",
+"19.4"
+],
+"closest": [
+"13.2",
+"13.1"
+]
+},
+{
+"number": "29.3",
+"cls": "S",
+"text": "Every gift worth more than RM50 must be reported.",
+"accept": [
+"partially_compliant",
+"non_compliant"
+],
+"sections": [
+"22.1"
+],
+"trap": "",
+"near": [
+"22.2",
+"22.3",
+"22.5",
+"22.6",
+"22.7",
+"22.8",
+"22.9",
+"22.10"
+],
+"closest": [
+"22.9",
+"22.2",
+"22.4",
+"22.5",
+"22.8"
+]
+},
+{
+"number": "29.4",
+"cls": "S",
+"text": "Employees must never accept cash from business partners.",
+"accept": [
+"compliant"
+],
+"sections": [
+"22.1"
+],
+"trap": "",
+"near": [
+"22.2",
+"22.3",
+"22.4",
+"22.6",
+"22.7",
+"22.8",
+"22.9",
+"22.10"
+],
+"closest": [
+"22.2",
+"22.6",
+"22.4",
+"22.8",
+"22.5"
+]
+}
+]

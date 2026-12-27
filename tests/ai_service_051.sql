@@ -5,7 +5,7 @@ create function pg_temp.usr(p_role text, p_bu text) returns uuid language plpgsq
 create function pg_temp.call(p_user uuid, p_sql text) returns jsonb language plpgsql as $$ declare r jsonb; begin perform set_config('request.jwt.claim.sub',p_user::text,true); perform set_config('role','authenticated',true); execute 'select '||p_sql into r; perform set_config('role','none',true); return r; end $$;
 create function pg_temp.fails(p_case text, p_user uuid, p_sql text, p_like text) returns void language plpgsql as $$ declare m text; begin begin perform pg_temp.call(p_user,p_sql); exception when others then m := sqlerrm; end; perform set_config('role','none',true);
   if m is null then raise exception '% : was allowed', p_case; end if; if m not ilike '%'||p_like||'%' then raise exception '% : wrong error: %', p_case, m; end if; end $$;
-create function pg_temp.finish(p_req jsonb, p_ok boolean, p_cost numeric) returns void language plpgsql as $$ begin perform set_config('role','service_role',true); perform public.ai_finish_v1((p_req->>'request_id')::uuid,p_ok,'{"outcome":"compliant"}','m',10,5,p_cost,case when p_ok then null else 'timeout' end); perform set_config('role','none',true); end $$;
+create function pg_temp.finish(p_req jsonb, p_ok boolean, p_cost numeric) returns void language plpgsql as $$ begin perform set_config('role','service_role',true); perform public.ai_finish_v1((p_req->>'request_id')::uuid,p_ok,'{"outcome":"compliant","parts":[],"refs":["S1","S12"]}','m',10,5,p_cost,case when p_ok then null else 'timeout' end); perform set_config('role','none',true); end $$;
 
 begin; do $$ declare e uuid; e2 uuid; h uuid; m uuid; t uuid; ad uuid; d uuid; g uuid; cl uuid[]; f uuid[]; a uuid[]; idoc uuid; r jsonb; r2 jsonb; ops uuid := (select id from public.business_units where code='OPS'); tech uuid := (select id from public.business_units where code='TECH'); n int; before text;
 begin
@@ -37,8 +37,10 @@ begin
   -- 3. gap comparison
   perform pg_temp.fails('3 no policy',e,format('public.ai_begin_v1(''gap_suggest'',''{"id":"%s"}'')',f[2]),'internal document first'); perform pg_temp.fails('3 decided',e,format('public.ai_begin_v1(''gap_suggest'',''{"id":"%s"}'')',f[1]),'already decided');
   insert into public.internal_documents(title,status) values ('Recovery policy','active') returning id into idoc; insert into public.internal_document_sections(internal_document_id,section_number,section_title,content,page_start) values (idoc,'4','Test','The recovery plan is tested every year.',2);
+  insert into public.internal_document_sections(internal_document_id,section_number,content,page_start) select idoc,'5.'||x,repeat('Nothing about it here. ',case when x=12 then 600 else 3 end),3 from generate_series(1,12) x;
   insert into public.gap_assessment_sources(assessment_id,internal_document_id) values (g,idoc);
-  r := pg_temp.call(e,format('public.ai_begin_v1(''gap_suggest'',''{"id":"%s"}'')',f[2])); perform pg_temp.want('3 sources',(select string_agg(x->>'kind',',') from jsonb_array_elements(r->'sources') x),'clause,internal'); perform pg_temp.finish(r,true,0.01);
+  r := pg_temp.call(e,format('public.ai_begin_v1(''gap_suggest'',''{"id":"%s"}'')',f[2])); perform pg_temp.want('3 sources',(select concat_ws(' ',count(*) filter (where x->>'kind'='internal'),count(distinct x->>'id') filter (where x->>'kind'='internal'),max(length(x->>'text')),string_agg(x->>'title',' ') filter (where x->>'ref' in ('S2','S3')) ) from jsonb_array_elements(r->'sources') x),'15 13 6000 Recovery policy, section 4, Test Recovery policy, section 5.1'); perform pg_temp.finish(r,true,0.01);
+  perform pg_temp.want('3 what was read',(select concat_ws(' ',read_record->>'sections',read_record->>'pieces',jsonb_array_length(sources),sources->1->>'ref') from public.ai_requests where id=(r->>'request_id')::uuid),'13 15 2 S12');
   perform pg_temp.want('3 suggestion kept',jsonb_array_length(pg_temp.call(e2,format('public.get_ai_gap_suggestions_v1(%L)',g)))::text,'1'); perform pg_temp.fails('3 BU',m,format('public.get_ai_gap_suggestions_v1(%L)',g),'permit');
   update public.gap_assessment_sources set added_at=now()+interval '1 minute' where assessment_id=g; perform pg_temp.want('3 out of date after a new policy',jsonb_array_length(pg_temp.call(e2,format('public.get_ai_gap_suggestions_v1(%L)',g)))::text,'0');
   r2 := pg_temp.call(e,format('public.ai_begin_v1(''action_draft'',''{"id":"%s"}'')',f[1])); perform pg_temp.finish(r2,true,0.01);
@@ -52,9 +54,10 @@ begin
   perform pg_temp.fails('5 finish',h,format('to_jsonb(public.ai_finish_v1(%L,true,''{}'',''m'',1,1,0)::text)',r->>'request_id'),'permission denied'); perform pg_temp.fails('5 table',h,'(select to_jsonb(count(*)) from public.ai_requests)','permission denied');
   perform pg_temp.fails('5 old approval',h,'public.review_phase10_intelligence_response_v1(gen_random_uuid(),''approved'',null)','permission denied'); perform pg_temp.fails('5 sources',e,'public.ai_sources_ask(''x'')','permission denied');
   begin perform pg_temp.finish(r,true,0); raise exception '5 finished twice'; exception when others then perform set_config('role','none',true); if sqlerrm not like '%not running%' then raise; end if; end;
-  -- 6. three at once, then a failure frees a place
+  -- 6. six at once, then a failure frees a place
   r := pg_temp.call(e2,$q$public.ai_begin_v1('ask','{"question":"a1"}')$q$); perform pg_temp.call(e2,$q$public.ai_begin_v1('ask','{"question":"a2"}')$q$); perform pg_temp.call(e2,$q$public.ai_begin_v1('ask','{"question":"a3"}')$q$);
-  perform pg_temp.fails('6 fourth',e2,$q$public.ai_begin_v1('ask','{"question":"a4"}')$q$,'still running'); perform pg_temp.finish(r,false,0); perform pg_temp.call(e2,$q$public.ai_begin_v1('ask','{"question":"a4"}')$q$);
+  for i in 4..6 loop perform pg_temp.call(e2,$q$public.ai_begin_v1('ask','{"question":"more"}')$q$); end loop;
+  perform pg_temp.fails('6 seventh',e2,$q$public.ai_begin_v1('ask','{"question":"a4"}')$q$,'still running'); perform pg_temp.finish(r,false,0); perform pg_temp.call(e2,$q$public.ai_begin_v1('ask','{"question":"a4"}')$q$);
   update public.ai_requests set status='failed' where status='running';
   -- 7. limits and the off switch
   insert into public.ai_requests(user_id,user_role,task,status,cost_usd) values (h,'x','ask','done',19.99); perform pg_temp.fails('7 month',e,$q$public.ai_begin_v1('ask','{"question":"a"}')$q$,'spending limit');

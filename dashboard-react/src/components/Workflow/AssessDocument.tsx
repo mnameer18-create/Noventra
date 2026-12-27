@@ -1,6 +1,5 @@
 import {useRef,useState} from 'react';
 import {Icon,Select,Sheet} from '../Shared';
-import {canAsk} from '../Ai';
 import {errorText,plural,type PageContext} from './lib';
 import {readPdf} from './pdf';
 import {parseClauses,type Parsed} from './clauses';
@@ -26,8 +25,8 @@ export function AssessDocument({ctx,ready,units,library,addTo,onClose,onDone}:{c
      const job=await ctx.call<{job_id:string}>('register_secure_upload_v1',{p_payload:{module_key:'internal',storage_path:stored.current!.path,file_name:stored.current!.name,mime_type:'application/pdf',size_bytes:read.file.size,title:title.trim()}});
      const r=await ctx.call<{internal_document_id:string}>('import_internal_document_v1',{p_job_id:job.job_id,p_payload:{title:title.trim(),document_code:code.trim(),document_type:kind,version_label:version.trim(),business_unit_id:unit||null,checksum_sha256:read.sha256,
       sections:read.parsed.clauses.map(c=>({section_number:c.clause_number,section_title:c.section_title,content:c.requirement_text,page_start:c.page_start,page_end:c.page_end}))}});id=r.internal_document_id;added.current={file:read.file,id}}}
-   if(addTo){const r=await ctx.call<{suggested:number}>('add_gap_assessment_source_v1',{p_assessment_id:addTo.id,p_internal_document_id:id});onDone(canAsk(ctx)?'Document added. Now check the clauses with the AI':'Document added. '+plural(r.suggested,'clause')+(r.suggested===1?' has':' have')+' a section with similar wording',addTo.id)}
-   else{const r=await ctx.call<{assessment_id:string;clauses:number;suggested:number}>('create_manual_gap_assessment_v1',{p_document_id:pd,p_business_unit_id:unit,p_title:(name.trim()||auto).slice(0,200),p_scope:null,p_internal_document_ids:[id]});onDone(canAsk(ctx)?`Assessment ready with ${plural(r.clauses,'clause')}. Now check them with the AI`:`Assessment ready. Similar wording was found for ${r.suggested} of ${plural(r.clauses,'clause')}`,r.assessment_id)}}
+   if(addTo){const r=await ctx.call<{suggested:number}>('add_gap_assessment_source_v1',{p_assessment_id:addTo.id,p_internal_document_id:id});onDone('Document added. '+plural(r.suggested,'clause')+(r.suggested===1?' has':' have')+' a section with similar wording',addTo.id)}
+   else{const r=await ctx.call<{assessment_id:string;clauses:number;suggested:number}>('create_manual_gap_assessment_v1',{p_document_id:pd,p_business_unit_id:unit,p_title:(name.trim()||auto).slice(0,200),p_scope:null,p_internal_document_ids:[id]});onDone(`Assessment ready. Similar wording was found for ${r.suggested} of ${plural(r.clauses,'clause')}`,r.assessment_id)}}
   catch(e){const m=errorText(e);setError(/still open/i.test(m)?m+'. Open that assessment and use “Add internal document” there.':m)}finally{lock.current=false;setBusy(false)}}
  return <Sheet dirty={!busy&&!!(read||old)} title={addTo?'Add internal document':'Upload document to assess'} eyebrow={addTo?.title} onClose={()=>{if(!busy)onClose()}} footer={<div className="nv-row"><button type="button" className="nv-btn nv-btn--ghost" disabled={busy} onClick={onClose}>Cancel</button><button type="button" className="nv-btn nv-btn--primary" disabled={busy||!!status} onClick={()=>void save()}>{busy?'Saving…':addTo?'Add document':'Start assessment'}</button></div>}>
   <p className="nv-muted" style={{marginTop:0}}>Your policy or procedure is split into sections and placed next to the clauses of the Library document. You decide each result, and a second person confirms it.</p>

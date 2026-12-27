@@ -21,7 +21,7 @@ try{
      const rows=id=>Array.from({length:id==='second'?14:2},(_,i)=>({id:id+i,assessment_id:id,status:i===13?'pending_review':'to_assess',assessor_outcome:i===13?'compliant':null,manual:true,outcome:'not_assessed',clause_number:id==='second'?'4.'+(i+1):'1.'+(i+1),classification:'S',regulatory_document_title:'Sample rule',regulatory_page_start:2,requirement_text:'Access must be removed within one working day, number '+i}));
      const sections=[{id:'s1',document_id:'d1',number:'2.1',title:'Accounts',content:'Managers approve accounts.',page_start:1},{id:'s2',document_id:'d1',number:'2.2',title:'Leavers',content:'Access is removed within five working days.',page_start:1}];
      const gap=id=>({assessments,selected_assessment_id:id,findings:rows(id),business_units:[],internal_documents:[{id:'d1',title:'Sample policy'}],internal_library:[{id:'d1',title:'Sample policy'}],internal_sections:sections,suggestions:rows(id).map(f=>({finding_id:f.id,section_id:'s2',score:.6}))});
-     const tip=id=>({finding_id:id,request_id:'r'+id,sources:[{ref:'S2',kind:'internal',title:'Sample policy, section 2.2',page:1,id:'s2'}],output:{outcome:'partially_compliant',section_ref:'S2',control:'Removed in five days.',gap:'Five days, the rule allows one.',reason:'The time limit is longer.',check:'Check the records.',sureness:'high',refs:['S2']}});
+     const tip=id=>({finding_id:id,request_id:'r'+id,sources:[{ref:'S2',kind:'internal',title:'Sample policy, section 2.2',page:1,id:'s2'}],output:{outcome:'partially_compliant',section_ref:'S2',control:'Removed in five days.',gap:'Five days, the rule allows one.',reason:'The time limit is longer.',check:'Check the records.',sureness:'high',refs:['S2'],parts:[{requirement:'Remove access',status:'met',section_ref:'S2',quote:'Access is removed',note:''},{requirement:'Within one working day',status:'partly',section_ref:'S2',quote:'within five working days',note:'Five days, not one'}],read:{sections:84,documents:2,twice:true}}});
      window.__gapCalls=[];
      return {auth:{getSession:async()=>({data:{session:{user:{id:user(),email:user()+'@example.test'},access_token:'x'}}}),signOut:async()=>({error:null})},
       functions:{invoke:async(_,{body})=>{await new Promise(r=>setTimeout(r,30));window.__asked=(window.__asked||0)+1;return {data:{...tip(body.input.id),output:{...tip(body.input.id).output,outcome:'compliant'}},error:null}}},storage:{from:()=>({})},
@@ -45,10 +45,12 @@ try{
   assert.equal(await page.getByRole('button',{name:'Ask the AI to compare'}).count(),1);
   await page.getByRole('combobox',{name:'Assessment'}).selectOption({label:'Sample assessment'});
   await page.locator('.nv-gap-tip').getByText('AI: Partially compliant').first().waitFor();
-  assert.equal(await page.locator('.nv-gap-tip').count(),13,'The result shows on each clause that waits for an assessment');
-  const nomatch=async()=>assert(!/\b(strong|possible|weak) match|matching section|compares wording|similar wording/i.test(await page.locator('.nv-gap').innerText()),'Only one kind of result is shown');await nomatch();
+  assert.equal(await page.locator('.nv-gap-tip').count(),12,'The AI result shows on each clause it has checked');
+  const words=async()=>assert(!/\b(strong|possible|weak) match|compares wording/i.test(await page.locator('.nv-gap').innerText()),'No strength labels');await words();
+  assert.equal(await page.locator('.nv-qitem',{hasText:'Closest section: 2.2'}).count(),1,'Words are shown only where the AI has not checked');
+  assert.equal(await page.locator('.nv-qitem',{hasText:'Closest section'}).filter({hasText:'AI:'}).count(),0,'Never both on one clause');
   assert.match(await page.locator('.nv-gap-source').innerText(),/1 of 14 clauses assessed, 13 to do/);
-  const tally=page.getByRole('group',{name:'AI results'});assert.match((await tally.innerText()).replace(/\s+/g,' '),/Partially compliant 12 Not checked yet 1/);
+  const tally=page.getByRole('group',{name:'AI results'});assert.match((await tally.innerText()).replace(/\s+/g,' '),/Partially compliant 12 Not checked by AI 1/);
   await tally.getByRole('button',{name:/Not checked/}).click();assert.equal(await page.locator('.nv-qitem').count(),1);assert.equal(await page.getByRole('combobox',{name:'Finding status'}).inputValue(),'ai:unchecked');
   await tally.getByRole('button',{name:/Not checked/}).click();assert.equal(await page.locator('.nv-qitem').count(),14);
   if(process.env.SHOT){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:process.env.SHOT+'-top.png'})}
@@ -61,7 +63,8 @@ try{
   assert(await low.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'The clicked clause stays visible in the list');
   assert(await page.evaluate(()=>document.querySelector('.nv-ai-panel').getBoundingClientRect().top<document.querySelector('.nv-compare').getBoundingClientRect().top),'The AI result comes before the texts');
   if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'-1.png'});
-  await page.getByText('AI’s own confidence: high (please check)').waitFor();
+  await page.getByText(/The AI read all 84 sections of 2 documents\. It looked twice.*word for word.*AI’s own confidence: high \(please check\)/).waitFor();
+  const parts=page.getByRole('list',{name:'Each part of the clause'});assert.match(await parts.innerText(),/Met[\s\S]*“Access is removed”[\s\S]*section 2\.2, page 1[\s\S]*Partly[\s\S]*Five days, not one/);
   const rate=page.getByRole('group',{name:'Was this AI answer correct?'});await rate.getByRole('button',{name:'No'}).click();await rate.getByText('Marked as not correct').waitFor();
   assert.equal(await page.evaluate(()=>window.__rated.p_feedback),'not_correct');assert.equal(await rate.getByRole('button').count(),0);
   // Show this section, also after the person looked at another one
@@ -76,8 +79,8 @@ try{
   await page.locator('.nv-qitem').nth(13).click();await page.waitForTimeout(700);
   assert(await page.evaluate(()=>document.querySelector('.nv-gap-verdict').getBoundingClientRect().top<document.querySelector('.nv-ai-panel').getBoundingClientRect().top),'The human assessment comes first once it exists');
   // Check all clauses: cost first, then every clause has a result
-  await page.getByRole('combobox',{name:'Assessment'}).selectOption({label:'Testing'});await page.getByText('Not checked by the AI yet').first().waitFor();await nomatch();
-  await page.getByText(/About US\$0\.01 and 1 minute/).waitFor();await page.getByRole('button',{name:'Check 2 clauses with the AI'}).click();
+  await page.getByRole('combobox',{name:'Assessment'}).selectOption({label:'Testing'});await page.getByText('Closest section: 2.2').first().waitFor();await words();
+  await page.getByText(/Optional\. About US\$0\.0\d and 1 minute/).waitFor();assert.equal(await page.getByRole('group',{name:'AI results'}).count(),0);await page.getByRole('button',{name:'Check 2 clauses with the AI'}).click();
   await page.locator('.nv-gap-tip').getByText('AI: Compliant').nth(1).waitFor();assert.equal(await page.evaluate(()=>window.__asked),2);assert.equal(await page.getByRole('button',{name:/clauses with the AI/}).count(),0);
   await page.getByRole('combobox',{name:'Assessment'}).selectOption({label:'Sample assessment'});await page.locator('.nv-gap-tip').getByText('AI: Partially compliant').first().waitFor();
   await open();
@@ -89,7 +92,7 @@ try{
   assert.equal(await page.locator('.nv-error-text').count(),0);
   // Without the AI module, similar wording is the only help
   await page.evaluate(()=>{localStorage.removeItem('noventra-last-assessment');sessionStorage.setItem('noai','1')});await page.reload();await page.locator('.nv-gap .nv-qitem').first().waitFor();
-  assert.match(await page.locator('.nv-gap').innerText(),/strong match/i);assert.equal(await page.getByText(/\bAI\b/).count(),0,'No AI words when the AI is not available');
+  assert.match(await page.locator('.nv-gap').innerText(),/Closest section: 2\.2/);await words();assert.equal(await page.getByText(/\bAI\b/).count(),0,'No AI words when the AI is not available');
   await page.evaluate(()=>sessionStorage.removeItem('noai'));await page.reload();await page.locator('.nv-gap .nv-qitem').first().waitFor();
   for(const [w,h] of [[1040,700],[900,700],[390,800]]){await page.setViewportSize({width:w,height:h});await page.getByRole('combobox',{name:'Assessment'}).selectOption({label:'Sample assessment'});await page.locator('.nv-gap-tip').getByText('AI: Partially compliant').first().waitFor();
    const l=page.locator('.nv-qitem').nth(10);await l.scrollIntoViewIfNeeded();await l.click();await page.waitForTimeout(1000);
