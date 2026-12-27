@@ -48,7 +48,7 @@ export default function GapAssessment({workspace,error,permissions,onSelect,onDe
  const waiting=aiReady?own.filter(x=>x.manual&&x.status==='to_assess'&&!tips[x.id]):[];
  const todo=own.filter(x=>x.status==='to_assess').length,tally=AI_RESULTS.map(r=>({...r,n:own.filter(x=>aiOf(x)===r.value).length})).filter(r=>r.n>0);
  /* From the real cost of the accuracy test (27 Dec 2026). The whole policy is read for each clause. */
- const letters=sections.reduce((n,x)=>n+x.content.length+80,0),perClause=letters<48000?.018+letters*8e-7:.03+letters*6e-8,estimate=`About US$${Math.max(.01,waiting.length*perClause).toFixed(2)} and ${plural(Math.max(1,Math.ceil(waiting.length*25/4/60)),'minute')}. Keep this page open.`;
+ const letters=sections.reduce((n,x)=>n+x.content.length+80,0),perClause=letters<48000?.014+letters*6e-7:.0105+letters*4e-8,estimate=`About US$${Math.max(.01,waiting.length*perClause).toFixed(2)} and ${plural(Math.max(1,Math.ceil(waiting.length*10/4/60)),'minute')}. Keep this page open.`;
  async function suggest(id:string){const r=await gapAi.ask({id});if(r)setTips(t=>({...t,[id]:r}))}
  /* Four clauses side by side. A problem stops the run, and what was already checked stays. */
  async function suggestAll(){stop.current=false;const list=waiting.map(x=>x.id);let next=0,done=0,failed='';setFormError('');setRun({done:0,all:list.length});

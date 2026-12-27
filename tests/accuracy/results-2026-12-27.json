@@ -1,0 +1,3916 @@
+[
+{
+"run": 2,
+"method": "before",
+"clause": "1.1",
+"o": "not_enough_information",
+"cited": [
+"24.1",
+"24.2",
+"24.3",
+"24.4",
+"24.5",
+"24.6",
+"24.8",
+"24.9"
+],
+"cost": 0.00553,
+"ms": 2815
+},
+{
+"run": 2,
+"method": "before",
+"clause": "1.2",
+"o": "not_enough_information",
+"cited": [
+"3.1",
+"20.1",
+"20.2",
+"20.3",
+"20.4",
+"20.6",
+"20.7",
+"20.9"
+],
+"cost": 0.00567,
+"ms": 2950
+},
+{
+"run": 2,
+"method": "before",
+"clause": "2.1",
+"o": "partially_compliant",
+"cited": [
+"4.6"
+],
+"cost": 0.00572,
+"ms": 3626
+},
+{
+"run": 2,
+"method": "before",
+"clause": "2.2",
+"o": "compliant",
+"cited": [
+"4.1"
+],
+"cost": 0.00416,
+"ms": 2515
+},
+{
+"run": 2,
+"method": "before",
+"clause": "2.3",
+"o": "compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.00458,
+"ms": 2568
+},
+{
+"run": 2,
+"method": "before",
+"clause": "2.4",
+"o": "not_enough_information",
+"cited": [
+"4.1"
+],
+"cost": 0.00589,
+"ms": 2942
+},
+{
+"run": 2,
+"method": "before",
+"clause": "2.5",
+"o": "partially_compliant",
+"cited": [
+"4.7",
+"9.1",
+"9.2"
+],
+"cost": 0.00562,
+"ms": 3890
+},
+{
+"run": 2,
+"method": "before",
+"clause": "2.6",
+"o": "non_compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.0049,
+"ms": 2636
+},
+{
+"run": 2,
+"method": "before",
+"clause": "2.7",
+"o": "partially_compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.00494,
+"ms": 2957
+},
+{
+"run": 2,
+"method": "before",
+"clause": "3.1",
+"o": "partially_compliant",
+"cited": [
+"7.1"
+],
+"cost": 0.00494,
+"ms": 3119
+},
+{
+"run": 2,
+"method": "before",
+"clause": "3.2",
+"o": "compliant",
+"cited": [
+"2.5",
+"7.3"
+],
+"cost": 0.00511,
+"ms": 3478
+},
+{
+"run": 2,
+"method": "before",
+"clause": "3.3",
+"o": "compliant",
+"cited": [
+"7.5"
+],
+"cost": 0.00483,
+"ms": 2989
+},
+{
+"run": 2,
+"method": "before",
+"clause": "3.4",
+"o": "partially_compliant",
+"cited": [
+"7.6"
+],
+"cost": 0.00427,
+"ms": 2393
+},
+{
+"run": 2,
+"method": "before",
+"clause": "3.5",
+"o": "partially_compliant",
+"cited": [
+"7.1",
+"7.2"
+],
+"cost": 0.00497,
+"ms": 2871
+},
+{
+"run": 2,
+"method": "before",
+"clause": "3.6",
+"o": "partially_compliant",
+"cited": [
+"7.3"
+],
+"cost": 0.00472,
+"ms": 3073
+},
+{
+"run": 2,
+"method": "before",
+"clause": "4.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.00548,
+"ms": 2863
+},
+{
+"run": 2,
+"method": "before",
+"clause": "4.2",
+"o": "compliant",
+"cited": [
+"8.1",
+"8.6"
+],
+"cost": 0.00568,
+"ms": 3207
+},
+{
+"run": 2,
+"method": "before",
+"clause": "4.3",
+"o": "partially_compliant",
+"cited": [
+"8.7"
+],
+"cost": 0.00511,
+"ms": 3177
+},
+{
+"run": 2,
+"method": "before",
+"clause": "4.4",
+"o": "partially_compliant",
+"cited": [
+"8.2"
+],
+"cost": 0.00582,
+"ms": 3246
+},
+{
+"run": 2,
+"method": "before",
+"clause": "5.1",
+"o": "partially_compliant",
+"cited": [
+"5.2",
+"5.3",
+"7.5"
+],
+"cost": 0.00476,
+"ms": 3217
+},
+{
+"run": 2,
+"method": "before",
+"clause": "5.2",
+"o": "partially_compliant",
+"cited": [
+"5.7",
+"7.5"
+],
+"cost": 0.00516,
+"ms": 3406
+},
+{
+"run": 2,
+"method": "before",
+"clause": "5.3",
+"o": "partially_compliant",
+"cited": [
+"10.4"
+],
+"cost": 0.00454,
+"ms": 3474
+},
+{
+"run": 2,
+"method": "before",
+"clause": "5.4",
+"o": "partially_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.00477,
+"ms": 3171
+},
+{
+"run": 2,
+"method": "before",
+"clause": "5.5",
+"o": "compliant",
+"cited": [
+"6.3"
+],
+"cost": 0.00427,
+"ms": 2546
+},
+{
+"run": 2,
+"method": "before",
+"clause": "6.1",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.00457,
+"ms": 2905
+},
+{
+"run": 2,
+"method": "before",
+"clause": "6.2",
+"o": "partially_compliant",
+"cited": [
+"11.3"
+],
+"cost": 0.0049,
+"ms": 3208
+},
+{
+"run": 2,
+"method": "before",
+"clause": "6.3",
+"o": "partially_compliant",
+"cited": [
+"11.5"
+],
+"cost": 0.00475,
+"ms": 2910
+},
+{
+"run": 2,
+"method": "before",
+"clause": "6.4",
+"o": "not_enough_information",
+"cited": [
+"7.1",
+"11.5"
+],
+"cost": 0.00503,
+"ms": 3238
+},
+{
+"run": 2,
+"method": "before",
+"clause": "6.5",
+"o": "compliant",
+"cited": [
+"11.2"
+],
+"cost": 0.00451,
+"ms": 2631
+},
+{
+"run": 2,
+"method": "before",
+"clause": "7.1",
+"o": "non_compliant",
+"cited": [
+"12.2"
+],
+"cost": 0.00531,
+"ms": 3241
+},
+{
+"run": 2,
+"method": "before",
+"clause": "7.2",
+"o": "compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.00432,
+"ms": 2730
+},
+{
+"run": 2,
+"method": "before",
+"clause": "7.3",
+"o": "not_enough_information",
+"cited": [
+"2.1",
+"2.2",
+"2.5"
+],
+"cost": 0.00444,
+"ms": 2791
+},
+{
+"run": 2,
+"method": "before",
+"clause": "8.1",
+"o": "partially_compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.00618,
+"ms": 3717
+},
+{
+"run": 2,
+"method": "before",
+"clause": "8.2",
+"o": "partially_compliant",
+"cited": [
+"10.8"
+],
+"cost": 0.00474,
+"ms": 2779
+},
+{
+"run": 2,
+"method": "before",
+"clause": "8.3",
+"o": "compliant",
+"cited": [
+"10.7"
+],
+"cost": 0.00508,
+"ms": 2632
+},
+{
+"run": 2,
+"method": "before",
+"clause": "8.4",
+"o": "compliant",
+"cited": [
+"10.1",
+"10.2"
+],
+"cost": 0.00443,
+"ms": 2821
+},
+{
+"run": 2,
+"method": "before",
+"clause": "8.5",
+"o": "not_enough_information",
+"cited": [
+"5.7",
+"10.1",
+"10.8",
+"21.2",
+"21.10",
+"24.2",
+"24.5",
+"24.8"
+],
+"cost": 0.00531,
+"ms": 3013
+},
+{
+"run": 2,
+"method": "before",
+"clause": "9.1",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.00436,
+"ms": 2603
+},
+{
+"run": 2,
+"method": "before",
+"clause": "9.2",
+"o": "non_compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.00512,
+"ms": 4475
+},
+{
+"run": 2,
+"method": "before",
+"clause": "9.3",
+"o": "partially_compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.00577,
+"ms": 3825
+},
+{
+"run": 2,
+"method": "before",
+"clause": "10.1",
+"o": "non_compliant",
+"cited": [
+"2.3"
+],
+"cost": 0.00507,
+"ms": 2876
+},
+{
+"run": 2,
+"method": "before",
+"clause": "10.2",
+"o": "compliant",
+"cited": [
+"2.2"
+],
+"cost": 0.00445,
+"ms": 2516
+},
+{
+"run": 2,
+"method": "before",
+"clause": "10.3",
+"o": "partially_compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.00446,
+"ms": 2852
+},
+{
+"run": 2,
+"method": "before",
+"clause": "10.4",
+"o": "not_enough_information",
+"cited": [
+"6.5",
+"7.5",
+"9.2",
+"9.4",
+"18.1",
+"18.3",
+"18.8",
+"18.10"
+],
+"cost": 0.0052,
+"ms": 3359
+},
+{
+"run": 2,
+"method": "new",
+"clause": "1.1",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00663,
+"ms": 4744
+},
+{
+"run": 2,
+"method": "new",
+"clause": "1.2",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00649,
+"ms": 3487
+},
+{
+"run": 2,
+"method": "new",
+"clause": "2.1",
+"o": "partially_compliant",
+"cited": [
+"4.6"
+],
+"cost": 0.02109,
+"ms": 18074
+},
+{
+"run": 2,
+"method": "new",
+"clause": "2.2",
+"o": "compliant",
+"cited": [
+"4.1"
+],
+"cost": 0.00799,
+"ms": 6578
+},
+{
+"run": 2,
+"method": "new",
+"clause": "2.3",
+"o": "compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.00997,
+"ms": 7993
+},
+{
+"run": 2,
+"method": "new",
+"clause": "2.4",
+"o": "partially_compliant",
+"cited": [
+"17.3"
+],
+"cost": 0.01736,
+"ms": 10610
+},
+{
+"run": 2,
+"method": "new",
+"clause": "2.5",
+"o": "partially_compliant",
+"cited": [
+"4.7",
+"9.2"
+],
+"cost": 0.0178,
+"ms": 14732
+},
+{
+"run": 2,
+"method": "new",
+"clause": "2.6",
+"o": "partially_compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.0098,
+"ms": 6756
+},
+{
+"run": 2,
+"method": "new",
+"clause": "2.7",
+"o": "partially_compliant",
+"cited": [
+"4.8"
+],
+"cost": 0.02051,
+"ms": 17328
+},
+{
+"run": 2,
+"method": "new",
+"clause": "3.1",
+"o": "partially_compliant",
+"cited": [
+"7.1",
+"7.2"
+],
+"cost": 0.01956,
+"ms": 16653
+},
+{
+"run": 2,
+"method": "new",
+"clause": "3.2",
+"o": "compliant",
+"cited": [
+"2.5",
+"7.3"
+],
+"cost": 0.01039,
+"ms": 9322
+},
+{
+"run": 2,
+"method": "new",
+"clause": "3.3",
+"o": "compliant",
+"cited": [
+"7.5"
+],
+"cost": 0.00837,
+"ms": 6027
+},
+{
+"run": 2,
+"method": "new",
+"clause": "3.4",
+"o": "partially_compliant",
+"cited": [
+"7.6"
+],
+"cost": 0.01653,
+"ms": 12526
+},
+{
+"run": 2,
+"method": "new",
+"clause": "3.5",
+"o": "non_compliant",
+"cited": [
+"7.2"
+],
+"cost": 0.01051,
+"ms": 7603
+},
+{
+"run": 2,
+"method": "new",
+"clause": "3.6",
+"o": "partially_compliant",
+"cited": [
+"7.3"
+],
+"cost": 0.02077,
+"ms": 17372
+},
+{
+"run": 2,
+"method": "new",
+"clause": "4.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.01126,
+"ms": 7062
+},
+{
+"run": 2,
+"method": "new",
+"clause": "4.2",
+"o": "partially_compliant",
+"cited": [
+"8.1",
+"8.6"
+],
+"cost": 0.01347,
+"ms": 10713
+},
+{
+"run": 2,
+"method": "new",
+"clause": "4.3",
+"o": "partially_compliant",
+"cited": [
+"8.7"
+],
+"cost": 0.0147,
+"ms": 13029
+},
+{
+"run": 2,
+"method": "new",
+"clause": "4.4",
+"o": "partially_compliant",
+"cited": [
+"8.2"
+],
+"cost": 0.01313,
+"ms": 10115
+},
+{
+"run": 2,
+"method": "new",
+"clause": "5.1",
+"o": "partially_compliant",
+"cited": [
+"5.2",
+"5.3"
+],
+"cost": 0.01061,
+"ms": 7349
+},
+{
+"run": 2,
+"method": "new",
+"clause": "5.2",
+"o": "partially_compliant",
+"cited": [
+"5.7"
+],
+"cost": 0.01423,
+"ms": 11978
+},
+{
+"run": 2,
+"method": "new",
+"clause": "5.3",
+"o": "compliant",
+"cited": [
+"10.4"
+],
+"cost": 0.00672,
+"ms": 4782
+},
+{
+"run": 2,
+"method": "new",
+"clause": "5.4",
+"o": "partially_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.01283,
+"ms": 10438
+},
+{
+"run": 2,
+"method": "new",
+"clause": "5.5",
+"o": "compliant",
+"cited": [
+"6.3"
+],
+"cost": 0.00657,
+"ms": 5021
+},
+{
+"run": 2,
+"method": "new",
+"clause": "6.1",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.00899,
+"ms": 7430
+},
+{
+"run": 2,
+"method": "new",
+"clause": "6.2",
+"o": "partially_compliant",
+"cited": [
+"11.3"
+],
+"cost": 0.01268,
+"ms": 9512
+},
+{
+"run": 2,
+"method": "new",
+"clause": "6.3",
+"o": "partially_compliant",
+"cited": [
+"11.5"
+],
+"cost": 0.01774,
+"ms": 16802
+},
+{
+"run": 2,
+"method": "new",
+"clause": "6.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01655,
+"ms": 13782
+},
+{
+"run": 2,
+"method": "new",
+"clause": "6.5",
+"o": "partially_compliant",
+"cited": [
+"11.2"
+],
+"cost": 0.01214,
+"ms": 10130
+},
+{
+"run": 2,
+"method": "new",
+"clause": "7.1",
+"o": "partially_compliant",
+"cited": [
+"12.1",
+"12.2"
+],
+"cost": 0.02298,
+"ms": 18444
+},
+{
+"run": 2,
+"method": "new",
+"clause": "7.2",
+"o": "compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.00724,
+"ms": 5179
+},
+{
+"run": 2,
+"method": "new",
+"clause": "7.3",
+"o": "non_compliant",
+"cited": [
+"2.1",
+"2.5",
+"12.1"
+],
+"cost": 0.02452,
+"ms": 17050
+},
+{
+"run": 2,
+"method": "new",
+"clause": "8.1",
+"o": "partially_compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.01324,
+"ms": 10578
+},
+{
+"run": 2,
+"method": "new",
+"clause": "8.2",
+"o": "partially_compliant",
+"cited": [
+"10.8"
+],
+"cost": 0.01201,
+"ms": 8443
+},
+{
+"run": 2,
+"method": "new",
+"clause": "8.3",
+"o": "partially_compliant",
+"cited": [
+"10.7"
+],
+"cost": 0.01201,
+"ms": 8634
+},
+{
+"run": 2,
+"method": "new",
+"clause": "8.4",
+"o": "compliant",
+"cited": [
+"10.1",
+"10.2"
+],
+"cost": 0.00826,
+"ms": 5990
+},
+{
+"run": 2,
+"method": "new",
+"clause": "8.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01966,
+"ms": 16583
+},
+{
+"run": 2,
+"method": "new",
+"clause": "9.1",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.00704,
+"ms": 4848
+},
+{
+"run": 2,
+"method": "new",
+"clause": "9.2",
+"o": "partially_compliant",
+"cited": [
+"9.5"
+],
+"cost": 0.01801,
+"ms": 14556
+},
+{
+"run": 2,
+"method": "new",
+"clause": "9.3",
+"o": "partially_compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.0106,
+"ms": 7530
+},
+{
+"run": 2,
+"method": "new",
+"clause": "10.1",
+"o": "non_compliant",
+"cited": [
+"2.3"
+],
+"cost": 0.01011,
+"ms": 8033
+},
+{
+"run": 2,
+"method": "new",
+"clause": "10.2",
+"o": "compliant",
+"cited": [
+"2.2"
+],
+"cost": 0.00794,
+"ms": 5513
+},
+{
+"run": 2,
+"method": "new",
+"clause": "10.3",
+"o": "partially_compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.01609,
+"ms": 11383
+},
+{
+"run": 2,
+"method": "new",
+"clause": "10.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01284,
+"ms": 8687
+},
+{
+"run": 3,
+"method": "new",
+"clause": "1.1",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00715,
+"ms": 5048
+},
+{
+"run": 3,
+"method": "new",
+"clause": "1.2",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00716,
+"ms": 5134
+},
+{
+"run": 3,
+"method": "new",
+"clause": "2.1",
+"o": "partially_compliant",
+"cited": [
+"4.6"
+],
+"cost": 0.0193,
+"ms": 15283
+},
+{
+"run": 3,
+"method": "new",
+"clause": "2.2",
+"o": "compliant",
+"cited": [
+"4.1"
+],
+"cost": 0.00921,
+"ms": 8570
+},
+{
+"run": 3,
+"method": "new",
+"clause": "2.3",
+"o": "compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.01017,
+"ms": 9027
+},
+{
+"run": 3,
+"method": "new",
+"clause": "2.4",
+"o": "partially_compliant",
+"cited": [
+"17.3"
+],
+"cost": 0.01866,
+"ms": 12202
+},
+{
+"run": 3,
+"method": "new",
+"clause": "2.5",
+"o": "compliant",
+"cited": [
+"4.7",
+"9.2"
+],
+"cost": 0.00848,
+"ms": 7362
+},
+{
+"run": 3,
+"method": "new",
+"clause": "2.6",
+"o": "partially_compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.01044,
+"ms": 7369
+},
+{
+"run": 3,
+"method": "new",
+"clause": "2.7",
+"o": "partially_compliant",
+"cited": [
+"4.8"
+],
+"cost": 0.02145,
+"ms": 17854
+},
+{
+"run": 3,
+"method": "new",
+"clause": "3.1",
+"o": "partially_compliant",
+"cited": [
+"7.1"
+],
+"cost": 0.02144,
+"ms": 20040
+},
+{
+"run": 3,
+"method": "new",
+"clause": "3.2",
+"o": "compliant",
+"cited": [
+"2.5",
+"7.3"
+],
+"cost": 0.01091,
+"ms": 10554
+},
+{
+"run": 3,
+"method": "new",
+"clause": "3.3",
+"o": "compliant",
+"cited": [
+"7.5"
+],
+"cost": 0.00905,
+"ms": 7014
+},
+{
+"run": 3,
+"method": "new",
+"clause": "3.4",
+"o": "partially_compliant",
+"cited": [
+"7.6"
+],
+"cost": 0.01114,
+"ms": 9974
+},
+{
+"run": 3,
+"method": "new",
+"clause": "3.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01947,
+"ms": 18218
+},
+{
+"run": 3,
+"method": "new",
+"clause": "3.6",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01985,
+"ms": 16342
+},
+{
+"run": 3,
+"method": "new",
+"clause": "4.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.01213,
+"ms": 9855
+},
+{
+"run": 3,
+"method": "new",
+"clause": "4.2",
+"o": "compliant",
+"cited": [
+"8.6"
+],
+"cost": 0.0093,
+"ms": 6382
+},
+{
+"run": 3,
+"method": "new",
+"clause": "4.3",
+"o": "partially_compliant",
+"cited": [
+"8.7"
+],
+"cost": 0.0134,
+"ms": 10111
+},
+{
+"run": 3,
+"method": "new",
+"clause": "4.4",
+"o": "partially_compliant",
+"cited": [
+"8.2"
+],
+"cost": 0.02607,
+"ms": 18650
+},
+{
+"run": 3,
+"method": "new",
+"clause": "5.1",
+"o": "partially_compliant",
+"cited": [
+"5.2",
+"5.3"
+],
+"cost": 0.01293,
+"ms": 12667
+},
+{
+"run": 3,
+"method": "new",
+"clause": "5.2",
+"o": "compliant",
+"cited": [
+"5.7"
+],
+"cost": 0.00842,
+"ms": 5705
+},
+{
+"run": 3,
+"method": "new",
+"clause": "5.3",
+"o": "compliant",
+"cited": [
+"10.4"
+],
+"cost": 0.00722,
+"ms": 4871
+},
+{
+"run": 3,
+"method": "new",
+"clause": "5.4",
+"o": "partially_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.0114,
+"ms": 7684
+},
+{
+"run": 3,
+"method": "new",
+"clause": "5.5",
+"o": "compliant",
+"cited": [
+"6.3"
+],
+"cost": 0.00712,
+"ms": 4401
+},
+{
+"run": 3,
+"method": "new",
+"clause": "6.1",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.00869,
+"ms": 6813
+},
+{
+"run": 3,
+"method": "new",
+"clause": "6.2",
+"o": "partially_compliant",
+"cited": [
+"11.3"
+],
+"cost": 0.01236,
+"ms": 8600
+},
+{
+"run": 3,
+"method": "new",
+"clause": "6.3",
+"o": "partially_compliant",
+"cited": [
+"11.5"
+],
+"cost": 0.01633,
+"ms": 12228
+},
+{
+"run": 3,
+"method": "new",
+"clause": "6.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.0165,
+"ms": 13167
+},
+{
+"run": 3,
+"method": "new",
+"clause": "6.5",
+"o": "compliant",
+"cited": [
+"11.2"
+],
+"cost": 0.00845,
+"ms": 5863
+},
+{
+"run": 3,
+"method": "new",
+"clause": "7.1",
+"o": "partially_compliant",
+"cited": [
+"12.1",
+"12.2"
+],
+"cost": 0.02821,
+"ms": 19320
+},
+{
+"run": 3,
+"method": "new",
+"clause": "7.2",
+"o": "compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.00791,
+"ms": 6846
+},
+{
+"run": 3,
+"method": "new",
+"clause": "7.3",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02044,
+"ms": 17426
+},
+{
+"run": 3,
+"method": "new",
+"clause": "8.1",
+"o": "compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.00866,
+"ms": 5262
+},
+{
+"run": 3,
+"method": "new",
+"clause": "8.2",
+"o": "partially_compliant",
+"cited": [
+"10.8"
+],
+"cost": 0.01233,
+"ms": 8374
+},
+{
+"run": 3,
+"method": "new",
+"clause": "8.3",
+"o": "compliant",
+"cited": [
+"10.7"
+],
+"cost": 0.00951,
+"ms": 6298
+},
+{
+"run": 3,
+"method": "new",
+"clause": "8.4",
+"o": "compliant",
+"cited": [
+"10.1",
+"10.2"
+],
+"cost": 0.0089,
+"ms": 6893
+},
+{
+"run": 3,
+"method": "new",
+"clause": "8.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01913,
+"ms": 14172
+},
+{
+"run": 3,
+"method": "new",
+"clause": "9.1",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.00734,
+"ms": 4670
+},
+{
+"run": 3,
+"method": "new",
+"clause": "9.2",
+"o": "compliant",
+"cited": [
+"9.5"
+],
+"cost": 0.00876,
+"ms": 6848
+},
+{
+"run": 3,
+"method": "new",
+"clause": "9.3",
+"o": "partially_compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.01184,
+"ms": 7793
+},
+{
+"run": 3,
+"method": "new",
+"clause": "10.1",
+"o": "non_compliant",
+"cited": [
+"2.3"
+],
+"cost": 0.0107,
+"ms": 5985
+},
+{
+"run": 3,
+"method": "new",
+"clause": "10.2",
+"o": "compliant",
+"cited": [
+"2.2"
+],
+"cost": 0.00791,
+"ms": 5361
+},
+{
+"run": 3,
+"method": "new",
+"clause": "10.3",
+"o": "partially_compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.01583,
+"ms": 11190
+},
+{
+"run": 3,
+"method": "new",
+"clause": "10.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01016,
+"ms": 7627
+},
+{
+"run": 4,
+"method": "before",
+"clause": "21.1",
+"o": "not_enough_information",
+"cited": [
+"7.1",
+"7.5"
+],
+"cost": 0.00484,
+"ms": 2901
+},
+{
+"run": 4,
+"method": "before",
+"clause": "21.2",
+"o": "not_enough_information",
+"cited": [
+"2.2",
+"12.2",
+"19.5",
+"19.6",
+"19.7",
+"19.8",
+"19.9",
+"19.10"
+],
+"cost": 0.00549,
+"ms": 2970
+},
+{
+"run": 4,
+"method": "before",
+"clause": "21.3",
+"o": "compliant",
+"cited": [
+"4.2"
+],
+"cost": 0.00398,
+"ms": 2460
+},
+{
+"run": 4,
+"method": "before",
+"clause": "21.4",
+"o": "compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.00422,
+"ms": 3253
+},
+{
+"run": 4,
+"method": "before",
+"clause": "21.5",
+"o": "partially_compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.0044,
+"ms": 2598
+},
+{
+"run": 4,
+"method": "before",
+"clause": "22.1",
+"o": "compliant",
+"cited": [
+"2.1"
+],
+"cost": 0.00444,
+"ms": 2515
+},
+{
+"run": 4,
+"method": "before",
+"clause": "22.2",
+"o": "not_enough_information",
+"cited": [
+"2.2",
+"3.1"
+],
+"cost": 0.00584,
+"ms": 4292
+},
+{
+"run": 4,
+"method": "before",
+"clause": "22.3",
+"o": "compliant",
+"cited": [
+"3.1"
+],
+"cost": 0.00476,
+"ms": 2658
+},
+{
+"run": 4,
+"method": "before",
+"clause": "22.4",
+"o": "compliant",
+"cited": [
+"2.4"
+],
+"cost": 0.00475,
+"ms": 2338
+},
+{
+"run": 4,
+"method": "before",
+"clause": "22.5",
+"o": "not_enough_information",
+"cited": [
+"2.5",
+"14.1"
+],
+"cost": 0.00692,
+"ms": 5245
+},
+{
+"run": 4,
+"method": "before",
+"clause": "23.1",
+"o": "compliant",
+"cited": [
+"5.1"
+],
+"cost": 0.00406,
+"ms": 2940
+},
+{
+"run": 4,
+"method": "before",
+"clause": "23.2",
+"o": "partially_compliant",
+"cited": [
+"6.1"
+],
+"cost": 0.00523,
+"ms": 3060
+},
+{
+"run": 4,
+"method": "before",
+"clause": "23.3",
+"o": "non_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.00464,
+"ms": 2636
+},
+{
+"run": 4,
+"method": "before",
+"clause": "23.4",
+"o": "not_enough_information",
+"cited": [
+"11.5"
+],
+"cost": 0.00502,
+"ms": 2646
+},
+{
+"run": 4,
+"method": "before",
+"clause": "24.1",
+"o": "compliant",
+"cited": [
+"6.5"
+],
+"cost": 0.00378,
+"ms": 2398
+},
+{
+"run": 4,
+"method": "before",
+"clause": "24.2",
+"o": "partially_compliant",
+"cited": [
+"6.5"
+],
+"cost": 0.00469,
+"ms": 2626
+},
+{
+"run": 4,
+"method": "before",
+"clause": "24.3",
+"o": "compliant",
+"cited": [
+"7.3"
+],
+"cost": 0.00414,
+"ms": 2159
+},
+{
+"run": 4,
+"method": "before",
+"clause": "24.4",
+"o": "not_enough_information",
+"cited": [
+"5.3"
+],
+"cost": 0.00544,
+"ms": 2699
+},
+{
+"run": 4,
+"method": "before",
+"clause": "24.5",
+"o": "not_enough_information",
+"cited": [
+"5.6",
+"6.1",
+"7.2",
+"8.4",
+"10.8",
+"11.5",
+"18.6",
+"19.9"
+],
+"cost": 0.00436,
+"ms": 2865
+},
+{
+"run": 4,
+"method": "before",
+"clause": "25.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.00543,
+"ms": 2892
+},
+{
+"run": 4,
+"method": "before",
+"clause": "25.2",
+"o": "non_compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.00437,
+"ms": 2344
+},
+{
+"run": 4,
+"method": "before",
+"clause": "25.3",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.00414,
+"ms": 2543
+},
+{
+"run": 4,
+"method": "before",
+"clause": "25.4",
+"o": "compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.00465,
+"ms": 2706
+},
+{
+"run": 4,
+"method": "before",
+"clause": "26.1",
+"o": "compliant",
+"cited": [
+"10.2"
+],
+"cost": 0.00483,
+"ms": 2746
+},
+{
+"run": 4,
+"method": "before",
+"clause": "26.2",
+"o": "compliant",
+"cited": [
+"10.1"
+],
+"cost": 0.00438,
+"ms": 2490
+},
+{
+"run": 4,
+"method": "before",
+"clause": "26.3",
+"o": "partially_compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.00565,
+"ms": 3078
+},
+{
+"run": 4,
+"method": "before",
+"clause": "27.1",
+"o": "not_enough_information",
+"cited": [
+"11.1",
+"11.2",
+"11.3",
+"11.5"
+],
+"cost": 0.00487,
+"ms": 2759
+},
+{
+"run": 4,
+"method": "before",
+"clause": "27.2",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.00389,
+"ms": 2409
+},
+{
+"run": 4,
+"method": "before",
+"clause": "28.1",
+"o": "compliant",
+"cited": [
+"12.1"
+],
+"cost": 0.00462,
+"ms": 2383
+},
+{
+"run": 4,
+"method": "before",
+"clause": "28.2",
+"o": "partially_compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.00443,
+"ms": 2642
+},
+{
+"run": 4,
+"method": "before",
+"clause": "29.1",
+"o": "compliant",
+"cited": [
+"13.1"
+],
+"cost": 0.00504,
+"ms": 2315
+},
+{
+"run": 4,
+"method": "before",
+"clause": "29.2",
+"o": "compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.00508,
+"ms": 2337
+},
+{
+"run": 4,
+"method": "before",
+"clause": "29.3",
+"o": "partially_compliant",
+"cited": [
+"22.2",
+"22.3",
+"22.5",
+"22.6",
+"22.7",
+"22.8",
+"22.9",
+"22.10"
+],
+"cost": 0.00619,
+"ms": 3413
+},
+{
+"run": 4,
+"method": "before",
+"clause": "29.4",
+"o": "partially_compliant",
+"cited": [
+"22.2",
+"22.3",
+"22.4",
+"22.6",
+"22.7",
+"22.8",
+"22.9",
+"22.10"
+],
+"cost": 0.0059,
+"ms": 3250
+},
+{
+"run": 4,
+"method": "new",
+"clause": "21.1",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00722,
+"ms": 4592
+},
+{
+"run": 4,
+"method": "new",
+"clause": "21.2",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.0071,
+"ms": 4478
+},
+{
+"run": 4,
+"method": "new",
+"clause": "21.3",
+"o": "compliant",
+"cited": [
+"4.2"
+],
+"cost": 0.00826,
+"ms": 6439
+},
+{
+"run": 4,
+"method": "new",
+"clause": "21.4",
+"o": "compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.00731,
+"ms": 4431
+},
+{
+"run": 4,
+"method": "new",
+"clause": "21.5",
+"o": "partially_compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.01014,
+"ms": 6462
+},
+{
+"run": 4,
+"method": "new",
+"clause": "22.1",
+"o": "compliant",
+"cited": [
+"2.1"
+],
+"cost": 0.00887,
+"ms": 6508
+},
+{
+"run": 4,
+"method": "new",
+"clause": "22.2",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02917,
+"ms": 13591
+},
+{
+"run": 4,
+"method": "new",
+"clause": "22.3",
+"o": "compliant",
+"cited": [
+"3.1"
+],
+"cost": 0.03423,
+"ms": 7943
+},
+{
+"run": 4,
+"method": "new",
+"clause": "22.4",
+"o": "compliant",
+"cited": [
+"2.4"
+],
+"cost": 0.0084,
+"ms": 6033
+},
+{
+"run": 4,
+"method": "new",
+"clause": "22.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02242,
+"ms": 20083
+},
+{
+"run": 4,
+"method": "new",
+"clause": "23.1",
+"o": "compliant",
+"cited": [
+"5.1"
+],
+"cost": 0.00722,
+"ms": 4904
+},
+{
+"run": 4,
+"method": "new",
+"clause": "23.2",
+"o": "compliant",
+"cited": [
+"6.1"
+],
+"cost": 0.01298,
+"ms": 7485
+},
+{
+"run": 4,
+"method": "new",
+"clause": "23.3",
+"o": "partially_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.01402,
+"ms": 8023
+},
+{
+"run": 4,
+"method": "new",
+"clause": "23.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02073,
+"ms": 15281
+},
+{
+"run": 4,
+"method": "new",
+"clause": "24.1",
+"o": "compliant",
+"cited": [
+"6.5"
+],
+"cost": 0.01087,
+"ms": 5389
+},
+{
+"run": 4,
+"method": "new",
+"clause": "24.2",
+"o": "partially_compliant",
+"cited": [
+"6.5"
+],
+"cost": 0.01076,
+"ms": 6382
+},
+{
+"run": 4,
+"method": "new",
+"clause": "24.3",
+"o": "compliant",
+"cited": [
+"7.3"
+],
+"cost": 0.00769,
+"ms": 7146
+},
+{
+"run": 4,
+"method": "new",
+"clause": "24.4",
+"o": "partially_compliant",
+"cited": [
+"7.5"
+],
+"cost": 0.02336,
+"ms": 17100
+},
+{
+"run": 4,
+"method": "new",
+"clause": "24.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.00995,
+"ms": 7034
+},
+{
+"run": 4,
+"method": "new",
+"clause": "25.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.01174,
+"ms": 7767
+},
+{
+"run": 4,
+"method": "new",
+"clause": "25.2",
+"o": "partially_compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.01543,
+"ms": 10057
+},
+{
+"run": 4,
+"method": "new",
+"clause": "25.3",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.00714,
+"ms": 7634
+},
+{
+"run": 4,
+"method": "new",
+"clause": "25.4",
+"o": "compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.00793,
+"ms": 5315
+},
+{
+"run": 4,
+"method": "new",
+"clause": "26.1",
+"o": "compliant",
+"cited": [
+"10.2"
+],
+"cost": 0.00808,
+"ms": 9554
+},
+{
+"run": 4,
+"method": "new",
+"clause": "26.2",
+"o": "compliant",
+"cited": [
+"10.1"
+],
+"cost": 0.00831,
+"ms": 6432
+},
+{
+"run": 4,
+"method": "new",
+"clause": "26.3",
+"o": "partially_compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.01146,
+"ms": 7783
+},
+{
+"run": 4,
+"method": "new",
+"clause": "27.1",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01727,
+"ms": 13285
+},
+{
+"run": 4,
+"method": "new",
+"clause": "27.2",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.01147,
+"ms": 6686
+},
+{
+"run": 4,
+"method": "new",
+"clause": "28.1",
+"o": "compliant",
+"cited": [
+"12.1"
+],
+"cost": 0.01163,
+"ms": 6809
+},
+{
+"run": 4,
+"method": "new",
+"clause": "28.2",
+"o": "partially_compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.0107,
+"ms": 7059
+},
+{
+"run": 4,
+"method": "new",
+"clause": "29.1",
+"o": "compliant",
+"cited": [
+"13.1"
+],
+"cost": 0.00815,
+"ms": 4829
+},
+{
+"run": 4,
+"method": "new",
+"clause": "29.2",
+"o": "compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.009,
+"ms": 5666
+},
+{
+"run": 4,
+"method": "new",
+"clause": "29.3",
+"o": "partially_compliant",
+"cited": [
+"22.2"
+],
+"cost": 0.02219,
+"ms": 11844
+},
+{
+"run": 4,
+"method": "new",
+"clause": "29.4",
+"o": "compliant",
+"cited": [
+"22.1"
+],
+"cost": 0.01307,
+"ms": 4857
+},
+{
+"run": 5,
+"method": "new",
+"clause": "1.1",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.01352,
+"ms": 5256
+},
+{
+"run": 5,
+"method": "new",
+"clause": "1.2",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00727,
+"ms": 3845
+},
+{
+"run": 5,
+"method": "new",
+"clause": "2.1",
+"o": "partially_compliant",
+"cited": [
+"4.6"
+],
+"cost": 0.01916,
+"ms": 13488
+},
+{
+"run": 5,
+"method": "new",
+"clause": "2.2",
+"o": "compliant",
+"cited": [
+"4.1"
+],
+"cost": 0.0083,
+"ms": 7023
+},
+{
+"run": 5,
+"method": "new",
+"clause": "2.3",
+"o": "compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.01072,
+"ms": 8680
+},
+{
+"run": 5,
+"method": "new",
+"clause": "2.4",
+"o": "partially_compliant",
+"cited": [
+"17.3"
+],
+"cost": 0.01832,
+"ms": 11674
+},
+{
+"run": 5,
+"method": "new",
+"clause": "2.5",
+"o": "compliant",
+"cited": [
+"4.7",
+"9.2"
+],
+"cost": 0.00845,
+"ms": 6527
+},
+{
+"run": 5,
+"method": "new",
+"clause": "2.6",
+"o": "partially_compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.01092,
+"ms": 8294
+},
+{
+"run": 5,
+"method": "new",
+"clause": "2.7",
+"o": "partially_compliant",
+"cited": [
+"4.8"
+],
+"cost": 0.0212,
+"ms": 17335
+},
+{
+"run": 5,
+"method": "new",
+"clause": "3.1",
+"o": "partially_compliant",
+"cited": [
+"7.1"
+],
+"cost": 0.02581,
+"ms": 18812
+},
+{
+"run": 5,
+"method": "new",
+"clause": "3.2",
+"o": "compliant",
+"cited": [
+"2.5",
+"7.3"
+],
+"cost": 0.00965,
+"ms": 7946
+},
+{
+"run": 5,
+"method": "new",
+"clause": "3.3",
+"o": "compliant",
+"cited": [
+"7.5"
+],
+"cost": 0.00912,
+"ms": 6639
+},
+{
+"run": 5,
+"method": "new",
+"clause": "3.4",
+"o": "partially_compliant",
+"cited": [
+"7.6"
+],
+"cost": 0.01729,
+"ms": 13628
+},
+{
+"run": 5,
+"method": "new",
+"clause": "3.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01815,
+"ms": 11845
+},
+{
+"run": 5,
+"method": "new",
+"clause": "3.6",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02054,
+"ms": 15539
+},
+{
+"run": 5,
+"method": "new",
+"clause": "4.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.01221,
+"ms": 8589
+},
+{
+"run": 5,
+"method": "new",
+"clause": "4.2",
+"o": "compliant",
+"cited": [
+"8.6"
+],
+"cost": 0.00965,
+"ms": 7267
+},
+{
+"run": 5,
+"method": "new",
+"clause": "4.3",
+"o": "partially_compliant",
+"cited": [
+"8.7"
+],
+"cost": 0.01415,
+"ms": 10941
+},
+{
+"run": 5,
+"method": "new",
+"clause": "4.4",
+"o": "partially_compliant",
+"cited": [
+"8.2"
+],
+"cost": 0.01674,
+"ms": 11031
+},
+{
+"run": 5,
+"method": "new",
+"clause": "5.1",
+"o": "partially_compliant",
+"cited": [
+"5.2",
+"5.3"
+],
+"cost": 0.01224,
+"ms": 11039
+},
+{
+"run": 5,
+"method": "new",
+"clause": "5.2",
+"o": "compliant",
+"cited": [
+"5.7"
+],
+"cost": 0.00821,
+"ms": 7512
+},
+{
+"run": 5,
+"method": "new",
+"clause": "5.3",
+"o": "compliant",
+"cited": [
+"10.4"
+],
+"cost": 0.00725,
+"ms": 4383
+},
+{
+"run": 5,
+"method": "new",
+"clause": "5.4",
+"o": "partially_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.02324,
+"ms": 14844
+},
+{
+"run": 5,
+"method": "new",
+"clause": "5.5",
+"o": "compliant",
+"cited": [
+"6.3"
+],
+"cost": 0.00705,
+"ms": 4889
+},
+{
+"run": 5,
+"method": "new",
+"clause": "6.1",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.00906,
+"ms": 7264
+},
+{
+"run": 5,
+"method": "new",
+"clause": "6.2",
+"o": "partially_compliant",
+"cited": [
+"11.3"
+],
+"cost": 0.01209,
+"ms": 8534
+},
+{
+"run": 5,
+"method": "new",
+"clause": "6.3",
+"o": "partially_compliant",
+"cited": [
+"11.5"
+],
+"cost": 0.01644,
+"ms": 11968
+},
+{
+"run": 5,
+"method": "new",
+"clause": "6.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01661,
+"ms": 15201
+},
+{
+"run": 5,
+"method": "new",
+"clause": "6.5",
+"o": "compliant",
+"cited": [
+"11.2"
+],
+"cost": 0.00803,
+"ms": 6589
+},
+{
+"run": 5,
+"method": "new",
+"clause": "7.1",
+"o": "partially_compliant",
+"cited": [
+"12.1",
+"12.2"
+],
+"cost": 0.02723,
+"ms": 17867
+},
+{
+"run": 5,
+"method": "new",
+"clause": "7.2",
+"o": "compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.0079,
+"ms": 6055
+},
+{
+"run": 5,
+"method": "new",
+"clause": "7.3",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02041,
+"ms": 18580
+},
+{
+"run": 5,
+"method": "new",
+"clause": "8.1",
+"o": "compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.00884,
+"ms": 5378
+},
+{
+"run": 5,
+"method": "new",
+"clause": "8.2",
+"o": "partially_compliant",
+"cited": [
+"10.8"
+],
+"cost": 0.01221,
+"ms": 8793
+},
+{
+"run": 5,
+"method": "new",
+"clause": "8.3",
+"o": "compliant",
+"cited": [
+"10.7"
+],
+"cost": 0.0088,
+"ms": 5660
+},
+{
+"run": 5,
+"method": "new",
+"clause": "8.4",
+"o": "compliant",
+"cited": [
+"10.1",
+"10.2"
+],
+"cost": 0.00898,
+"ms": 6448
+},
+{
+"run": 5,
+"method": "new",
+"clause": "8.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01985,
+"ms": 14376
+},
+{
+"run": 5,
+"method": "new",
+"clause": "9.1",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.0073,
+"ms": 4481
+},
+{
+"run": 5,
+"method": "new",
+"clause": "9.2",
+"o": "compliant",
+"cited": [
+"9.5"
+],
+"cost": 0.00833,
+"ms": 5884
+},
+{
+"run": 5,
+"method": "new",
+"clause": "9.3",
+"o": "partially_compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.01269,
+"ms": 8802
+},
+{
+"run": 5,
+"method": "new",
+"clause": "10.1",
+"o": "non_compliant",
+"cited": [
+"2.3"
+],
+"cost": 0.01065,
+"ms": 6584
+},
+{
+"run": 5,
+"method": "new",
+"clause": "10.2",
+"o": "compliant",
+"cited": [
+"2.2"
+],
+"cost": 0.0079,
+"ms": 5508
+},
+{
+"run": 5,
+"method": "new",
+"clause": "10.3",
+"o": "partially_compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.01652,
+"ms": 14299
+},
+{
+"run": 5,
+"method": "new",
+"clause": "10.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.0153,
+"ms": 10716
+},
+{
+"run": 5,
+"method": "new",
+"clause": "21.1",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00706,
+"ms": 4861
+},
+{
+"run": 5,
+"method": "new",
+"clause": "21.2",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00705,
+"ms": 3950
+},
+{
+"run": 5,
+"method": "new",
+"clause": "21.3",
+"o": "compliant",
+"cited": [
+"4.2"
+],
+"cost": 0.00826,
+"ms": 6235
+},
+{
+"run": 5,
+"method": "new",
+"clause": "21.4",
+"o": "compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.00812,
+"ms": 5624
+},
+{
+"run": 5,
+"method": "new",
+"clause": "21.5",
+"o": "partially_compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.00988,
+"ms": 6713
+},
+{
+"run": 5,
+"method": "new",
+"clause": "22.1",
+"o": "compliant",
+"cited": [
+"2.1"
+],
+"cost": 0.01219,
+"ms": 7309
+},
+{
+"run": 5,
+"method": "new",
+"clause": "22.2",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01781,
+"ms": 15988
+},
+{
+"run": 5,
+"method": "new",
+"clause": "22.3",
+"o": "compliant",
+"cited": [
+"3.1"
+],
+"cost": 0.03467,
+"ms": 8089
+},
+{
+"run": 5,
+"method": "new",
+"clause": "22.4",
+"o": "compliant",
+"cited": [
+"2.4"
+],
+"cost": 0.00843,
+"ms": 5530
+},
+{
+"run": 5,
+"method": "new",
+"clause": "22.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02006,
+"ms": 17019
+},
+{
+"run": 5,
+"method": "new",
+"clause": "23.1",
+"o": "compliant",
+"cited": [
+"5.1"
+],
+"cost": 0.00716,
+"ms": 6112
+},
+{
+"run": 5,
+"method": "new",
+"clause": "23.2",
+"o": "compliant",
+"cited": [
+"6.1"
+],
+"cost": 0.00885,
+"ms": 6505
+},
+{
+"run": 5,
+"method": "new",
+"clause": "23.3",
+"o": "partially_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.01232,
+"ms": 11406
+},
+{
+"run": 5,
+"method": "new",
+"clause": "23.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02243,
+"ms": 19948
+},
+{
+"run": 5,
+"method": "new",
+"clause": "24.1",
+"o": "compliant",
+"cited": [
+"6.5"
+],
+"cost": 0.01092,
+"ms": 5658
+},
+{
+"run": 5,
+"method": "new",
+"clause": "24.2",
+"o": "partially_compliant",
+"cited": [
+"6.5"
+],
+"cost": 0.01081,
+"ms": 5949
+},
+{
+"run": 5,
+"method": "new",
+"clause": "24.3",
+"o": "compliant",
+"cited": [
+"7.3"
+],
+"cost": 0.00774,
+"ms": 5589
+},
+{
+"run": 5,
+"method": "new",
+"clause": "24.4",
+"o": "partially_compliant",
+"cited": [
+"7.5"
+],
+"cost": 0.02254,
+"ms": 16598
+},
+{
+"run": 5,
+"method": "new",
+"clause": "24.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.00958,
+"ms": 6305
+},
+{
+"run": 5,
+"method": "new",
+"clause": "25.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.01904,
+"ms": 12987
+},
+{
+"run": 5,
+"method": "new",
+"clause": "25.2",
+"o": "partially_compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.01556,
+"ms": 9876
+},
+{
+"run": 5,
+"method": "new",
+"clause": "25.3",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.00699,
+"ms": 4222
+},
+{
+"run": 5,
+"method": "new",
+"clause": "25.4",
+"o": "compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.00802,
+"ms": 5417
+},
+{
+"run": 5,
+"method": "new",
+"clause": "26.1",
+"o": "compliant",
+"cited": [
+"10.2"
+],
+"cost": 0.01075,
+"ms": 6355
+},
+{
+"run": 5,
+"method": "new",
+"clause": "26.2",
+"o": "compliant",
+"cited": [
+"10.1"
+],
+"cost": 0.01454,
+"ms": 6716
+},
+{
+"run": 5,
+"method": "new",
+"clause": "26.3",
+"o": "partially_compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.01155,
+"ms": 6812
+},
+{
+"run": 5,
+"method": "new",
+"clause": "27.1",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01068,
+"ms": 7052
+},
+{
+"run": 5,
+"method": "new",
+"clause": "27.2",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.00793,
+"ms": 5641
+},
+{
+"run": 5,
+"method": "new",
+"clause": "28.1",
+"o": "compliant",
+"cited": [
+"12.1"
+],
+"cost": 0.00932,
+"ms": 6438
+},
+{
+"run": 5,
+"method": "new",
+"clause": "28.2",
+"o": "partially_compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.01068,
+"ms": 6490
+},
+{
+"run": 5,
+"method": "new",
+"clause": "29.1",
+"o": "compliant",
+"cited": [
+"13.1"
+],
+"cost": 0.00806,
+"ms": 4577
+},
+{
+"run": 5,
+"method": "new",
+"clause": "29.2",
+"o": "compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.00884,
+"ms": 5481
+},
+{
+"run": 5,
+"method": "new",
+"clause": "29.3",
+"o": "partially_compliant",
+"cited": [
+"22.2"
+],
+"cost": 0.02248,
+"ms": 12055
+},
+{
+"run": 5,
+"method": "new",
+"clause": "29.4",
+"o": "compliant",
+"cited": [
+"22.1"
+],
+"cost": 0.0131,
+"ms": 4621
+},
+{
+"run": 6,
+"method": "short",
+"clause": "1.1",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00952,
+"ms": 2042
+},
+{
+"run": 6,
+"method": "short",
+"clause": "1.2",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00955,
+"ms": 2677
+},
+{
+"run": 6,
+"method": "short",
+"clause": "2.1",
+"o": "partially_compliant",
+"cited": [
+"4.6"
+],
+"cost": 0.02578,
+"ms": 12594
+},
+{
+"run": 6,
+"method": "short",
+"clause": "2.2",
+"o": "compliant",
+"cited": [
+"4.1"
+],
+"cost": 0.0123,
+"ms": 5216
+},
+{
+"run": 6,
+"method": "short",
+"clause": "2.3",
+"o": "compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.01325,
+"ms": 6300
+},
+{
+"run": 6,
+"method": "short",
+"clause": "2.4",
+"o": "partially_compliant",
+"cited": [
+"17.3"
+],
+"cost": 0.02324,
+"ms": 9673
+},
+{
+"run": 6,
+"method": "short",
+"clause": "2.5",
+"o": "compliant",
+"cited": [
+"4.7",
+"9.2"
+],
+"cost": 0.01158,
+"ms": 4323
+},
+{
+"run": 6,
+"method": "short",
+"clause": "2.6",
+"o": "partially_compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.0229,
+"ms": 9513
+},
+{
+"run": 6,
+"method": "short",
+"clause": "2.7",
+"o": "compliant",
+"cited": [
+"4.8"
+],
+"cost": 0.01324,
+"ms": 5976
+},
+{
+"run": 6,
+"method": "short",
+"clause": "3.1",
+"o": "partially_compliant",
+"cited": [
+"7.1"
+],
+"cost": 0.02813,
+"ms": 17513
+},
+{
+"run": 6,
+"method": "short",
+"clause": "3.2",
+"o": "compliant",
+"cited": [
+"2.5",
+"7.3"
+],
+"cost": 0.012,
+"ms": 4794
+},
+{
+"run": 6,
+"method": "short",
+"clause": "3.3",
+"o": "compliant",
+"cited": [
+"7.5"
+],
+"cost": 0.01221,
+"ms": 4993
+},
+{
+"run": 6,
+"method": "short",
+"clause": "3.4",
+"o": "partially_compliant",
+"cited": [
+"7.6"
+],
+"cost": 0.02507,
+"ms": 11547
+},
+{
+"run": 6,
+"method": "short",
+"clause": "3.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02578,
+"ms": 14947
+},
+{
+"run": 6,
+"method": "short",
+"clause": "3.6",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02801,
+"ms": 15360
+},
+{
+"run": 6,
+"method": "short",
+"clause": "4.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.01244,
+"ms": 6967
+},
+{
+"run": 6,
+"method": "short",
+"clause": "4.2",
+"o": "compliant",
+"cited": [
+"8.6"
+],
+"cost": 0.01194,
+"ms": 4536
+},
+{
+"run": 6,
+"method": "short",
+"clause": "4.3",
+"o": "partially_compliant",
+"cited": [
+"8.7"
+],
+"cost": 0.01285,
+"ms": 7456
+},
+{
+"run": 6,
+"method": "short",
+"clause": "4.4",
+"o": "partially_compliant",
+"cited": [
+"8.2"
+],
+"cost": 0.01369,
+"ms": 8035
+},
+{
+"run": 6,
+"method": "short",
+"clause": "5.1",
+"o": "partially_compliant",
+"cited": [
+"5.2",
+"5.3"
+],
+"cost": 0.01341,
+"ms": 7623
+},
+{
+"run": 6,
+"method": "short",
+"clause": "5.2",
+"o": "compliant",
+"cited": [
+"5.7"
+],
+"cost": 0.01148,
+"ms": 4225
+},
+{
+"run": 6,
+"method": "short",
+"clause": "5.3",
+"o": "compliant",
+"cited": [
+"10.4"
+],
+"cost": 0.01068,
+"ms": 3346
+},
+{
+"run": 6,
+"method": "short",
+"clause": "5.4",
+"o": "partially_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.01485,
+"ms": 8572
+},
+{
+"run": 6,
+"method": "short",
+"clause": "5.5",
+"o": "compliant",
+"cited": [
+"6.3"
+],
+"cost": 0.01083,
+"ms": 3394
+},
+{
+"run": 6,
+"method": "short",
+"clause": "6.1",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.01215,
+"ms": 4815
+},
+{
+"run": 6,
+"method": "short",
+"clause": "6.2",
+"o": "partially_compliant",
+"cited": [
+"11.3"
+],
+"cost": 0.01354,
+"ms": 7195
+},
+{
+"run": 6,
+"method": "short",
+"clause": "6.3",
+"o": "partially_compliant",
+"cited": [
+"11.5"
+],
+"cost": 0.02377,
+"ms": 11872
+},
+{
+"run": 6,
+"method": "short",
+"clause": "6.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02301,
+"ms": 9873
+},
+{
+"run": 6,
+"method": "short",
+"clause": "6.5",
+"o": "compliant",
+"cited": [
+"11.2"
+],
+"cost": 0.01201,
+"ms": 4792
+},
+{
+"run": 6,
+"method": "short",
+"clause": "7.1",
+"o": "partially_compliant",
+"cited": [
+"12.1",
+"12.2"
+],
+"cost": 0.02957,
+"ms": 16628
+},
+{
+"run": 6,
+"method": "short",
+"clause": "7.2",
+"o": "compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.01127,
+"ms": 3758
+},
+{
+"run": 6,
+"method": "short",
+"clause": "7.3",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02765,
+"ms": 14799
+},
+{
+"run": 6,
+"method": "short",
+"clause": "8.1",
+"o": "compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.01206,
+"ms": 4500
+},
+{
+"run": 6,
+"method": "short",
+"clause": "8.2",
+"o": "partially_compliant",
+"cited": [
+"10.8"
+],
+"cost": 0.01462,
+"ms": 8077
+},
+{
+"run": 6,
+"method": "short",
+"clause": "8.3",
+"o": "compliant",
+"cited": [
+"10.7"
+],
+"cost": 0.01148,
+"ms": 4002
+},
+{
+"run": 6,
+"method": "short",
+"clause": "8.4",
+"o": "compliant",
+"cited": [
+"10.1",
+"10.2"
+],
+"cost": 0.01218,
+"ms": 4881
+},
+{
+"run": 6,
+"method": "short",
+"clause": "8.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02542,
+"ms": 12097
+},
+{
+"run": 6,
+"method": "short",
+"clause": "9.1",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.01048,
+"ms": 3053
+},
+{
+"run": 6,
+"method": "short",
+"clause": "9.2",
+"o": "compliant",
+"cited": [
+"9.5"
+],
+"cost": 0.01179,
+"ms": 4466
+},
+{
+"run": 6,
+"method": "short",
+"clause": "9.3",
+"o": "partially_compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.0122,
+"ms": 6042
+},
+{
+"run": 6,
+"method": "short",
+"clause": "10.1",
+"o": "non_compliant",
+"cited": [
+"2.3"
+],
+"cost": 0.01147,
+"ms": 4889
+},
+{
+"run": 6,
+"method": "short",
+"clause": "10.2",
+"o": "compliant",
+"cited": [
+"2.2"
+],
+"cost": 0.01104,
+"ms": 3383
+},
+{
+"run": 6,
+"method": "short",
+"clause": "10.3",
+"o": "partially_compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.02266,
+"ms": 8278
+},
+{
+"run": 6,
+"method": "short",
+"clause": "10.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02217,
+"ms": 8903
+},
+{
+"run": 6,
+"method": "short",
+"clause": "21.1",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00971,
+"ms": 2298
+},
+{
+"run": 6,
+"method": "short",
+"clause": "21.2",
+"o": "not_applicable",
+"cited": [],
+"cost": 0.00979,
+"ms": 2403
+},
+{
+"run": 6,
+"method": "short",
+"clause": "21.3",
+"o": "compliant",
+"cited": [
+"4.2"
+],
+"cost": 0.01133,
+"ms": 4119
+},
+{
+"run": 6,
+"method": "short",
+"clause": "21.4",
+"o": "compliant",
+"cited": [
+"4.3"
+],
+"cost": 0.01133,
+"ms": 4124
+},
+{
+"run": 6,
+"method": "short",
+"clause": "21.5",
+"o": "partially_compliant",
+"cited": [
+"4.4"
+],
+"cost": 0.02445,
+"ms": 12055
+},
+{
+"run": 6,
+"method": "short",
+"clause": "22.1",
+"o": "compliant",
+"cited": [
+"2.1"
+],
+"cost": 0.01138,
+"ms": 4099
+},
+{
+"run": 6,
+"method": "short",
+"clause": "22.2",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.0251,
+"ms": 13336
+},
+{
+"run": 6,
+"method": "short",
+"clause": "22.3",
+"o": "compliant",
+"cited": [
+"3.1"
+],
+"cost": 0.01216,
+"ms": 4967
+},
+{
+"run": 6,
+"method": "short",
+"clause": "22.4",
+"o": "compliant",
+"cited": [
+"2.4"
+],
+"cost": 0.01107,
+"ms": 3909
+},
+{
+"run": 6,
+"method": "short",
+"clause": "22.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02904,
+"ms": 17749
+},
+{
+"run": 6,
+"method": "short",
+"clause": "23.1",
+"o": "compliant",
+"cited": [
+"5.1"
+],
+"cost": 0.01061,
+"ms": 3379
+},
+{
+"run": 6,
+"method": "short",
+"clause": "23.2",
+"o": "compliant",
+"cited": [
+"6.1"
+],
+"cost": 0.01134,
+"ms": 4075
+},
+{
+"run": 6,
+"method": "short",
+"clause": "23.3",
+"o": "non_compliant",
+"cited": [
+"5.8"
+],
+"cost": 0.0114,
+"ms": 5121
+},
+{
+"run": 6,
+"method": "short",
+"clause": "23.4",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02864,
+"ms": 16519
+},
+{
+"run": 6,
+"method": "short",
+"clause": "24.1",
+"o": "compliant",
+"cited": [
+"6.5"
+],
+"cost": 0.01122,
+"ms": 4189
+},
+{
+"run": 6,
+"method": "short",
+"clause": "24.2",
+"o": "partially_compliant",
+"cited": [
+"6.5"
+],
+"cost": 0.01179,
+"ms": 5401
+},
+{
+"run": 6,
+"method": "short",
+"clause": "24.3",
+"o": "compliant",
+"cited": [
+"7.3"
+],
+"cost": 0.01109,
+"ms": 3923
+},
+{
+"run": 6,
+"method": "short",
+"clause": "24.4",
+"o": "partially_compliant",
+"cited": [
+"7.5"
+],
+"cost": 0.02778,
+"ms": 14316
+},
+{
+"run": 6,
+"method": "short",
+"clause": "24.5",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.01088,
+"ms": 4304
+},
+{
+"run": 6,
+"method": "short",
+"clause": "25.1",
+"o": "partially_compliant",
+"cited": [
+"8.4"
+],
+"cost": 0.02467,
+"ms": 12260
+},
+{
+"run": 6,
+"method": "short",
+"clause": "25.2",
+"o": "partially_compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.02245,
+"ms": 8294
+},
+{
+"run": 6,
+"method": "short",
+"clause": "25.3",
+"o": "compliant",
+"cited": [
+"9.4"
+],
+"cost": 0.01051,
+"ms": 3039
+},
+{
+"run": 6,
+"method": "short",
+"clause": "25.4",
+"o": "compliant",
+"cited": [
+"9.3"
+],
+"cost": 0.01142,
+"ms": 4109
+},
+{
+"run": 6,
+"method": "short",
+"clause": "26.1",
+"o": "compliant",
+"cited": [
+"10.2"
+],
+"cost": 0.01078,
+"ms": 3280
+},
+{
+"run": 6,
+"method": "short",
+"clause": "26.2",
+"o": "compliant",
+"cited": [
+"10.1"
+],
+"cost": 0.01145,
+"ms": 3996
+},
+{
+"run": 6,
+"method": "short",
+"clause": "26.3",
+"o": "partially_compliant",
+"cited": [
+"10.6"
+],
+"cost": 0.0128,
+"ms": 6538
+},
+{
+"run": 6,
+"method": "short",
+"clause": "27.1",
+"o": "not_enough_information",
+"cited": [],
+"cost": 0.02232,
+"ms": 8390
+},
+{
+"run": 6,
+"method": "short",
+"clause": "27.2",
+"o": "compliant",
+"cited": [
+"11.1"
+],
+"cost": 0.01123,
+"ms": 3716
+},
+{
+"run": 6,
+"method": "short",
+"clause": "28.1",
+"o": "compliant",
+"cited": [
+"12.1"
+],
+"cost": 0.01127,
+"ms": 3750
+},
+{
+"run": 6,
+"method": "short",
+"clause": "28.2",
+"o": "partially_compliant",
+"cited": [
+"12.4"
+],
+"cost": 0.01309,
+"ms": 6171
+},
+{
+"run": 6,
+"method": "short",
+"clause": "29.1",
+"o": "compliant",
+"cited": [
+"13.1"
+],
+"cost": 0.01058,
+"ms": 3248
+},
+{
+"run": 6,
+"method": "short",
+"clause": "29.2",
+"o": "compliant",
+"cited": [
+"13.2"
+],
+"cost": 0.0116,
+"ms": 4120
+},
+{
+"run": 6,
+"method": "short",
+"clause": "29.3",
+"o": "partially_compliant",
+"cited": [
+"22.1"
+],
+"cost": 0.01309,
+"ms": 6709
+},
+{
+"run": 6,
+"method": "short",
+"clause": "29.4",
+"o": "partially_compliant",
+"cited": [
+"22.1"
+],
+"cost": 0.0123,
+"ms": 5507
+}
+]
