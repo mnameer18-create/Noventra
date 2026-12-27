@@ -32,6 +32,7 @@ try{
        else if(name==='get_ai_gap_suggestions_v1')data=args.p_assessment_id==='second'?rows('second').map(f=>tip(f.id)):[];
        else if(name==='get_dashboard_records_v1')data={as_of:'2026-12-23T12:00:00Z',today:'2026-12-23',scope:'all',regulator:'BNM',units:[],documents:[],items:[],tests:[],issues:[],submissions:[],escalation:{hod:1,head:15},layouts:[]};
        else if(name==='get_regulatory_library_v2')data={documents:[],clauses:[]};
+       else if(name==='ai_feedback_v1'){window.__rated=args;data=null}
        else data={};
        return {data,error:null}}}}};
   });
@@ -54,6 +55,9 @@ try{
   assert(await low.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'The clicked clause stays visible in the list');
   assert(await page.evaluate(()=>document.querySelector('.nv-ai-panel').getBoundingClientRect().top<document.querySelector('.nv-compare').getBoundingClientRect().top),'The AI result comes before the texts');
   if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+'-1.png'});
+  await page.getByText('AI’s own confidence: high (please check)').waitFor();
+  const rate=page.getByRole('group',{name:'Was this AI answer correct?'});await rate.getByRole('button',{name:'No'}).click();await rate.getByText('Marked as not correct').waitFor();
+  assert.equal(await page.evaluate(()=>window.__rated.p_feedback),'not_correct');assert.equal(await rate.getByRole('button').count(),0);
   // Show this section, also after the person looked at another one
   await page.getByRole('combobox',{name:'Show another section'}).selectOption('s1');
   await page.getByRole('button',{name:'Show this section'}).click();await page.waitForTimeout(900);
