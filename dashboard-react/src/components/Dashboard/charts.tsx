@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
+import {useEffect,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react';
 /** The charts of the design system Dashboard. Every bar, point and cell opens the records behind it. */
 let tip:HTMLDivElement|null=null;
 function showTip(title:string,rows:string[],x:number,y:number){
@@ -19,11 +19,12 @@ export function Stacked({rows,legend}:{rows:{label:string;sub?:string;segs:Seg[]
   <div className="nv-stackbar">{r.segs.filter(s=>s.value>0).map(s=><button type="button" key={s.key} className={s.cls} style={{flex:s.value+' 1 0'}} aria-label={`${r.label}, ${r.sub||''}, ${s.label}: ${s.value}`} {...hint(r.label,[`${s.label}: ${s.value} (${Math.round(s.value/t*100)}%)`],s.open)}/>)}</div>
   <div className="nv-num text-caption nv-muted" style={{textAlign:'right'}}>{t}</div></div>})}</div><Legend items={legend}/></>}
 
-export function Heat({rows,cols,value,open,label}:{rows:string[];cols:string[];value:(r:number,c:number)=>number;open:(r:number,c:number)=>void;label:string}){
+/** With tones, each column has the colour of its severity and a stronger shade means more. */
+export function Heat({rows,cols,tones,value,open,label}:{rows:string[];cols:string[];tones?:string[];value:(r:number,c:number)=>number;open:(r:number,c:number)=>void;label:string}){
  const max=Math.max(1,...rows.flatMap((_,r)=>cols.map((_,c)=>value(r,c)))),band=(v:number)=>v?Math.min(5,Math.max(1,Math.ceil(v/max*5))):0;
- return <><div className="nv-heat" role="group" aria-label={label} style={{gridTemplateColumns:`minmax(76px,1.4fr) repeat(${cols.length},minmax(40px,1fr))`}}><div/>{cols.map(c=><div key={c} className="nv-heat-h" style={{justifyContent:'center'}}>{c}</div>)}
-  {rows.map((r,ri)=>[<div key={r+ri} className="nv-heat-h">{r}</div>,...cols.map((c,ci)=>{const v=value(ri,ci);return <button type="button" key={r+c+ri} className={'h'+band(v)} aria-label={`${r}, ${c}: ${v}`} {...hint(r,[`${c}: ${v} open gaps`],()=>open(ri,ci))}>{v}</button>})])}</div>
-  <div className="nv-legend" style={{marginTop:10}}>Fewer <span style={{display:'inline-flex',gap:3}}>{[0,1,2,3,4,5].map(b=><i key={b} style={{width:18,height:12,borderRadius:3,margin:0,background:`var(--heat-${b})`,boxShadow:b?undefined:'inset 0 0 0 1px var(--line)'}}/>)}</span> More · numbers shown in every cell</div></>}
+ return <><div className="nv-heat" role="group" aria-label={label} style={{gridTemplateColumns:`minmax(76px,1.4fr) repeat(${cols.length},minmax(40px,1fr))`}}><div/>{cols.map(c=><div key={c} className="nv-heat-h" style={{justifyContent:'center'}}>{tones?.[cols.indexOf(c)]&&<i className={'nv-sev-dot is-'+tones[cols.indexOf(c)]} aria-hidden="true"/>}{c}</div>)}
+  {rows.map((r,ri)=>[<div key={r+ri} className="nv-heat-h">{r}</div>,...cols.map((c,ci)=>{const v=value(ri,ci);return <button type="button" key={r+c+ri} className={tones?.[ci]?(v?`sev sev-${tones[ci]}`:'h0'):'h'+band(v)} style={tones?.[ci]&&v?{'--k':52+band(v)/5*48+'%'} as CSSProperties:undefined} aria-label={`${r}, ${c}: ${v}`} {...hint(r,[`${c}: ${v} open gaps`],()=>open(ri,ci))}>{v}</button>})])}</div>
+  {tones?<p className="text-caption nv-muted" style={{margin:'10px 0 0'}}>A stronger shade means more open gaps.</p>:<div className="nv-legend" style={{marginTop:10}}>Fewer <span style={{display:'inline-flex',gap:3}}>{[0,1,2,3,4,5].map(b=><i key={b} style={{width:18,height:12,borderRadius:3,margin:0,background:`var(--heat-${b})`,boxShadow:b?undefined:'inset 0 0 0 1px var(--line)'}}/>)}</span> More · numbers shown in every cell</div>}</>}
 
 export function Bars({groups,height=150,label,legend}:{groups:{label:string;bars:Seg[]}[];height?:number;label:string;legend?:{label:string;cls:string}[]}){
  const [ref,W]=useWidth(320),H=height,pad=26,max=Math.max(1,...groups.flatMap(g=>g.bars.map(b=>b.value))),gw=(W-8)/groups.length,per=groups[0]?.bars.length||1,bw=Math.min(34,(gw-16)/per);

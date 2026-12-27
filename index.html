@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eef3f8">
 <title>Noventra — Compliance</title>
+<link rel="icon" type="image/svg+xml" href="./modules/favicon.svg?v=ui-wf-17">
 <script src="./modules/vendor/supabase-js-2.121.0.js"></script>
+<script src="./modules/brand.js?v=ui-wf-17"></script>
 <!-- Built by dashboard-react via Vite, committed only after acceptance -->
-<link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-16">
-<script defer src="./modules/react-dashboard.js?v=ui-wf-16" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mountPage?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
+<link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-17">
+<script defer src="./modules/react-dashboard.js?v=ui-wf-17" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mountPage?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:#202b3f;background:#edf2f7;--ink:#202b3f;--sub:#738198;--line:rgba(255,255,255,.86);--glass:rgba(255,255,255,.67);--accent:#397eb3;--border:rgba(96,123,153,.15);--shadow:0 18px 55px rgba(38,61,96,.075);--green:#347765;--amber:#997333;--red:#a6424d}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 60% 42% at 4% -5%,#d5e3ff 0%,transparent 80%),radial-gradient(ellipse 49% 35% at 99% 9%,#e1d9f8 0%,transparent 80%),radial-gradient(ellipse 40% 40% at 60% 95%,#d5f0ed 0%,transparent 85%),#eef3f8;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #72b2ea;outline-offset:2px}.hidden{display:none!important}
@@ -55,9 +57,9 @@ body.noventra-react-home #view.content{max-width:1280px;margin:26px auto 0;anima
 </style>
 <link rel="stylesheet" href="./design-system/tokens.css">
 <link rel="stylesheet" href="./design-system/components/bundle.css">
-<link rel="stylesheet" href="./modules/app-design-system.css?v=ui-v1">
+<link rel="stylesheet" href="./modules/app-design-system.css?v=ui-wf-17">
 <script src="./src/api/environment.js"></script>
-<script src="./src/api/client.js?v=ui-wf-16"></script>
+<script src="./src/api/client.js?v=ui-wf-17"></script>
 </head>
 <body class="nv-canvas">
 <div id="auth-root"></div>
@@ -254,7 +256,11 @@ function render(preserveReactPage=false){
  renderDock();renderSheet();
 }
 window.addEventListener('noventra-react-ready',()=>{if(state.user)render()});
-function renderAuth(msg=''){document.getElementById('auth-root').innerHTML='<section class="authgate"><div class="glass authcard"><div class="brand"><div class="mark">N</div><div class="brandname">Noventra<span>.</span><span class="brandnote">Powered by AI</span></div></div><h1>Sign in to Noventra.</h1><p class="sub">Your secure compliance workspace. Decisions remain with authorised reviewers.</p>'+(msg?'<div class="banner">'+esc(msg)+'</div>':'')+'<form id="login"><label class="field">Email<input name="email" type="email" required autocomplete="username"></label><label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label><button class="btn primary" type="submit">Sign in</button></form></div></section>'}
+// The logo moves in once; a wrong password does not play it again.
+let lockupShown=false;
+function lockup(){const b=window.NoventraBrand;if(!b)return '<div class="brand"><div class="brandname">Noventra</div></div>';const s='<div class="nv-lockup">'+b.icon(lockupShown?'':'full')+b.word()+'</div>';lockupShown=true;return s}
+new MutationObserver(()=>{const off=document.getElementById('auth-root').classList.contains('hidden');if(off)lockupShown=false}).observe(document.getElementById('auth-root'),{attributes:true,attributeFilter:['class']});
+function renderAuth(msg=''){document.getElementById('auth-root').innerHTML='<section class="authgate"><div class="glass authcard">'+lockup()+'<h1>Sign in</h1><p class="sub">Your secure compliance workspace.</p>'+(msg?'<div class="banner">'+esc(msg)+'</div>':'')+'<form id="login"><label class="field">Email<input name="email" type="email" required autocomplete="username"></label><label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label><button class="btn primary" type="submit">Sign in</button></form></div></section>'}
 async function loadUploadContext(){if(!(can('regulatory_upload')||can('internal_upload')||can('evidence_upload')||canPage('remediation')))return;const {data,error}=await api.rpc('get_secure_upload_context_v1');if(!error&&data)state.context=data}
 async function loadRegulatoryLibraryV2(documentId){if(!canPage('regulatory'))return;const seq=++state.regSelectionSeq;const {data,error}=await api.rpc('get_regulatory_library_v2',{p_document_id:documentId||state.live.selection.regDocument||null,p_include_test:false});if(seq!==state.regSelectionSeq)return;state.regulatoryError=error?friendlyError(error):'';if(!error&&data){state.live.regulatory=data;if(data.selected_document_id)state.live.selection.regDocument=data.selected_document_id}}
 // Gap Assessment opens on the assessment this person chose last on this device. Only its ID is kept, never its content.
@@ -266,7 +272,7 @@ async function loadGapWorkspaceV2(assessmentId){if(!canPage('gap'))return;const 
 async function loadLiveCompliance(){if(!['regulatory','gap','remediation','reminders','cet'].some(canPage))return;const {data,error}=await api.rpc('get_phase3_7_workspace_v1');if(error){state.live.error=friendlyError(error);return}state.live={...state.live,...data,selection:state.live.selection,filters:state.live.filters,error:''};await Promise.all([loadRegulatoryLibraryV2().catch(()=>{}),loadGapWorkspaceV2().catch(()=>{})])}
 async function runLiveRpc(name,args,success){const {data,error}=await api.rpc(name,args);if(error)throw new Error(friendlyError(error));await Promise.all([loadLiveCompliance(),loadUploadContext()]);toast(success);render();return data}
 async function runSheetRpc(name,args,success){const {data,error}=await api.rpc(name,args);if(error)throw error;await Promise.all([loadLiveCompliance(),loadUploadContext()]);toast(success);return data}
-function renderSetPassword(msg=''){document.getElementById('app-root').classList.add('hidden');const root=document.getElementById('auth-root');root.classList.remove('hidden');root.innerHTML='<section class="authgate"><div class="glass authcard"><div class="brand"><div class="mark">N</div><div class="brandname">Noventra</div></div><h1>Choose your password.</h1><p class="sub">Use at least 12 characters.</p>'+(msg?'<div class="banner" role="alert">'+esc(msg)+'</div>':'')+'<form id="setpassword"><label class="field">New password<input name="password" type="password" required minlength="12" autocomplete="new-password"></label><label class="field">Type it again<input name="again" type="password" required minlength="12" autocomplete="new-password"></label><button class="btn primary" type="submit">Save and continue</button></form></div></section>';
+function renderSetPassword(msg=''){document.getElementById('app-root').classList.add('hidden');const root=document.getElementById('auth-root');root.classList.remove('hidden');root.innerHTML='<section class="authgate"><div class="glass authcard">'+lockup()+'<h1>Choose your password</h1><p class="sub">Use at least 12 characters.</p>'+(msg?'<div class="banner" role="alert">'+esc(msg)+'</div>':'')+'<form id="setpassword"><label class="field">New password<input name="password" type="password" required minlength="12" autocomplete="new-password"></label><label class="field">Type it again<input name="again" type="password" required minlength="12" autocomplete="new-password"></label><button class="btn primary" type="submit">Save and continue</button></form></div></section>';
  document.getElementById('setpassword').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const d=new FormData(e.target),pw=String(d.get('password'));if(pw!==String(d.get('again'))){renderSetPassword('The two passwords are not the same.');return}const {error}=await sb.auth.updateUser({password:pw});if(error){renderSetPassword(error.message);return}state.passwordDone=true;history.replaceState(null,'',location.pathname);await restore()}}
 async function restore(){if(EXPIRED_LINK&&!state.expiredShown){state.expiredShown=true;history.replaceState(null,'',location.pathname);const {data:{session}}=await sb.auth.getSession();if(!session){renderAuth('This link has expired or was already used. Ask your administrator for a new one.');return}}if(PASSWORD_LINK&&!state.passwordDone){const {data:{session}}=await sb.auth.getSession();if(session){renderSetPassword();return}renderAuth('This link has expired or was already used. Ask your administrator for a new one.');return}const {data:{session}}=await sb.auth.getSession();state.user=session?.user?.email||'';document.getElementById('auth-root').classList.toggle('hidden',!!state.user);document.getElementById('app-root').classList.toggle('hidden',!state.user);if(state.user){state.page=pageInAddress()||state.page;await loadAccess();await Promise.all([loadUploadContext(),loadLiveCompliance(),loadBuilderWorkspace()]);render()}else renderAuth()}
 document.addEventListener('click',async e=>{try{

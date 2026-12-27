@@ -22,7 +22,7 @@ function Detail({i,ctx,open}:{i:Issue;ctx:PageContext;open:(f:FormSpec)=>void}){
  const current=({awaiting_bu:'bu',open:'bu',hod_review:'hod',compliance_review:'compliance'} as Record<string,string>)[i.status]||null;
  return <section className="nv-glass nv-split-main nv-stack nv-wf-detail" id="nv-detail" aria-label="Issue detail">
   <div><span className="nv-row"><StatusPill label={words(i.status)} tone={i.status==='closed'?'success':'info'}/>{i.is_repeat&&<StatusPill label="Repeat issue" tone="danger"/>}</span><h2 className="text-title-3">{i.issue_ref} · {i.title}</h2><p className="text-callout nv-muted">{[i.document_title,i.clause_number&&'Clause '+i.clause_number,i.tags.join(', ')].filter(Boolean).join(' · ')}</p></div>
-  <Facts items={[['Business Unit',i.business_unit],['Severity',words(i.severity)],i.status==='awaiting_bu'?['Open it by',<Due date={i.deadline} overdue={i.days_overdue||0}/>]:['Target date',i.days_overdue?<Due date={i.due_date} overdue={i.days_overdue}/>:day(i.due_date)],['Raised',day(i.created_at)]]}/>
+  <Facts items={[['Business Unit',i.business_unit],['Severity',<StatusPill label={words(i.severity)} tone={severityTone(i.severity)}/>],i.status==='awaiting_bu'?['Open it by',<Due date={i.deadline} overdue={i.days_overdue||0}/>]:['Target date',i.days_overdue?<Due date={i.due_date} overdue={i.days_overdue}/>:day(i.due_date)],['Raised',day(i.created_at)]]}/>
   {i.fail_comment&&<div className="nv-panel nv-panel--danger"><h3 className="text-label">Why the test failed</h3><p className="text-body">{i.fail_comment}</p></div>}
   {i.status!=='closed'&&<Returned trail={i.trail}/>}
   {can('open_issue')&&<PrepareIssue ctx={ctx} id={i.issue_id} onUse={(cause,action)=>open(plan(true,{cause,action}))}/>}

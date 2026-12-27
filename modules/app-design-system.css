@@ -33,3 +33,30 @@ body.nv-canvas, body { color: var(--ink); background:
 .nv-shell-error {padding:18px;background:var(--danger-soft);color:var(--danger-ink);border-radius:var(--radius-md,14px);}
 @media (max-width:640px){.dock{width:calc(100vw - 20px);justify-content:space-around;gap:0}.dock button{padding:9px}.dock .docktext{font-size:10px}.shell{padding:14px 16px 112px}.top{flex-wrap:wrap;}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* The logo, and its movement */
+.nvl{display:block;overflow:visible}.nvl-word{display:block}.nvl .nvl-spark,.nvl .nvl-shine{display:none}
+.nvl--full .nvl-n{animation:nvl-in .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 60%}
+.nvl--full .nvl-draw{stroke-dasharray:100;animation:nvl-draw 1.5s .45s cubic-bezier(.5,0,.2,1) both}
+.nvl--full .nvl-glow{transform-box:fill-box;transform-origin:center;animation:nvl-glow-in .7s .5s both,nvl-pulse 3.4s 2.2s ease-in-out infinite}
+.nvl--full .nvl-spark{display:block;animation:nvl-orbit 6.5s 2.4s cubic-bezier(.45,0,.55,1) infinite both}
+.nvl--full .nvl-shine{display:block;animation:nvl-shine 6.5s 2s ease-in-out infinite both}
+.nvl--soft .nvl-draw{stroke-dasharray:100;animation:nvl-draw 1.1s .15s cubic-bezier(.5,0,.2,1) both}
+.nv-brand:hover .nvl--soft .nvl-spark{display:block;animation:nvl-orbit 1.8s cubic-bezier(.45,0,.55,1) both}
+@keyframes nvl-in{from{opacity:0;transform:translateY(90px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes nvl-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes nvl-glow-in{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes nvl-pulse{50%{opacity:.62;transform:scale(1.22)}}
+@keyframes nvl-orbit{0%{offset-distance:12%;opacity:0}6%{opacity:1}58%{offset-distance:100%;opacity:1}64%,100%{offset-distance:100%;opacity:0}}
+@keyframes nvl-shine{0%{x:-420px}42%,100%{x:1900px}}
+
+/* Sign-in: a dark card for the logo */
+
+#auth-root .authcard{width:min(432px,100%);padding:34px 34px 30px;background:linear-gradient(160deg,#0a1c42,#050e24);border:1px solid rgba(140,190,255,.24);box-shadow:0 30px 80px rgba(20,45,100,.32),inset 0 1px 0 rgba(255,255,255,.1);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff;animation:nv-card-in .7s .1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nv-card-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.nv-lockup{display:grid;justify-items:center;gap:14px;margin-bottom:26px}.nv-lockup .nvl{width:172px;height:auto}.nv-lockup .nvl-word{width:min(276px,100%);height:auto}
+#auth-root .authcard h1{color:#fff;font-size:24px;letter-spacing:-.6px;margin:0 0 6px}#auth-root .authcard .sub{color:#c3d1e6;font-size:14px;margin:0;line-height:1.5}
+#auth-root .authcard .field{color:#d5e0f0;font-size:13px}#auth-root .authcard .field input{margin-top:6px;min-height:48px;background:rgba(255,255,255,.96);border-color:transparent;font-size:15px}
+#auth-root .authcard .btn.primary{width:100%;min-height:48px;margin-top:8px;font-size:15px;border:0;background:linear-gradient(100deg,#0b5fe0,#0d8ff0)}#auth-root .authcard .btn.primary:hover{background:linear-gradient(100deg,#0a54c8,#0b7fd8)}
+#auth-root .authcard .banner{background:#4a1a24;color:#ffd9dd;border:1px solid #8e3a48}#auth-root :where(input,button):focus-visible{outline-color:#7cc7ff!important}
+@media(max-width:900px){.nv-lockup .nvl{width:132px}.nv-lockup{margin-bottom:18px;gap:10px}#auth-root .authcard{padding:26px 22px}}
