@@ -37,7 +37,7 @@ jobs:
         run: node tests/integration-smoke.mjs
       - name: Test real shell using synthetic backend responses
         working-directory: dashboard-react
-        run: node tests/library-gap-live-smoke.mjs
+        run: node tests/library-gap-live-smoke.mjs && node tests/gap-ai-smoke.mjs
       - name: Test Library and Gap previews at 1366px and 390px
         run: node tests/library-gap-smoke.mjs
       - name: Capture synthetic preview screenshot

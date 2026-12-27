@@ -7,8 +7,8 @@
 <title>Noventra — Compliance</title>
 <script src="./modules/vendor/supabase-js-2.121.0.js"></script>
 <!-- Built by dashboard-react via Vite, committed only after acceptance -->
-<link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-12">
-<script defer src="./modules/react-dashboard.js?v=ui-wf-12" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mountPage?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
+<link rel="stylesheet" href="./modules/react-dashboard.css?v=ui-wf-13">
+<script defer src="./modules/react-dashboard.js?v=ui-wf-13" onload="window.__noventraReactBundleStatus=(window.NoventraDashboard?.mountPage?'ready':'invalid');window.dispatchEvent(new Event('noventra-react-ready'))" onerror="window.__noventraReactBundleStatus='load-error';window.dispatchEvent(new Event('noventra-react-ready'))"></script>
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:#202b3f;background:#edf2f7;--ink:#202b3f;--sub:#738198;--line:rgba(255,255,255,.86);--glass:rgba(255,255,255,.67);--accent:#397eb3;--border:rgba(96,123,153,.15);--shadow:0 18px 55px rgba(38,61,96,.075);--green:#347765;--amber:#997333;--red:#a6424d}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 60% 42% at 4% -5%,#d5e3ff 0%,transparent 80%),radial-gradient(ellipse 49% 35% at 99% 9%,#e1d9f8 0%,transparent 80%),radial-gradient(ellipse 40% 40% at 60% 95%,#d5f0ed 0%,transparent 85%),#eef3f8;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #72b2ea;outline-offset:2px}.hidden{display:none!important}
@@ -57,7 +57,7 @@ body.noventra-react-home #view.content{max-width:1280px;margin:26px auto 0;anima
 <link rel="stylesheet" href="./design-system/components/bundle.css">
 <link rel="stylesheet" href="./modules/app-design-system.css?v=ui-v1">
 <script src="./src/api/environment.js"></script>
-<script src="./src/api/client.js?v=ui-wf-12"></script>
+<script src="./src/api/client.js?v=ui-wf-13"></script>
 </head>
 <body class="nv-canvas">
 <div id="auth-root"></div>
@@ -232,7 +232,7 @@ function render(preserveReactPage=false){
  }
  if(state.page==='gap'&&ReactDashboard?.mountGap){
   if(!preserveReactPage||!v.firstElementChild)v.replaceChildren(document.createElement('div'));
-  const onSelect=async id=>{const seq=++state.gapSelectionSeq;const {data,error}=await api.rpc('get_gap_assessment_workspace_v2',{p_assessment_id:id});if(seq!==state.gapSelectionSeq)return;if(error)throw new Error(friendlyError(error));state.gapError='';state.live.gap=data;state.live.selection.gap=id;render(true)};
+  const onSelect=async id=>{const seq=++state.gapSelectionSeq;const {data,error}=await api.rpc('get_gap_assessment_workspace_v2',{p_assessment_id:id});if(seq!==state.gapSelectionSeq)return;if(error)throw new Error(friendlyError(error));state.gapError='';state.live.gap=data;state.live.selection.gap=id;void rememberGap(id);render(true)};
   const onDecision=async payload=>{const {error}=await api.rpc('review_gap_finding_v2',payload);if(error)throw new Error(friendlyError(error));await Promise.all([loadLiveCompliance(),loadUploadContext()]);render(true);toast('Compliance decision saved')};
   const onCreate=async payload=>{const {error}=await api.rpc('create_remediation_from_gap_v1',payload);if(error)throw new Error(friendlyError(error));await Promise.all([loadLiveCompliance(),loadUploadContext()]);render(true);toast('Remediation action created')};
   ReactDashboard.mountGap(v.firstElementChild,{
@@ -257,7 +257,12 @@ window.addEventListener('noventra-react-ready',()=>{if(state.user)render()});
 function renderAuth(msg=''){document.getElementById('auth-root').innerHTML='<section class="authgate"><div class="glass authcard"><div class="brand"><div class="mark">N</div><div class="brandname">Noventra<span>.</span><span class="brandnote">Powered by AI</span></div></div><h1>Sign in to Noventra.</h1><p class="sub">Your secure compliance workspace. Decisions remain with authorised reviewers.</p>'+(msg?'<div class="banner">'+esc(msg)+'</div>':'')+'<form id="login"><label class="field">Email<input name="email" type="email" required autocomplete="username"></label><label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label><button class="btn primary" type="submit">Sign in</button></form></div></section>'}
 async function loadUploadContext(){if(!(can('regulatory_upload')||can('internal_upload')||can('evidence_upload')||canPage('remediation')))return;const {data,error}=await api.rpc('get_secure_upload_context_v1');if(!error&&data)state.context=data}
 async function loadRegulatoryLibraryV2(documentId){if(!canPage('regulatory'))return;const seq=++state.regSelectionSeq;const {data,error}=await api.rpc('get_regulatory_library_v2',{p_document_id:documentId||state.live.selection.regDocument||null,p_include_test:false});if(seq!==state.regSelectionSeq)return;state.regulatoryError=error?friendlyError(error):'';if(!error&&data){state.live.regulatory=data;if(data.selected_document_id)state.live.selection.regDocument=data.selected_document_id}}
-async function loadGapWorkspaceV2(assessmentId){if(!canPage('gap'))return;const seq=++state.gapSelectionSeq;const {data,error}=await api.rpc('get_gap_assessment_workspace_v2',{p_assessment_id:assessmentId||state.live.selection.gap||null});if(seq!==state.gapSelectionSeq)return;state.gapError=error?friendlyError(error):'';if(!error&&data){state.live.gap=data;if(data.selected_assessment_id)state.live.selection.gap=data.selected_assessment_id}}
+// Gap Assessment opens on the assessment this person chose last on this device. Only its ID is kept, never its content.
+const GAP_LAST='noventra-last-assessment';
+async function gapOwner(){return (await sb.auth.getSession()).data.session?.user?.id||''}
+async function rememberGap(id){try{const user=await gapOwner();if(user)localStorage.setItem(GAP_LAST,JSON.stringify({user,id}))}catch{}}
+async function lastGap(){try{const x=JSON.parse(localStorage.getItem(GAP_LAST)||'null');return x&&x.id&&x.user===await gapOwner()?x.id:null}catch{return null}}
+async function loadGapWorkspaceV2(assessmentId){if(!canPage('gap'))return;const seq=++state.gapSelectionSeq;const chosen=assessmentId||state.live.selection.gap||null,last=chosen?null:await lastGap();if(seq!==state.gapSelectionSeq)return;let {data,error}=await api.rpc('get_gap_assessment_workspace_v2',{p_assessment_id:chosen||last});if(last&&(error||!(data?.assessments||[]).some(a=>a.assessment_id===last))){try{localStorage.removeItem(GAP_LAST)}catch{}if(seq!==state.gapSelectionSeq)return;({data,error}=await api.rpc('get_gap_assessment_workspace_v2',{p_assessment_id:null}))}if(seq!==state.gapSelectionSeq)return;state.gapError=error?friendlyError(error):'';if(!error&&data){state.live.gap=data;if(data.selected_assessment_id)state.live.selection.gap=data.selected_assessment_id}}
 async function loadLiveCompliance(){if(!['regulatory','gap','remediation','reminders','cet'].some(canPage))return;const {data,error}=await api.rpc('get_phase3_7_workspace_v1');if(error){state.live.error=friendlyError(error);return}state.live={...state.live,...data,selection:state.live.selection,filters:state.live.filters,error:''};await Promise.all([loadRegulatoryLibraryV2().catch(()=>{}),loadGapWorkspaceV2().catch(()=>{})])}
 async function runLiveRpc(name,args,success){const {data,error}=await api.rpc(name,args);if(error)throw new Error(friendlyError(error));await Promise.all([loadLiveCompliance(),loadUploadContext()]);toast(success);render();return data}
 async function runSheetRpc(name,args,success){const {data,error}=await api.rpc(name,args);if(error)throw error;await Promise.all([loadLiveCompliance(),loadUploadContext()]);toast(success);return data}
