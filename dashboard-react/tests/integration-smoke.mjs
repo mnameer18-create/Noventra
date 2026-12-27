@@ -69,7 +69,8 @@ try{
   await page.waitForTimeout(200);
   assert((await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth))<=1,'390px viewport must not scroll horizontally');
   await page.locator('.nv-appbar').getByRole('button',{name:'Sign out'}).click();
-  await page.getByText('Sign in to Noventra.').waitFor({timeout:5000});
+  await page.getByRole('heading',{name:'Sign in'}).waitFor({timeout:5000});
+  if(!await page.locator('.nv-scene canvas').count()||!await page.locator('.nv-lockup .nvl').count())throw new Error('Sign-in has no city or logo');await page.getByRole('button',{name:'Pause animation'}).click();await page.getByRole('button',{name:'Play animation'}).waitFor();
   assert.equal(await page.locator('.nv-dash').count(),0);
   assert.equal(errs.length,0,JSON.stringify(errs));
   console.log('PASS: authenticated-shell mock / nv Dashboard, ten widgets, React frame, dock, sheet, 390px layout, navigation and sign-out');

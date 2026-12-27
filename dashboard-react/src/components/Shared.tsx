@@ -1,7 +1,7 @@
 import React, {useEffect, useId, useRef, useState, type ReactNode} from 'react';
 
 /** Approved design-system building blocks. Only nv- classes and design tokens. */
-export type Tone='info'|'success'|'warning'|'danger'|'ai'|'plain';
+export type Tone='info'|'success'|'warning'|'danger'|'ai'|'plain'|'sev-critical'|'sev-high'|'sev-medium'|'sev-low';
 export function Icon({name,size=20}:{name:string;size?:number}){
  const paths:Record<string,ReactNode>={
  home:<><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></>,
@@ -32,8 +32,8 @@ export function Icon({name,size=20}:{name:string;size?:number}){
  return <svg className="nv-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]||paths.info}</svg>;
 }
 export function GlassCard({children,compact=false,className='',title}:{children:ReactNode;compact?:boolean;className?:string;title?:string}){return <section className={'nv-glass '+(compact?'nv-glass--tight ':'')+className} aria-label={title}>{children}</section>}
-export function StatusPill({label,tone='plain'}:{label:string;tone?:Tone}){return <span className={'nv-pill nv-pill--'+tone}><Icon name={tone==='danger'?'alert':tone==='success'?'check':'info'} size={14}/>{label}</span>}
-export function ClauseTag({classification}:{classification?:string}){return classification==='S'||classification==='G'?<span className={'nv-clause nv-clause--'+classification.toLowerCase()} role="img" aria-label={classification==='S'?'Standard, mandatory':'Guidance'}><b>{classification}</b>{classification==='S'?'Standard':'Guidance'}</span>:<StatusPill label="Unclassified"/>}
+export function StatusPill({label,tone='plain'}:{label:string;tone?:Tone}){return <span className={'nv-pill nv-pill--'+tone}>{tone.startsWith('sev-')?<i className="nv-sev-dot" aria-hidden="true"/>:<Icon name={tone==='danger'?'alert':tone==='success'?'check':'info'} size={14}/>}{label}</span>}
+export function ClauseTag({classification}:{classification?:string}){return classification==='S'||classification==='G'?<span className={'nv-clause nv-clause--'+classification.toLowerCase()} role="img" aria-label={classification==='S'?'Standard, mandatory':'Guidance'}><b>{classification}</b>{classification==='S'?'Standard':'Guidance'}</span>:<span className="nv-clause nv-clause--none">S or G not set</span>}
 export function Select({label,value,onChange,options}:{label:string;value:string;onChange:(v:string)=>void;options:{value:string;label:string}[]}){const id=useId();return <div className="nv-field"><label className="nv-label" htmlFor={id}>{label}</label><div className="nv-select-wrap"><select id={id} className="nv-select" value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></div></div>}
 export function Sheet({title,children,onClose,footer,wide,eyebrow,dirty}:{wide?:boolean;dirty?:boolean;eyebrow?:string;title:string;children:ReactNode;onClose:()=>void;footer?:ReactNode}){
  const ref=useRef<HTMLDivElement>(null);const prior=useRef<HTMLElement|null>(null);const [asking,setAsking]=useState(false);const leave=()=>{if(dirty)setAsking(a=>!a);else onClose()};const close=useRef(leave);close.current=leave;

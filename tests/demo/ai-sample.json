@@ -1,0 +1,1601 @@
+[
+{
+"j": {
+"f": [
+{
+"id": "f91397c8-fdb4-4dc5-b769-94f1a5cadd1c",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "be993233-6c0d-4ab2-a6f2-45b82e7c7aad",
+"internal_document_section_id": null
+},
+{
+"id": "37ba8865-5848-4295-abb6-6dad711b5382",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "d76c4684-7db9-4b71-925f-75eb4844db0c",
+"internal_document_section_id": null
+},
+{
+"id": "96223cc9-c5b0-4afd-9d04-619951902a05",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "0c87a20e-3d4b-4200-884d-6af145d23e6b",
+"internal_document_section_id": null
+},
+{
+"id": "119eeb71-93d7-471a-ad78-9771c9b36cc3",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "10f39f5f-04af-4c23-a6e7-be789719848f",
+"internal_document_section_id": null
+},
+{
+"id": "fd9a5798-e1dc-4d06-a394-358ee13c0457",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "3f7be49b-be1e-469b-8df6-75b5d789576b",
+"internal_document_section_id": null
+},
+{
+"id": "a02c5ebb-741f-4b8a-a4c5-a63662134203",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "7f43ec6f-1dc6-4e8f-ad1b-dcbbaf645b56",
+"internal_document_section_id": null
+},
+{
+"id": "356fe1b5-d33a-4b74-bbd7-67d0795fcab1",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "96714529-ef7a-459c-8ec3-ff2d4bc4a4c5",
+"internal_document_section_id": null
+},
+{
+"id": "94d702c5-52fa-45c5-b78f-b4cf427dbb3c",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "e25ad4df-7022-4cf2-a9df-93f78fbc91f5",
+"internal_document_section_id": null
+},
+{
+"id": "d60bfb7b-f990-4ee3-bd04-4263bd93ad79",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "ee27de7f-d427-4e32-98a2-c78ce75e1c5d",
+"internal_document_section_id": null
+},
+{
+"id": "61c1f7b7-d3f5-4160-9ded-d5638debecc9",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "162ca078-4901-47ee-932a-dab0f0bf02fc",
+"internal_document_section_id": null
+},
+{
+"id": "2f356623-e5c3-402e-8680-bb9095044efd",
+"status": "to_assess",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"ai_analysis": null,
+"assessed_at": null,
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": null,
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": null,
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "e2765717-6a02-4835-b1bd-db8d1afb28b1",
+"internal_document_section_id": null
+},
+{
+"id": "75b6de85-2d07-4889-9ca7-0ac7faa70eb8",
+"status": "pending_review",
+"outcome": "not_assessed",
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:35:04.567163+00:00",
+"ai_analysis": null,
+"assessed_at": "2026-12-23T14:35:04.567163+00:00",
+"reopened_at": null,
+"reopened_by": null,
+"reviewed_at": null,
+"ai_confidence": null,
+"assessment_id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"finding_summary": null,
+"gap_description": null,
+"assessor_outcome": "not_applicable",
+"existing_control": null,
+"reviewer_comment": null,
+"assessor_rationale": "Testing",
+"ai_proposed_outcome": null,
+"regulatory_clause_id": "78d18b68-4e51-420d-aea3-612cfef19095",
+"internal_document_section_id": null
+}
+],
+"ai": [
+{
+"id": "9091f430-59a8-45dd-b538-4e67a69f8305",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "The requirement calls for a completed independent review of recovery arrangements every three years. The policy requires testing once a year for the wallet platform but sets no rule for completing an independent review.",
+"read": {
+"twice": true,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1"
+],
+"check": "Check whether a separate policy requires the independent review. If so, verify the review\u2019s scope, the reviewer\u2019s independence, and the dates of completed reviews.",
+"parts": [
+{
+"note": "Testing the wallet platform\u2019s recovery plan is not a review of the institution\u2019s recovery arrangements.",
+"quote": "",
+"status": "missing",
+"requirement": "The institution must complete a review of its recovery arrangements.",
+"section_ref": null
+},
+{
+"note": "The policy assigns testing to Technology but does not require an independent reviewer.",
+"quote": "",
+"status": "missing",
+"requirement": "The review must be independent.",
+"section_ref": null
+},
+{
+"note": "Once a year is the frequency for testing, not for completing an independent review.",
+"quote": "",
+"status": "missing",
+"requirement": "The review must be completed every three years.",
+"section_ref": null
+}
+],
+"reason": "Keeping recovery plans and testing one plan do not establish a rule for an independent review. The annual test does not conflict with the three-year review requirement because the two are different activities.",
+"control": "The policy requires recovery plans for each critical system and tests the wallet platform\u2019s recovery plan once a year.",
+"outcome": "not_enough_information",
+"sureness": "high",
+"section_ref": null
+},
+"status": "done",
+"sources": [
+{
+"id": "ee27de7f-d427-4e32-98a2-c78ce75e1c5d",
+"ref": "S1",
+"kind": "clause",
+"page": 3,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 5.3",
+"text_md5": "401629927a32e7fdb5200eca65bf90fc"
+}
+],
+"cost_usd": 0.015409,
+"feedback": null,
+"question": null,
+"entity_id": "d60bfb7b-f990-4ee3-bd04-4263bd93ad79",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:22.759083+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:39.772815+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 3737,
+"search_words": null,
+"output_tokens": 1605,
+"business_unit_id": null
+},
+{
+"id": "e814e004-94e6-42e5-b561-e1f42d25d332",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "",
+"read": {
+"twice": false,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1"
+],
+"check": "Confirm that paragraph 5.3 is assessed separately from 1 January 2028 and that any applicable obligations in the rest of the document are assessed from 1 July 2027.",
+"parts": [],
+"reason": "The requirement sets its own effective dates: 1 July 2027 for the document generally and 1 January 2028 for paragraph 5.3. It does not require the policy to state or adopt those dates.",
+"control": "",
+"outcome": "not_applicable",
+"sureness": "high",
+"section_ref": null
+},
+"status": "done",
+"sources": [
+{
+"id": "162ca078-4901-47ee-932a-dab0f0bf02fc",
+"ref": "S1",
+"kind": "clause",
+"page": 2,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 3.1",
+"text_md5": "6e0bb9e07a8e0ee54b95d860dfa0d0d0"
+}
+],
+"cost_usd": 0.00438,
+"feedback": null,
+"question": null,
+"entity_id": "61c1f7b7-d3f5-4160-9ded-d5638debecc9",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:04.836686+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:08.179302+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 1480,
+"search_words": null,
+"output_tokens": 142,
+"business_unit_id": null
+},
+{
+"id": "9a4a5bb7-a67d-44c0-a090-222030c79bef",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "",
+"read": {
+"twice": false,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1",
+"S5"
+],
+"check": "Sample account provisioning records for systems that hold customer data and verify that line-manager approval was recorded before access was granted.",
+"parts": [
+{
+"note": "The policy assigns the institution\u2019s approval duty to the line manager and covers every user account for those systems.",
+"quote": "The line manager must approve every user account in the ticketing tool before access is given to any system that holds customer data.",
+"status": "met",
+"requirement": "The institution must approve every user account for systems that hold customer data.",
+"section_ref": "S5"
+},
+{
+"note": "The policy requires approval before access is granted.",
+"quote": "before access is given to any system that holds customer data",
+"status": "met",
+"requirement": "Approval must happen before access is given.",
+"section_ref": "S5"
+}
+],
+"reason": "The policy matches the requirement\u2019s account scope, system scope, and approval timing. Naming the approver and requiring use of the ticketing tool do not narrow the rule.",
+"control": "The policy requires the line manager to approve every user account in the ticketing tool before access is granted to any system that holds customer data.",
+"outcome": "compliant",
+"sureness": "high",
+"section_ref": "S5"
+},
+"status": "done",
+"sources": [
+{
+"id": "e25ad4df-7022-4cf2-a9df-93f78fbc91f5",
+"ref": "S1",
+"kind": "clause",
+"page": 2,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 4.1",
+"text_md5": "2a51f80f8c5c4878308605986206a74a"
+},
+{
+"id": "023fa738-e660-4d06-94f1-5322327096a8",
+"ref": "S5",
+"kind": "internal",
+"page": 1,
+"title": "Sample Internal Policy - Access and Recovery, section 2.1, 2 User accounts",
+"text_md5": "22b952e2e512ec249853e26991f4fdd0"
+}
+],
+"cost_usd": 0.006004,
+"feedback": null,
+"question": null,
+"entity_id": "94d702c5-52fa-45c5-b78f-b4cf427dbb3c",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:04.852719+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:10.021189+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 1467,
+"search_words": null,
+"output_tokens": 307,
+"business_unit_id": null
+},
+{
+"id": "f5741f1f-f515-48f3-b214-66811ddd6440",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "The requirement allows one working day. The policy allows five working days, which is four working days longer.",
+"read": {
+"twice": true,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1",
+"S6"
+],
+"check": "Confirm when the policy starts counting working days. Compare departure dates and access removal timestamps to verify whether access is removed within one working day.",
+"parts": [
+{
+"note": "The policy assigns access removal for leavers to Technology.",
+"quote": "Human Resources informs Technology of a person who leaves. Technology removes the access within five working days.",
+"status": "met",
+"requirement": "The institution must remove access for a person who leaves.",
+"section_ref": "S6"
+},
+{
+"note": "The policy allows five working days instead of one.",
+"quote": "Technology removes the access within five working days.",
+"status": "partly",
+"requirement": "Remove access within one working day.",
+"section_ref": "S6"
+}
+],
+"reason": "The policy requires access removal for leavers but allows it after the requirement\u2019s deadline.",
+"control": "Human Resources notifies Technology when a person leaves. Technology removes access within five working days.",
+"outcome": "partially_compliant",
+"sureness": "high",
+"section_ref": "S6"
+},
+"status": "done",
+"sources": [
+{
+"id": "10f39f5f-04af-4c23-a6e7-be789719848f",
+"ref": "S1",
+"kind": "clause",
+"page": 2,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 4.3",
+"text_md5": "741c38cc4c4dac33c96c9164f85afe93"
+},
+{
+"id": "0677b568-3126-435c-9132-64cdb2364ca8",
+"ref": "S6",
+"kind": "internal",
+"page": 1,
+"title": "Sample Internal Policy - Access and Recovery, section 2.2, 2 User accounts",
+"text_md5": "19b9830f7dc8d25b15c01ef4080b6fa0"
+}
+],
+"cost_usd": 0.005898,
+"feedback": null,
+"question": null,
+"entity_id": "119eeb71-93d7-471a-ad78-9771c9b36cc3",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:09.021626+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:14.440044+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 2163,
+"search_words": null,
+"output_tokens": 404,
+"business_unit_id": null
+},
+{
+"id": "66f4f4ff-54a5-4e3b-a674-7ee01169c32f",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "",
+"read": {
+"twice": false,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1"
+],
+"check": "Confirm whether Sample Payments Berhad issues electronic money before assessing the document's obligations.",
+"parts": [],
+"reason": "The requirement defines which institutions the document applies to. It does not ask those institutions to do anything.",
+"control": "",
+"outcome": "not_applicable",
+"sureness": "high",
+"section_ref": null
+},
+"status": "done",
+"sources": [
+{
+"id": "e2765717-6a02-4835-b1bd-db8d1afb28b1",
+"ref": "S1",
+"kind": "clause",
+"page": 2,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 2.1",
+"text_md5": "36fa120dc61d8ed6374da967eb3aa801"
+}
+],
+"cost_usd": 0.003864,
+"feedback": null,
+"question": null,
+"entity_id": "2f356623-e5c3-402e-8680-bb9095044efd",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:04.982344+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:08.360381+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 1457,
+"search_words": null,
+"output_tokens": 95,
+"business_unit_id": null
+},
+{
+"id": "b537ae8b-9dc9-473e-9375-74c73d39fd14",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "The requirement calls for reviewing the access rights of all users at least once every six months and keeping a record of each review. The policy sets no review frequency or coverage, and its seven-year retention rule does not require review records.",
+"read": {
+"twice": true,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1"
+],
+"check": "Check whether another policy or procedure requires reviews for all users at least once every six months and requires a record of each review. If so, check dated review records against user lists to verify timing and coverage.",
+"parts": [
+{
+"note": "Approving new accounts and removing access for people who leave do not constitute a review of existing access rights.",
+"quote": "",
+"status": "missing",
+"requirement": "The institution must review user access rights.",
+"section_ref": null
+},
+{
+"note": "The policy does not set an access review or define who it must cover.",
+"quote": "",
+"status": "missing",
+"requirement": "The review must cover all users.",
+"section_ref": null
+},
+{
+"note": "The five-working-day deadline is for removing access when someone leaves, not for reviewing access rights.",
+"quote": "",
+"status": "missing",
+"requirement": "Review access rights at least once every six months.",
+"section_ref": null
+},
+{
+"note": "The policy sets a general retention period but does not require a record of each access review.",
+"quote": "",
+"status": "missing",
+"requirement": "Keep a record of each access review.",
+"section_ref": null
+}
+],
+"reason": "Account approval and removal are separate from reviewing existing access rights. Keeping records for seven years does not establish which reviews must be documented.",
+"control": "The policy requires approval before granting access to systems that hold customer data and removal of access within five working days for people who leave. It also requires seven-year retention of records.",
+"outcome": "not_enough_information",
+"sureness": "high",
+"section_ref": null
+},
+"status": "done",
+"sources": [
+{
+"id": "3f7be49b-be1e-469b-8df6-75b5d789576b",
+"ref": "S1",
+"kind": "clause",
+"page": 2,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 4.2",
+"text_md5": "940f6a8df3ebaac9882f272cf63644e7"
+}
+],
+"cost_usd": 0.017167,
+"feedback": null,
+"question": null,
+"entity_id": "fd9a5798-e1dc-4d06-a394-358ee13c0457",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:04.982157+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:21.977857+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 3804,
+"search_words": null,
+"output_tokens": 1345,
+"business_unit_id": null
+},
+{
+"id": "6deca2c2-f0ba-428e-9f48-67df13b4275a",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "The policy does not require an automated comparison of access rights against the current staff list. Its five-working-day deadline applies to removing access for people who leave, not to the comparison.",
+"read": {
+"twice": true,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1"
+],
+"check": "Check whether another access procedure covers the comparison. If it does, review a recent tool run and confirm that it compared access rights with the staff list current at the time.",
+"parts": [
+{
+"note": "The ticketing tool is used for account approvals, not for automated comparison.",
+"quote": "",
+"status": "missing",
+"requirement": "Use an automated tool for the comparison.",
+"section_ref": null
+},
+{
+"note": "Approving accounts and removing access for people who leave do not establish a comparison with a staff list.",
+"quote": "",
+"status": "missing",
+"requirement": "Compare access rights with the staff list.",
+"section_ref": null
+},
+{
+"note": "Human Resources reports individual departures, but the policy does not require using a current staff list.",
+"quote": "",
+"status": "missing",
+"requirement": "Use the current staff list for the comparison.",
+"section_ref": null
+}
+],
+"reason": "The requirement recommends a distinct check. The policy covers account approvals and access removal, but neither activity checks access rights against the current staff list.",
+"control": "The policy requires line managers to approve accounts in the ticketing tool before access to systems holding customer data. Human Resources reports departures, and Technology removes access within five working days.",
+"outcome": "not_enough_information",
+"sureness": "high",
+"section_ref": null
+},
+"status": "done",
+"sources": [
+{
+"id": "be993233-6c0d-4ab2-a6f2-45b82e7c7aad",
+"ref": "S1",
+"kind": "clause",
+"page": 2,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 4.4",
+"text_md5": "c6f4c5ee902295bc43c285e25c32f0fb"
+}
+],
+"cost_usd": 0.015306,
+"feedback": null,
+"question": null,
+"entity_id": "f91397c8-fdb4-4dc5-b769-94f1a5cadd1c",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:09.12865+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:23.85155+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 3760,
+"search_words": null,
+"output_tokens": 1262,
+"business_unit_id": null
+},
+{
+"id": "28eae0b6-9ce8-4f34-a203-31a46c480655",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "The policy does not require each plan to state the maximum time the system may be unavailable. The requirement does not specify a duration, and the policy's once-a-year wallet platform test is a testing frequency, not an outage limit.",
+"read": {
+"twice": true,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1",
+"S8"
+],
+"check": "Compare the critical-system inventory with the current recovery plans. Verify that each plan names the person responsible, lists restoration steps, and states the maximum outage duration. Review available test records to see whether recovery meets that limit.",
+"parts": [
+{
+"note": "The policy assigns Technology to keep a plan for every critical system.",
+"quote": "Technology keeps a recovery plan for each critical system.",
+"status": "met",
+"requirement": "Maintain a recovery plan for each critical system.",
+"section_ref": "S8"
+},
+{
+"note": "Annual testing of the wallet platform's plan does not set a maximum outage duration.",
+"quote": "",
+"status": "missing",
+"requirement": "State the maximum time each critical system may be unavailable in its recovery plan.",
+"section_ref": null
+},
+{
+"note": "The policy requires each plan to name the person responsible for recovery.",
+"quote": "The plan names the person responsible for recovery and the steps to restore the service.",
+"status": "met",
+"requirement": "Name the person responsible for recovery in each critical system's recovery plan.",
+"section_ref": "S8"
+},
+{
+"note": "The policy requires each plan to include the steps to restore service.",
+"quote": "The plan names the person responsible for recovery and the steps to restore the service.",
+"status": "met",
+"requirement": "Include the steps to restore service in each critical system's recovery plan.",
+"section_ref": "S8"
+}
+],
+"reason": "The policy covers plan maintenance, recovery responsibility, and restoration steps. It does not require the plans to state a maximum outage duration.",
+"control": "Technology keeps a recovery plan for each critical system. Each plan names the person responsible for recovery and lists the steps to restore service.",
+"outcome": "partially_compliant",
+"sureness": "high",
+"section_ref": "S8"
+},
+"status": "done",
+"sources": [
+{
+"id": "0c87a20e-3d4b-4200-884d-6af145d23e6b",
+"ref": "S1",
+"kind": "clause",
+"page": 3,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 5.1",
+"text_md5": "3aedef9ce46109f4835224abfc7bcd46"
+},
+{
+"id": "d6180ed0-d7d3-4a8e-9650-23cd9ba839e6",
+"ref": "S8",
+"kind": "internal",
+"page": 2,
+"title": "Sample Internal Policy - Access and Recovery, section 3.1, 3 Recovery",
+"text_md5": "8838fcc8e70891091947b5feb98ddaa8"
+}
+],
+"cost_usd": 0.015909,
+"feedback": null,
+"question": null,
+"entity_id": "96223cc9-c5b0-4afd-9d04-619951902a05",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:10.765272+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:25.162053+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 3777,
+"search_words": null,
+"output_tokens": 1191,
+"business_unit_id": null
+},
+{
+"id": "e9c67a47-2b5b-43e1-a41e-5040ae428f1c",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "",
+"read": {
+"twice": false,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1"
+],
+"check": "No compliance check is needed for this permission. If exercises are combined, check that the exercise records show the wallet platform\u2019s recovery plan was tested.",
+"parts": [],
+"reason": "The requirement permits combining exercises but does not require it.",
+"control": "The policy requires Technology to test the wallet platform\u2019s recovery plan once a year. It does not say whether the test is combined with other business continuity exercises.",
+"outcome": "not_applicable",
+"sureness": "high",
+"section_ref": null
+},
+"status": "done",
+"sources": [
+{
+"id": "d76c4684-7db9-4b71-925f-75eb4844db0c",
+"ref": "S1",
+"kind": "clause",
+"page": 3,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 5.4",
+"text_md5": "3264405581bef4eb207dc579945ecd5a"
+}
+],
+"cost_usd": 0.004224,
+"feedback": null,
+"question": null,
+"entity_id": "37ba8865-5848-4295-abb6-6dad711b5382",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:24.703463+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:26.873759+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 1462,
+"search_words": null,
+"output_tokens": 130,
+"business_unit_id": null
+},
+{
+"id": "21181b68-0608-46ca-93e2-615e242a2017",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "The requirement makes the institution responsible for notifying the regulator within 24 hours of a critical system failure. The policy sets no notification duty or deadline.",
+"read": {
+"twice": true,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1"
+],
+"check": "Check whether a separate incident reporting procedure applies. If it does, verify who is responsible and review timestamped failure and notification records for evidence that the regulator was notified within 24 hours.",
+"parts": [
+{
+"note": "The policy assigns responsibility for recovery, not for notifying the regulator.",
+"quote": "",
+"status": "missing",
+"requirement": "Make the institution responsible for notifying the regulator of critical system failures.",
+"section_ref": null
+},
+{
+"note": "The policy requires recovery planning and testing, not regulator notification.",
+"quote": "",
+"status": "missing",
+"requirement": "Notify the regulator when a critical system fails.",
+"section_ref": null
+},
+{
+"note": "The policy sets no deadline for regulator notification.",
+"quote": "",
+"status": "missing",
+"requirement": "Notify the regulator within 24 hours of a critical system failure.",
+"section_ref": null
+}
+],
+"reason": "Keeping recovery plans for critical systems and testing the wallet platform recovery plan annually do not establish a regulator notification rule.",
+"control": "",
+"outcome": "not_enough_information",
+"sureness": "high",
+"section_ref": null
+},
+"status": "done",
+"sources": [
+{
+"id": "7f43ec6f-1dc6-4e8f-ad1b-dcbbaf645b56",
+"ref": "S1",
+"kind": "clause",
+"page": 3,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 6.1",
+"text_md5": "6439e86f8fbf546c49cb7c8e2be4b962"
+}
+],
+"cost_usd": 0.012704,
+"feedback": null,
+"question": null,
+"entity_id": "a02c5ebb-741f-4b8a-a4c5-a63662134203",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:25.429217+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:36.393088+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 3756,
+"search_words": null,
+"output_tokens": 995,
+"business_unit_id": null
+},
+{
+"id": "05a1bde5-35da-4987-aa6a-74d9cbec22ee",
+"task": "gap_suggest",
+"error": null,
+"model": "gpt-6.2-sol + gpt-6-luna",
+"output": {
+"gap": "The requirement calls for testing at least once a year, but the policy\u2019s once-a-year rule covers only the wallet platform. The policy does not require reporting the result to the board.",
+"read": {
+"twice": true,
+"sections": 9,
+"documents": 2
+},
+"refs": [
+"S1",
+"S9"
+],
+"check": "Confirm which critical systems fall within the requirement. Then check dated annual test results for each in-scope plan and board papers or minutes showing the results were reported.",
+"parts": [
+{
+"note": "The policy requires a plan for each critical system but requires testing only for the wallet platform.",
+"quote": "Technology tests the recovery plan for the wallet platform once a year.",
+"status": "partly",
+"requirement": "Test the recovery plans within scope.",
+"section_ref": "S9"
+},
+{
+"note": "Once a year meets the minimum frequency. The limit on which plans are tested is covered separately.",
+"quote": "Technology tests the recovery plan for the wallet platform once a year.",
+"status": "met",
+"requirement": "Test at least once a year.",
+"section_ref": "S9"
+},
+{
+"note": "No section requires reporting recovery test results to the board.",
+"quote": "",
+"status": "missing",
+"requirement": "Report the test result to the board.",
+"section_ref": null
+}
+],
+"reason": "Keeping a recovery plan is not the same as testing it. The wallet platform rule meets the required frequency but does not cover other critical systems. The records rule does not require board reporting.",
+"control": "The policy requires a recovery plan for each critical system. Technology tests the wallet platform\u2019s plan once a year.",
+"outcome": "partially_compliant",
+"sureness": "high",
+"section_ref": "S9"
+},
+"status": "done",
+"sources": [
+{
+"id": "96714529-ef7a-459c-8ec3-ff2d4bc4a4c5",
+"ref": "S1",
+"kind": "clause",
+"page": 3,
+"title": "Sample Policy Document on Customer Access and System Resilience, clause 5.2",
+"text_md5": "b03df822630383c0c693de63e55c4930"
+},
+{
+"id": "3ebd4d8e-1475-48cd-9f1c-e3ad4ecffb84",
+"ref": "S9",
+"kind": "internal",
+"page": 2,
+"title": "Sample Internal Policy - Access and Recovery, section 3.2, 3 Recovery",
+"text_md5": "7f73404d65c5185dd13131a1db20a185"
+}
+],
+"cost_usd": 0.016436,
+"feedback": null,
+"question": null,
+"entity_id": "356fe1b5-d33a-4b74-bbd7-67d0795fcab1",
+"user_role": "compliance_manager",
+"created_at": "2026-12-27T05:34:15.142881+00:00",
+"entity_type": "gap_assessment_finding",
+"feedback_at": null,
+"finished_at": "2026-12-27T05:34:30.469165+00:00",
+"read_record": {
+"md5": "64f186f7f9d5939adb6fa9ba94a2ab08",
+"pieces": 9,
+"sections": 9
+},
+"input_tokens": 3719,
+"search_words": null,
+"output_tokens": 1295,
+"business_unit_id": null
+}
+],
+"ga": {
+"id": "3a7d601b-e369-4262-bd87-d9ca13d844ba",
+"scope": null,
+"title": "Sample Access vs Customer Access",
+"status": "in_progress",
+"summary": null,
+"due_date": null,
+"metadata": {
+"method": "manual"
+},
+"created_at": "2026-12-23T14:24:05.096786+00:00",
+"started_at": "2026-12-23T14:24:05.096786+00:00",
+"updated_at": "2026-12-23T14:24:05.096786+00:00",
+"approved_at": null,
+"submitted_at": null,
+"business_unit": "Technology",
+"overall_outcome": "not_assessed",
+"business_unit_id": "19cb8e1c-c54e-477b-aa1f-6100a16b2c80",
+"assessment_period_end": null,
+"regulatory_document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"assessment_period_start": null,
+"regulatory_document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c"
+},
+"doc": {
+"id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"title": "Sample Policy Document on Customer Access and System Resilience",
+"status": "active",
+"metadata": {
+"page_count": 3,
+"marks_suggested": false,
+"extraction_model": null,
+"extraction_method": "secure_ui_upload_source_lines",
+"extraction_reader": "browser",
+"ingest_request_id": "secure-upload-87a1cd68-ae1c-435e-bd98-1eff97e4504e",
+"appendices_left_out": false,
+"source_traceability": true,
+"processed_page_count": 3
+},
+"file_name": "1 Sample policy document.pdf",
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"source_org": "Claude",
+"source_url": null,
+"updated_at": "2026-12-23T14:21:11.582781+00:00",
+"ingested_at": "2026-12-23T14:21:11.582781+00:00",
+"reviewed_at": null,
+"source_type": "policy_document",
+"jurisdiction": "Malaysia",
+"document_code": null,
+"document_type": "policy_document",
+"version_label": "Current version",
+"effective_date": "2027-07-01",
+"ingestion_status": "review_required",
+"publication_date": null,
+"applicability_status": "pending_review",
+"effective_date_status": "detected",
+"effective_date_entered": null,
+"supersedes_document_id": null,
+"effective_date_confirmed_at": null
+},
+"int": {
+"id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"title": "Sample Internal Policy - Access and Recovery",
+"status": "active",
+"metadata": {
+"request_id": "secure-upload-260c9e1a-8495-4670-b983-e8fe1a8ae929",
+"extraction_reader": "browser"
+},
+"file_name": "4 Sample internal policy.pdf",
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_date": null,
+"approval_date": null,
+"document_code": null,
+"document_type": "policy",
+"version_label": null,
+"effective_date": null,
+"ingestion_status": "complete",
+"owner_business_unit": "Technology",
+"owner_business_unit_id": "19cb8e1c-c54e-477b-aa1f-6100a16b2c80"
+},
+"secs": [
+{
+"id": "f086b10a-81b5-41d6-8d2e-20e76200c95a",
+"content": "This policy explains how staff use systems at Sample Payments Berhad.",
+"metadata": {
+"order": 1
+},
+"page_end": 1,
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"page_start": 1,
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_status": "review_required",
+"section_title": "1 Purpose",
+"section_number": "1.1",
+"parent_section_id": null,
+"internal_document_id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"extraction_confidence": null
+},
+{
+"id": "2551b669-17de-4205-b2cf-f3471c396a53",
+"content": "The Head of Technology owns this policy and reviews it every January.",
+"metadata": {
+"order": 2
+},
+"page_end": 1,
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"page_start": 1,
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_status": "review_required",
+"section_title": "1 Purpose",
+"section_number": "1.2",
+"parent_section_id": null,
+"internal_document_id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"extraction_confidence": null
+},
+{
+"id": "023fa738-e660-4d06-94f1-5322327096a8",
+"content": "The line manager must approve every user account in the ticketing tool before access is given to any system that holds customer data.",
+"metadata": {
+"order": 3
+},
+"page_end": 1,
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"page_start": 1,
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_status": "review_required",
+"section_title": "2 User accounts",
+"section_number": "2.1",
+"parent_section_id": null,
+"internal_document_id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"extraction_confidence": null
+},
+{
+"id": "0677b568-3126-435c-9132-64cdb2364ca8",
+"content": "Human Resources informs Technology of a person who leaves. Technology removes the access within five working days.",
+"metadata": {
+"order": 4
+},
+"page_end": 1,
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"page_start": 1,
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_status": "review_required",
+"section_title": "2 User accounts",
+"section_number": "2.2",
+"parent_section_id": null,
+"internal_document_id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"extraction_confidence": null
+},
+{
+"id": "770f2352-6cdc-40c5-b8ef-225eb2e6b183",
+"content": "Passwords have at least twelve characters.",
+"metadata": {
+"order": 5
+},
+"page_end": 1,
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"page_start": 1,
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_status": "review_required",
+"section_title": "2 User accounts",
+"section_number": "2.3",
+"parent_section_id": null,
+"internal_document_id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"extraction_confidence": null
+},
+{
+"id": "d6180ed0-d7d3-4a8e-9650-23cd9ba839e6",
+"content": "Technology keeps a recovery plan for each critical system. The plan names the person responsible for recovery and the steps to restore the service.",
+"metadata": {
+"order": 6
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_status": "review_required",
+"section_title": "3 Recovery",
+"section_number": "3.1",
+"parent_section_id": null,
+"internal_document_id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"extraction_confidence": null
+},
+{
+"id": "3ebd4d8e-1475-48cd-9f1c-e3ad4ecffb84",
+"content": "Technology tests the recovery plan for the wallet platform once a year.",
+"metadata": {
+"order": 7
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_status": "review_required",
+"section_title": "3 Recovery",
+"section_number": "3.2",
+"parent_section_id": null,
+"internal_document_id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"extraction_confidence": null
+},
+{
+"id": "b8f18a51-e0d0-49b7-967d-28df2a02bf7f",
+"content": "Records are kept for seven years in the document store.",
+"metadata": {
+"order": 8
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:24:04.693167+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:24:04.693167+00:00",
+"review_status": "review_required",
+"section_title": "4 Records",
+"section_number": "4.1",
+"parent_section_id": null,
+"internal_document_id": "e4e9255d-5fbd-44d2-a786-7c34e1ac271a",
+"extraction_confidence": null
+}
+],
+"clauses": [
+{
+"id": "be993233-6c0d-4ab2-a6f2-45b82e7c7aad",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "4.4",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "4 Access to systems",
+"classification": "G",
+"parent_clause_id": null,
+"requirement_text": "An institution should use an automated tool to compare access rights with the current staff list.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "d76c4684-7db9-4b71-925f-75eb4844db0c",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 3,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 3,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "5.4",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "5 System resilience",
+"classification": "G",
+"parent_clause_id": null,
+"requirement_text": "An institution may combine the yearly test with other business continuity exercises.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "0c87a20e-3d4b-4200-884d-6af145d23e6b",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 3,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 3,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "5.1",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "5 System resilience",
+"classification": "S",
+"parent_clause_id": null,
+"requirement_text": "An institution must maintain a recovery plan for each critical system. The plan must include:\n(a) the maximum time the system may be unavailable;\n(b) the person responsible for recovery; and\n(c) the steps to restore the service.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "10f39f5f-04af-4c23-a6e7-be789719848f",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "4.3",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "4 Access to systems",
+"classification": "S",
+"parent_clause_id": null,
+"requirement_text": "An institution must remove the access of a person who leaves within one working day.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "3f7be49b-be1e-469b-8df6-75b5d789576b",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "4.2",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "4 Access to systems",
+"classification": "S",
+"parent_clause_id": null,
+"requirement_text": "An institution must review the access rights of all users at least once every six months and must keep a record of the review.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "7f43ec6f-1dc6-4e8f-ad1b-dcbbaf645b56",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 3,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 3,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "6.1",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "6 Reporting",
+"classification": "S",
+"parent_clause_id": null,
+"requirement_text": "An institution must inform the regulator of a critical system failure within 24 hours.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "96714529-ef7a-459c-8ec3-ff2d4bc4a4c5",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 3,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 3,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "5.2",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "5 System resilience",
+"classification": "S",
+"parent_clause_id": null,
+"requirement_text": "An institution must test the recovery plan at least once a year and must report the result to the board.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "e25ad4df-7022-4cf2-a9df-93f78fbc91f5",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "4.1",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "4 Access to systems",
+"classification": "S",
+"parent_clause_id": null,
+"requirement_text": "An institution must approve every user account before access is given to a system that holds customer data.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "ee27de7f-d427-4e32-98a2-c78ce75e1c5d",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 3,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 3,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "5.3",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "5 System resilience",
+"classification": "S",
+"parent_clause_id": null,
+"requirement_text": "An institution must complete an independent review of its recovery arrangements every three years.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "162ca078-4901-47ee-932a-dab0f0bf02fc",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "3.1",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "3 Effective date",
+"classification": "unclassified",
+"parent_clause_id": null,
+"requirement_text": "This policy document comes into effect on 1 July 2027, with the exception of paragraph 5.3 which comes into effect on 1 January 2028.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "78d18b68-4e51-420d-aea3-612cfef19095",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "1.1",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "1 Introduction",
+"classification": "unclassified",
+"parent_clause_id": null,
+"requirement_text": "This policy document sets out requirements for managing access to customer systems and keeping critical services available.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+},
+{
+"id": "e2765717-6a02-4835-b1bd-db8d1afb28b1",
+"metadata": {
+"source_quote": null,
+"extraction_notes": null
+},
+"page_end": 2,
+"created_at": "2026-12-23T14:21:11.582781+00:00",
+"page_start": 2,
+"updated_at": "2026-12-23T14:22:43.698674+00:00",
+"document_id": "b412e5b4-0849-45d3-83ae-88deb0a3a4c8",
+"reviewed_at": "2026-12-23T14:22:43.698674+00:00",
+"clause_title": null,
+"clause_number": "2.1",
+"guidance_text": null,
+"review_status": "confirmed",
+"section_title": "2 Applicability",
+"classification": "unclassified",
+"parent_clause_id": null,
+"requirement_text": "This policy document applies to all institutions that issue electronic money.",
+"document_version_id": "ac3483ea-8558-4c7e-a048-4430aa31c68c",
+"applicability_status": "applicable",
+"extraction_confidence": null,
+"applicability_rationale": null
+}
+]
+}
+}
+]
