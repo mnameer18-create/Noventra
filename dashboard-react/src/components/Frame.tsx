@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import {Icon} from './Shared';
 
 export interface FrameProps {
@@ -9,6 +9,9 @@ export interface FrameProps {
  clientName?:string;
  onNavigate:(page:string)=>void;
  onSignOut:()=>void;
+ /** The module switch (Compliance, Operational Risk) and the pages of the module that is open. */
+ switcher?:ReactNode;
+ dock?:readonly {page:string;label:string;icon:string}[];
 }
 const destinations=[
  {page:'home',label:'Dashboard',icon:'home'},
@@ -43,14 +46,14 @@ function ThemeButton(){
 export function AppBar({props}:{props:FrameProps}){
  const brand=(window as unknown as {NoventraBrand?:Brand}).NoventraBrand,[mark]=useState(()=>brand?.icon('soft')||''),[name]=useState(()=>brand?.word('currentColor',true)||'');
  const initials=props.roleLabel.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'N';
- return <header className="nv-appbar"><div className="nv-brand">{brand?<><span className="nv-mark nv-mark--logo" aria-hidden="true" dangerouslySetInnerHTML={{__html:mark}}/><span className="nv-brand-name"><span dangerouslySetInnerHTML={{__html:name}}/>{props.clientName&&<span className="nv-client">{props.clientName}</span>}</span></>:<><span className="nv-mark" aria-hidden="true">N</span><span>Noventra{props.clientName&&<span className="nv-client"> · {props.clientName}</span>}</span></>}</div><div className="nv-row"><span className="nv-pill nv-pill--plain">{props.roleLabel}</span><span className="nv-avatar" aria-label={props.roleLabel}>{initials}</span><ThemeButton/><button type="button" onClick={props.onSignOut} className="nv-btn nv-btn--ghost">Sign out</button></div></header>
+ return <header className="nv-appbar"><div className="nv-brand">{brand?<><span className="nv-mark nv-mark--logo" aria-hidden="true" dangerouslySetInnerHTML={{__html:mark}}/><span className="nv-brand-name"><span dangerouslySetInnerHTML={{__html:name}}/>{props.clientName&&<span className="nv-client">{props.clientName}</span>}</span></>:<><span className="nv-mark" aria-hidden="true">N</span><span>Noventra{props.clientName&&<span className="nv-client"> · {props.clientName}</span>}</span></>}</div>{props.switcher}<div className="nv-row"><span className="nv-pill nv-pill--plain">{props.roleLabel}</span><span className="nv-avatar" aria-label={props.roleLabel}>{initials}</span><ThemeButton/><button type="button" onClick={props.onSignOut} className="nv-btn nv-btn--ghost">Sign out</button></div></header>
 }
 export function Dock({props}:{props:FrameProps}){
  const [showMore,setShowMore]=useState(false);
  useEffect(()=>{if(!showMore)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setShowMore(false)};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[showMore]);
- const main=destinations.filter(x=>allowed(props,x.page)).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string}));
+ const main=(props.dock||destinations.filter(x=>allowed(props,x.page))).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string}));
  // People with few pages (such as the administrator) get them directly in the dock.
- const spare=extras.filter(x=>allowed(props,x.page));const direct=main.length+spare.length<=5;
+ const spare=props.dock?[]:extras.filter(x=>allowed(props,x.page));const direct=!!props.dock||main.length+spare.length<=5;
  const permitted=direct?[...main,...spare.map(x=>({...x,icon:ICONS[x.page]||'info'}))]:main;
  // CET and Reports are in the dock on wide screens and in this menu on phones.
  const other=[...permitted.slice(4).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string,narrow:true})),...(direct?[]:spare.map(x=>({...x,icon:ICONS[x.page]||'info',narrow:false})))];
