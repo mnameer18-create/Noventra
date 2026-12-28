@@ -11,6 +11,7 @@ export function Icon({name,size=20}:{name:string;size?:number}){
  cet:<><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></>,
  reports:<><path d="M5 20V4h14v16"/><path d="M8 16v-5m4 5V8m4 8v-3"/></>,
  more:<><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
+ plus:<path d="M12 5v14M5 12h14"/>,
  bolt:<path d="M13 2 4.5 14H11l-1 8 8.5-12H12z"/>,
  bell:<><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></>,
  search:<><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></>,
