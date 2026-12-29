@@ -16,7 +16,7 @@ declare r record; k public.orm_kris%rowtype; e uuid; i int; p date; v numeric; c
 begin
 if exists (select 1 from who where id is null) then raise exception 'A demo account is missing: %',(select string_agg(w.k,',') from who w where id is null); end if;
 if not public.permission_enabled('page:orm') then raise exception 'Switch Operational Risk on first'; end if;
-update public.user_roles z set display_name=w.n from who w where w.id=z.user_id and w.n is not null;
+update public.user_roles z set display_name=coalesce(z.display_name,w.n) from who w where w.id=z.user_id and w.n is not null;
 -- RCSA. Status shows how far each one is.
 for r in select * from (values
  (1,'OPS','E-wallet payments','Customer accounts are taken over by fraudsters','Customers are tricked into giving their codes','Money lost, complaints and loss of trust',5,4,4,4,2,4,3,4,'draft','Add a 12-hour hold after a device change',45,0),

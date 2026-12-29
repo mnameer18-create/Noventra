@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import fs, { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const shell=readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -52,4 +52,12 @@ test('design system supplies focus, mobile navigation and reduced motion',()=>{
   assert.match(style,/focus-visible/);
   assert.match(style,/prefers-reduced-motion/);
   assert.match(style,/max-width:640px/);
+});
+test('every database call made by the screens is on the allowed list',()=>{
+  const allowed=new Set(apiScript.match(/'[a-z0-9_]+_v\d+'/g).map(x=>x.slice(1,-1)));
+  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
+  const root=new URL('../dashboard-react/src',import.meta.url).pathname;
+  const used=walk(root).filter(f=>/\.tsx?$/.test(f)).flatMap(f=>[...fs.readFileSync(f,'utf8').matchAll(/['"`]([a-z][a-z0-9_]+_v\d+)['"`]/g)].map(m=>m[1]));
+  assert.ok(used.length>40);
+  assert.deepEqual([...new Set(used)].filter(n=>!allowed.has(n)),[]);
 });
