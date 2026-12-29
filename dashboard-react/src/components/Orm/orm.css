@@ -56,3 +56,4 @@
 @media(max-width:640px){.orm-tabs span{padding-left:4px;padding-right:4px;font-size:13px}.orm-bring .nv-pill{display:none}}
 @media(min-width:641px) and (max-width:800px){.nv-dock button{padding-left:6px;padding-right:6px}}
 .orm-pack{padding-top:var(--space-10)}
+@media(max-width:640px){.nv-segmented.orm-tabs{display:grid;grid-template-columns:1fr 1fr}.orm-tabs label{min-width:0}.nv-wf-detail{min-width:0}.orm-area .nv-row{flex-wrap:wrap}}
