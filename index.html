@@ -307,7 +307,7 @@ if(e.target.id==='cetReviewForm'){e.preventDefault();const d=new FormData(e.targ
 if(e.target.id==='cetCompleteForm'){e.preventDefault();const d=new FormData(e.target),comment=String(d.get('comment')||'').trim();state.sheet.form={comment};state.sheet.error='';if(!comment){state.sheet.error='Completion summary is required.';renderSheet();return}state.sheet.busy=true;renderSheet();try{await runSheetRpc('complete_cet_assessment_live_v1',{p_assessment_id:String(d.get('assessment_id')),p_comment:comment},'CET assessment completed and audited');state.sheet=null;render()}catch(err){state.sheet.busy=false;state.sheet.error=String(err?.message||err);renderSheet()}return}
 
 }catch(err){toast(friendlyError(err))}})
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-role-save]');if(!b)return;const row=b.closest('tr'),role=row.querySelector('[data-role-select]').value,bu=row.querySelector('[data-bu-select]').value;b.disabled=true;try{const {error}=await api.rpc('admin_set_user_role_v1',{p_user_id:b.dataset.roleSave,p_role:role,p_business_unit_code:bu||null});if(error)throw error;await loadAdminUsers();toast('Role updated and recorded in the audit trail');render()}catch(err){toast(err.message);b.disabled=false}}); document.getElementById('signout').onclick=async()=>{
+document.getElementById('signout').onclick=async()=>{
  const {error}=await sb.auth.signOut();if(error){toast(friendlyError(error));return}
  window.NoventraDashboard?.unmount?.();
  window.NoventraDashboard?.unmountFrame?.();
