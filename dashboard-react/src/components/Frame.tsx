@@ -1,5 +1,6 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import {Icon} from './Shared';
+import {ORM_PAGES,isOrmPage} from './Orm/pages';
 
 export interface FrameProps {
  activePage:string;
@@ -30,6 +31,15 @@ const extras=[
  {page:'setup',label:'Setup'}
 ];
 const ICONS:Record<string,string>={setup:'settings',audit:'search',reminders:'bell',builder:'filter',ai:'spark'};
+/** Pages that belong to one module only. The others (Issues, Reminders, Audit log, Setup) are shared. */
+const COMPLIANCE=['home','regulatory','gap','remediation','cet','reports','ai','builder'];
+const store={get:()=>{try{return sessionStorage.getItem('nv-module')||''}catch{return ''}},set:(m:string)=>{try{sessionStorage.setItem('nv-module',m)}catch{/* private window */}}};
+let lastModule=store.get();
+const remember=(m:string)=>{if(m!==lastModule){lastModule=m;store.set(m)}};
+/** Which module is open: the page decides, and a shared page stays in the module the person came from. */
+function moduleOf(p:FrameProps):'orm'|'compliance'{const orm=allowed(p,'orm'),comp=COMPLIANCE.some(x=>allowed(p,x));if(!orm)return 'compliance';if(!comp)return 'orm';if(isOrmPage(p.activePage))remember('orm');else if(COMPLIANCE.includes(p.activePage))remember('compliance');return lastModule==='orm'?'orm':'compliance'}
+function ModuleSwitch({props}:{props:FrameProps}){if(!allowed(props,'orm')||!COMPLIANCE.some(x=>allowed(props,x)))return null;const now=moduleOf(props);
+ return <div className="nv-segmented orm-switch" role="radiogroup" aria-label="Module">{([['compliance','Compliance'],['orm','Operational Risk']] as const).map(([k,l])=><label key={k}><input type="radio" name="nv-module" checked={now===k} onChange={()=>{remember(k);props.onNavigate(k==='orm'?'orm':[...destinations.map(d=>d.page as string)].find(p=>p!=='issues'&&allowed(props,p))||'issues')}}/><span>{l}</span></label>)}</div>}
 function allowed(props:FrameProps,page:string){
  const list=props.pages||[];const keys=list.map(p=>typeof p==='string'?p:typeof p==='object'&&p!==null?String((p as {key?:string;page?:string;page_key?:string}).key||(p as {page?:string}).page||(p as {page_key?:string}).page_key||''):'').filter(Boolean);
  return props.permissions.includes('page:'+page)&&(!keys.length||keys.includes(page));
@@ -46,14 +56,14 @@ function ThemeButton(){
 export function AppBar({props}:{props:FrameProps}){
  const brand=(window as unknown as {NoventraBrand?:Brand}).NoventraBrand,[mark]=useState(()=>brand?.icon('soft')||''),[name]=useState(()=>brand?.word('currentColor',true)||'');
  const initials=props.roleLabel.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'N';
- return <header className="nv-appbar"><div className="nv-brand">{brand?<><span className="nv-mark nv-mark--logo" aria-hidden="true" dangerouslySetInnerHTML={{__html:mark}}/><span className="nv-brand-name"><span dangerouslySetInnerHTML={{__html:name}}/>{props.clientName&&<span className="nv-client">{props.clientName}</span>}</span></>:<><span className="nv-mark" aria-hidden="true">N</span><span>Noventra{props.clientName&&<span className="nv-client"> · {props.clientName}</span>}</span></>}</div>{props.switcher}<div className="nv-row"><span className="nv-pill nv-pill--plain">{props.roleLabel}</span><span className="nv-avatar" aria-label={props.roleLabel}>{initials}</span><ThemeButton/><button type="button" onClick={props.onSignOut} className="nv-btn nv-btn--ghost">Sign out</button></div></header>
+ return <header className="nv-appbar"><div className="nv-brand">{brand?<><span className="nv-mark nv-mark--logo" aria-hidden="true" dangerouslySetInnerHTML={{__html:mark}}/><span className="nv-brand-name"><span dangerouslySetInnerHTML={{__html:name}}/>{props.clientName&&<span className="nv-client">{props.clientName}</span>}</span></>:<><span className="nv-mark" aria-hidden="true">N</span><span>Noventra{props.clientName&&<span className="nv-client"> · {props.clientName}</span>}</span></>}</div>{props.switcher||<ModuleSwitch props={props}/>}<div className="nv-row"><span className="nv-pill nv-pill--plain">{props.roleLabel}</span><span className="nv-avatar" aria-label={props.roleLabel}>{initials}</span><ThemeButton/><button type="button" onClick={props.onSignOut} className="nv-btn nv-btn--ghost">Sign out</button></div></header>
 }
 export function Dock({props}:{props:FrameProps}){
  const [showMore,setShowMore]=useState(false);
  useEffect(()=>{if(!showMore)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setShowMore(false)};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[showMore]);
- const main=(props.dock||destinations.filter(x=>allowed(props,x.page))).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string}));
+ const orm=!props.dock&&moduleOf(props)==='orm',main=(props.dock||(orm?ORM_PAGES.filter(x=>x.page!=='issues'||allowed(props,'issues')):null)||destinations.filter(x=>allowed(props,x.page))).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string}));
  // People with few pages (such as the administrator) get them directly in the dock.
- const spare=props.dock?[]:extras.filter(x=>allowed(props,x.page));const direct=!!props.dock||main.length+spare.length<=5;
+ const spare=props.dock?[]:extras.filter(x=>allowed(props,x.page)&&!(orm&&COMPLIANCE.includes(x.page)));const direct=!!props.dock||main.length+spare.length<=5;
  const permitted=direct?[...main,...spare.map(x=>({...x,icon:ICONS[x.page]||'info'}))]:main;
  // CET and Reports are in the dock on wide screens and in this menu on phones.
  const other=[...permitted.slice(4).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string,narrow:true})),...(direct?[]:spare.map(x=>({...x,icon:ICONS[x.page]||'info',narrow:false})))];

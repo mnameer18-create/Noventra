@@ -1,34 +1,39 @@
 import {today,type TrailEntry} from '../Workflow/lib';
-import {addDays,rulesFor,next15,type Kind,type Cls} from './deadlines';
+import type {FileRef} from '../Workflow/lib';
+import {addDays,rulesFor,next15,setHolidays,type Kind,type Cls,type Rule as Rule0} from './deadlines';
 /** Made-up records for the Operational Risk screens. Nothing here is stored or sent. */
-export type Role='bu'|'hod'|'risk'|'compliance'|'mgmt'|'re'|'so';
+export type Role='bu'|'hod'|'risk'|'compliance'|'mgmt'|'re'|'so'|'view';
+/** The database call that does the same as the change on made-up records. */
+export type Call=[string,Record<string,unknown>];
 export const ROLES:{value:Role;label:string;who:string}[]=[{value:'bu',label:'BU owner',who:'Nurul Aisyah'},{value:'hod',label:'HOD',who:'Farid Ismail'},{value:'risk',label:'Risk Officer',who:'Tan Wei Ling'},{value:'compliance',label:'Compliance Manager',who:'Priya Nair'},{value:'mgmt',label:'Management approver',who:'Azlan Rahman'},{value:'re',label:'BNM report approver',who:'Lim Kah Hoe'},{value:'so',label:'BNM report submitter',who:'Siti Mariam'}];
 export const roleName=(r:string)=>ROLES.find(x=>x.value===r)?.label||r;
-export const UNITS=['Cards & Payments','Group Operations','IT Operations','Information Security','Retail Banking'];
-export const MY_UNIT='Cards & Payments';
+export let UNITS=['Cards & Payments','Group Operations','IT Operations','Information Security','Retail Banking'];
+export let MY_UNIT='Cards & Payments';
+/** True in the real app: the database decides what each person sees and may do. */
+export let LIVE=false;
 export type Level='low'|'medium'|'high';
 export type EStatus='recording'|'hod'|'verify'|'re'|'so'|'submitted'|'closed';
 export type Notice={key:string;label:string;detail:string;hours?:number;done?:string|null};
-export type LossEvent={id:string;ref:string;title:string;what:string;bu:string;kind:Kind;cls:Cls;impact:Level;status:EStatus;reporter:string;ongoing?:boolean;occurred:string;detected:string;detectedAt?:string;confirmed?:string|null;tabled?:string|null;pl?:string|null;prov?:string|null;gross:number;potential:number;insurance:number;other:number;cause?:string;causeType?:string;action?:string;newMo?:boolean;customer?:boolean;recorded?:boolean;issue?:string;notices:Notice[];receipt?:string;submittedOn?:string;trail:TrailEntry[]};
-export type KStatus='new'|'enter'|'hod'|'verify'|'done';
-export type Kri={id:string;no:string;name:string;why:string;type:'bnm'|'own';limitBy:'bnm'|'value'|'company';limitText?:string;cycle:'monthly'|'quarterly'|'half_yearly';bu:string;unit:string;amber:number|null;red:number|null;hist:number[];value:number|null;counted?:string;comment?:string;status:KStatus;issue?:string;/** Lower is worse, for example staff trained. */low?:boolean;/** A new indicator waits here: the unit's proposal goes to Risk, Risk's goes to the unit's HOD. */waits?:'risk'|'hod';source?:string;proposal?:{amber:string;red:string;reason:string};trail:TrailEntry[]};
-export type Report={id:string;title:string;what:string;period:string;due:string;cycle:Kri['cycle'];status:'collecting'|'re'|'so'|'submitted';receipt?:string;submittedOn?:string;trail:TrailEntry[]};
-export type Ctl={name:string;owner:string;test:'passed'|'failed'|'not_tested';by:'Compliance'|'Risk';on?:string};
+export type LossEvent={id:string;ref:string;title:string;what:string;bu:string;kind:Kind;cls:Cls;impact:Level;status:EStatus;reporter:string;ongoing?:boolean;occurred:string;detected:string;detectedAt?:string;confirmed?:string|null;tabled?:string|null;pl?:string|null;prov?:string|null;gross:number;potential:number;insurance:number;other:number;cause?:string;causeType?:string;action?:string;newMo?:boolean;customer?:boolean;recorded?:boolean;issue?:string;notices:Notice[];receipt?:string;submittedOn?:string;trail:TrailEntry[];rules?:Rule0[];mine?:boolean;file?:FileRef};
+export type KStatus='setup'|'new'|'enter'|'hod'|'verify'|'done';
+export type Kri={id:string;no:string;name:string;why:string;type:'bnm'|'own';limitBy:'bnm'|'value'|'company';limitText?:string;cycle:'monthly'|'quarterly'|'half_yearly'|'yearly';bu:string;unit:string;amber:number|null;red:number|null;hist:number[];value:number|null;counted?:string;comment?:string;status:KStatus;issue?:string;/** Lower is worse, for example staff trained. */low?:boolean;/** A new indicator waits here: the unit's proposal goes to Risk, Risk's goes to the unit's HOD. */waits?:'risk'|'hod';source?:string;proposal?:{amber:string;red:string;reason:string}|null;trail:TrailEntry[];col?:'green'|'amber'|'red'|null;labels?:string[];before?:string[];dueOn?:string;risk?:string|null;file?:FileRef;changes?:TrailEntry[]};
+export type Report={id:string;title:string;what:string;period:string;due:string;cycle:Kri['cycle'];status:'collecting'|'re'|'so'|'submitted';receipt?:string;submittedOn?:string;trail:TrailEntry[];ready?:boolean;ends?:string;figures?:Kri[];file?:FileRef};
+export type Ctl={name:string;owner:string;test:'passed'|'failed'|'not_tested';by:'Compliance'|'Risk';on?:string;id?:string;linked?:boolean};
 export type RStatus='draft'|'hod'|'risk'|'mgmt'|'published';
-export type Risk={id:string;ref:string;bu:string;process:string;title:string;cause:string;effect:string;il:number;ii:number;rl:number;ri:number;tl:number;ti:number;prev?:[number,number];controls:Ctl[];treat?:string;due?:string;status:RStatus;links:string[];good:number;trail:TrailEntry[]};
+export type Risk={id:string;ref:string;bu:string;process:string;title:string;cause:string;effect:string;il:number;ii:number;rl:number;ri:number;tl:number;ti:number;prev?:[number,number];controls:Ctl[];treat?:string;due?:string;status:RStatus;links:string[];good:number;trail:TrailEntry[];period?:string;project?:string|null};
 export const STAGES=[{key:'assess',label:'Assess the risks',role:'bu',phase:0},{key:'endorse',label:'Sponsor unit head endorses',role:'hod',phase:0},{key:'challenge',label:'Risk challenges',role:'risk',phase:0},{key:'compliance',label:'Compliance reviews',role:'compliance',phase:0},{key:'approve',label:'Management approves',role:'mgmt',phase:0},{key:'build',label:'Build the controls',role:'bu',phase:1},{key:'prelive',label:'Risk checks before go-live',role:'risk',phase:1},{key:'golive',label:'Go-live decision',role:'mgmt',phase:1},{key:'handover',label:'Hand over to RCSA',role:'risk',phase:2},{key:'review',label:'Six-month review',role:'bu',phase:2},{key:'signoff',label:'Sign off',role:'mgmt',phase:2}] as const;
 export const CATS=['Fraud','Legal','Operational','Technology','Information security','Financial','Related party','Customer','Project','Reputational','Compliance'];
 /** Business Risk Assessment master prompt v2 (26 Dec 2026), sections 3, 4 and 7, applied to projects. */
 export const DIMS=[{key:'fin',label:'Money'},{key:'svc',label:'Service'},{key:'cus',label:'Customers'},{key:'reg',label:'Regulator'},{key:'rep',label:'Reputation'},{key:'saf',label:'Safety'}] as const;
 export type Dim=typeof DIMS[number]['key'];
 /** Highest score the company accepts for each area. Set per client; these are sample values. */
-export const LIMITS:Record<string,number>={Fraud:8,Legal:8,Operational:12,Technology:8,'Information security':8,Financial:12,'Related party':4,Customer:8,Project:12,Reputational:8,Compliance:8};
+export let LIMITS:Record<string,number>={Fraud:8,Legal:8,Operational:12,Technology:8,'Information security':8,Financial:12,'Related party':4,Customer:8,Project:12,Reputational:8,Compliance:8};
 export const HOW=[{value:'reduce',label:'Reduce'},{value:'avoid',label:'Avoid'},{value:'share',label:'Share'},{value:'accept',label:'Accept'}] as const;
 export type Eff='effective'|'partial'|'ineffective'|'untested';
 export const EFF:Record<Eff,string>={effective:'Effective',partial:'Partly effective',ineffective:'Not effective',untested:'Not tested'};
 export type PRisk={event:string;cause:string;effect:string;owner:string;l:number;im:Partial<Record<Dim,number>>;res?:[number,number];tgt:[number,number];reason:string;sure:Level;/** Rated elsewhere without impact by kind. */plain?:boolean;loss?:number;treat?:{how:typeof HOW[number]['value'];action:string;due:string}};
-export type PControl={name:string;cat:string;status:'planned'|'built'|'checked';design:Eff;works:Eff;tested?:string};
-export type Project={id:string;ref:string;title:string;about:string;bu:string;manager:string;golive:string;live?:string;stage:number;cats:Record<string,PRisk|null>;na:Record<string,string>;controls:PControl[];trail:TrailEntry[]};
+export type PControl={name:string;cat:string;status:'planned'|'built'|'checked';design:Eff;works:Eff;tested?:string;file?:FileRef};
+export type Project={id:string;ref:string;title:string;about:string;bu:string;manager:string;golive:string;live?:string;stage:number;cats:Record<string,PRisk|null>;na:Record<string,string>;controls:PControl[];trail:TrailEntry[];exception?:string|null};
 export const stageAt=(k:string)=>STAGES.findIndex(x=>x.key===k);
 export const inherent=(r:PRisk):[number,number]=>[r.l,Math.max(1,...Object.values(r.im))];
 /** Today's rating stays at the rating before controls until a tested control supports a lower one. */
@@ -39,7 +44,8 @@ export const proven=(c:PControl)=>c.status!=='planned'&&['effective','partial'].
 export const needsCompliance=(p:Project)=>!!p.cats.Compliance||!!p.cats.Legal;
 /** Business Risk Assessment: prompt v2, sections 1 to 8. Risks owned by RCSA or a project are linked, never copied, so nothing is counted twice. */
 export const BCATS=['Strategic','Credit','Liquidity','Profitability','Operational','Technology','Cyber security','Fraud','AML/CFT and sanctions','Legal','Regulatory','Conduct','Customer','Third party','Concentration','Geopolitical','ESG and climate','People','Reputation','Resilience','Emerging'];
-export const BLIMIT=(c:string)=>['AML/CFT and sanctions'].includes(c)?4:['Strategic','Profitability','Operational','Concentration','Geopolitical','ESG and climate','People','Emerging'].includes(c)?12:8;
+let BLIMITS:Record<string,number>|null=null;
+export const BLIMIT=(c:string)=>BLIMITS?BLIMITS[c]:['AML/CFT and sanctions'].includes(c)?4:['Strategic','Profitability','Operational','Concentration','Geopolitical','ESG and climate','People','Emerging'].includes(c)?12:8;
 export type BRisk={id:string;cat:string;state:'suggested'|'accepted'|'rejected';ai?:string;why?:string;risk?:PRisk;hint?:{event:string;cause:string;effect:string};link?:{page:'rcsa'|'projects';id:string;area?:string};control?:{name:string;design:Eff;works:Eff;tested?:string}};
 export type Rule={name:string;by:string;kind:'Law'|'Binding policy'|'Guidance'|'Voluntary standard';applies:boolean|null;why?:string;ai?:boolean};
 export type BStatus='draft'|'hod'|'risk'|'compliance'|'mgmt'|'published';
@@ -53,7 +59,7 @@ export function bRisk(d:Db,b:BRisk):{risk:PRisk;limit:number;from?:string;test:s
  if(b.link){const p=d.projects.find(x=>x.id===b.link!.id),r=p?.cats[b.link.area||''];if(!p||!r)return null;return {limit:LIMITS[b.link.area!],from:p.ref+' '+b.link.area,test:'Controls tested in the project',risk:r}}
  return b.risk?{risk:b.risk,limit:BLIMIT(b.cat),test:b.control?EFF[b.control.works]:'No control yet'}:null}
 export type Issue={id:string;ref:string;title:string;bu:string;severity:'high'|'medium'|'low';from:'KRI breach'|'Loss event'|'CET fail';link:{page:string;id:string;ref:string};verifier:'risk'|'compliance';status:'open'|'hod'|'verify'|'closed';due:string;cause?:string;action?:string;file?:string;trail:TrailEntry[]};
-export type Db={events:LossEvent[];kris:Kri[];reports:Report[];risks:Risk[];projects:Project[];bras:Bra[];issues:Issue[];seq:number};
+export type Db={events:LossEvent[];kris:Kri[];reports:Report[];risks:Risk[];projects:Project[];bras:Bra[];issues:Issue[];seq:number;quarter?:{label:string;to_open:number};cets?:{id:string;title:string;bu:string}[]};
 
 const t=(step:string,decision:string,by:string,ago:number,comment?:string):TrailEntry=>({step,decision,by,at:new Date(Date.now()-ago*864e5).toISOString(),comment});
 const D=(n:number)=>today(n),who=(r:Role)=>ROLES.find(x=>x.value===r)!.who;
@@ -61,7 +67,7 @@ export const RM=(n:number)=>'RM '+n.toLocaleString('en-MY',{maximumFractionDigit
 export const lossOf=(e:Pick<LossEvent,'gross'|'potential'|'cls'>)=>e.cls==='actual'?e.gross:e.potential;
 export const netOf=(e:LossEvent)=>Math.max(0,e.gross-e.insurance-e.other);
 export const verifierOf=(e:Pick<LossEvent,'kind'>):'risk'|'compliance'=>e.kind==='breach'||e.kind==='shariah'?'compliance':'risk';
-export const rulesOf=(e:LossEvent)=>rulesFor({kind:e.kind,cls:e.cls,detected:e.detected,confirmed:e.confirmed,tabled:e.tabled,loss:lossOf(e),impact:e.impact,newMo:e.newMo});
+export const rulesOf=(e:LossEvent)=>e.rules||rulesFor({kind:e.kind,cls:e.cls,detected:e.detected,confirmed:e.confirmed,tabled:e.tabled,loss:lossOf(e),impact:e.impact,newMo:e.newMo});
 export const dueOf=(e:LossEvent)=>rulesOf(e).find(r=>r.date)?.date||null;
 export const isReportable=(e:LossEvent)=>rulesOf(e).length>0;
 export const eventDone=(e:LossEvent)=>e.status==='submitted'||e.status==='closed';
@@ -71,13 +77,13 @@ export function noticesFor(kind:Kind,customer?:boolean):Notice[]{const n:Notice[
  if(kind==='breach'||customer)n.push({key:'mcipd',label:'Customer information breach notice',detail:'If it causes or may cause significant harm to customers'});return n}
 export const hit=(k:Kri,v:number,limit:number)=>k.low?v<=limit:v>=limit;
 /** Green, amber or red. Three ambers in a row count as red. */
-export function colour(k:Kri,v=k.value):'none'|'green'|'amber'|'red'{if(v===null)return 'none';if(k.red===null)return 'none';if(hit(k,v,k.red))return 'red';if(k.amber!==null&&hit(k,v,k.amber)){const last=k.hist.slice(-2);return last.length===2&&last.every(h=>hit(k,h,k.amber!)&&!hit(k,h,k.red!))?'red':'amber'}return 'green'}
+export function colour(k:Kri,v=k.value):'none'|'green'|'amber'|'red'{if(v===null)return 'none';if(k.col&&v===k.value)return k.col;if(k.red===null)return 'none';if(hit(k,v,k.red))return 'red';if(k.amber!==null&&hit(k,v,k.amber)){const last=k.hist.slice(-2);if(k.before)return k.before.slice(-2).join()==='amber,amber'?'red':'amber';return last.length===2&&last.every(h=>hit(k,h,k.amber!)&&!hit(k,h,k.red!))?'red':'amber'}return 'green'}
 export const threeAmbers=(k:Kri)=>colour(k)==='red'&&k.value!==null&&!hit(k,k.value,k.red!);
 export const score=(l:number,i:number)=>l*i;
 export function band(s:number):{label:string;tone:'plain'|'sev-low'|'sev-medium'|'sev-high'|'sev-critical';cls:string}{return s>=20?{label:'Critical',tone:'sev-critical',cls:'critical'}:s>=13?{label:'High',tone:'sev-high',cls:'high'}:s>=9?{label:'Medium',tone:'sev-medium',cls:'medium'}:s>=5?{label:'Low',tone:'sev-low',cls:'low'}:{label:'Insignificant',tone:'plain',cls:'min'}}
-export const APPETITE=12;
+export let APPETITE=12;
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-export function periods(cycle:Kri['cycle'],n:number){const now=new Date(today()+'T12:00:00Z'),o:string[]=[];for(let i=n-1;i>=0;i--){if(cycle==='monthly'){const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i,1));o.push(M[d.getUTCMonth()]+" '"+String(d.getUTCFullYear()).slice(2))}else{const s=cycle==='quarterly'?3:6,b=Math.floor(now.getUTCMonth()/s)-i,y=now.getUTCFullYear()+Math.floor(b/(12/s)),q=((b%(12/s))+(12/s))%(12/s)+1;o.push((s===3?'Q':'H')+q+" '"+String(y).slice(2))}}return o}
+export function periods(cycle:Kri['cycle'],n:number){if(cycle==='yearly')return Array.from({length:n},(_,i)=>'Year '+(+today().slice(0,4)-n+1+i));const now=new Date(today()+'T12:00:00Z'),o:string[]=[];for(let i=n-1;i>=0;i--){if(cycle==='monthly'){const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i,1));o.push(M[d.getUTCMonth()]+" '"+String(d.getUTCFullYear()).slice(2))}else{const s=cycle==='quarterly'?3:6,b=Math.floor(now.getUTCMonth()/s)-i,y=now.getUTCFullYear()+Math.floor(b/(12/s)),q=((b%(12/s))+(12/s))%(12/s)+1;o.push((s===3?'Q':'H')+q+" '"+String(y).slice(2))}}return o}
 export function reportDue(cycle:Kri['cycle'],complaints=false){const now=new Date(today()+'T12:00:00Z'),m=now.getUTCMonth(),s=cycle==='monthly'?1:cycle==='quarterly'?3:6,e=(Math.floor(m/s)+1)*s;return new Date(Date.UTC(now.getUTCFullYear(),e,complaints?28:15,12)).toISOString().slice(0,10)}
 
 export function seed():Db{
@@ -159,8 +165,22 @@ export function seed():Db{
  return db;
 }
 export type Act={role:Role;now:()=>string;change:(f:(d:Db)=>Db)=>void};
-export const canSee=(role:Role,bu:string)=>!(role==='bu'||role==='hod')||bu===MY_UNIT;
+export const canSee=(role:Role,bu:string)=>LIVE||!(role==='bu'||role==='hod')||bu===MY_UNIT;
 export const entry=(role:Role,step:string,decision:string,comment?:string):TrailEntry=>({step,decision,by:who(role),at:new Date().toISOString(),comment:comment||undefined});
 export const put=<T extends {id:string}>(list:T[],id:string,f:(x:T)=>T)=>list.map(x=>x.id===id?f(x):x);
 export function openIssue(d:Db,x:Omit<Issue,'id'|'ref'|'status'|'trail'|'due'>,why:string):{db:Db;id:string}{const n=Math.max(...d.issues.map(i=>+i.ref.slice(4)))+1,id='i'+n;return {id,db:{...d,issues:[{...x,id,ref:'CIM-'+String(n).padStart(4,'0'),status:'open',due:today(x.severity==='high'?30:60),trail:[{step:'system',decision:'opened',by:'Noventra',at:new Date().toISOString(),comment:why}]},...d.issues]}}}
 export {next15};
+
+/** The records of get_orm_workspace_v1, in the shape the pages use. */
+type Workspace={role:string;me:string;unit:string|null;units:string[];settings:{appetite:number;project_limits:Record<string,number>;business_limits:Record<string,number>;holidays:string[]};events:(LossEvent&{notices:{key:string;done:string|null}[]})[];kris:(Omit<Kri,'due'>&{due:string})[];reports:(Report&{ready:boolean;ends:string;figures:{id:string;no:string;name:string;unit:string;value:number|null;status:KStatus}[]})[];risks:Risk[];projects:(Omit<Project,'stage'>&{stage_key:string})[];bras:Bra[];issues:Issue[];quarter:{label:string;to_open:number};cets:{id:string;title:string;bu:string}[]};
+export type {Workspace};
+const SERVER:Record<string,Role>={bu_maker:'bu',bu_head:'hod',risk_officer:'risk',compliance_manager:'compliance',head_compliance:'compliance',management_approver:'mgmt',orr_approver:'re',orr_submitter:'so'};
+export const roleOf=(r:string|null):Role=>SERVER[r||'']||'view';
+export function fromServer(w:Workspace):Db{
+ LIVE=true;MY_UNIT=w.unit||'';UNITS=w.units;APPETITE=w.settings.appetite;LIMITS=w.settings.project_limits;BLIMITS=w.settings.business_limits;setHolidays(w.settings.holidays);
+ return {seq:0,quarter:w.quarter,cets:w.cets,issues:w.issues,risks:w.risks,bras:w.bras.map(b=>({...b,frozen:b.frozen||undefined})),
+  events:w.events.map(e=>({...e,notices:e.notices.map(n=>({...(NOTICE[n.key]),key:n.key,done:n.done}))})),
+  kris:w.kris.map(k=>({...k,dueOn:k.due,hist:k.hist||[]} as Kri)),
+  reports:w.reports.map(r=>({...r,figures:r.figures.map(f=>({...f,cycle:r.cycle,type:'bnm',bu:'',why:'',limitBy:'company',amber:null,red:null,hist:[],trail:[]} as Kri))})),
+  projects:w.projects.map(p=>({...p,stage:p.stage_key==='finished'?STAGES.length:stageAt(p.stage_key)}))}}
+const NOTICE:Record<string,{label:string;detail:string}>={cyber:{label:'Tell BNM about the cyber incident',detail:'Within 2 hours of detection'},critical:{label:'Tell BNM about the critical event',detail:'At the earliest opportunity after detection'},mcipd:{label:'Customer information breach notice',detail:'If it causes or may cause significant harm to customers'}};

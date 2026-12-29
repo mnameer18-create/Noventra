@@ -16,7 +16,7 @@ export default function OrmIssues({api}:{api:Api}){
   {form&&<FormSheet spec={form} ctx={api.ctx} onClose={()=>setForm(null)} onDone={m=>{setForm(null);api.say(m)}}/>}</div>;
 }
 function Detail({i,api,open}:{i:Issue;api:Api;open:(f:FormSpec)=>void}){
- const {role}=api,upd=(f:(x:Issue)=>Issue)=>api.change(d=>({...d,issues:put(d.issues,i.id,f)}));
+ const {role}=api,upd=(f:(x:Issue)=>Issue)=>api.change(d=>({...d,issues:put(d.issues,i.id,f)}),['',{}]);
  const step=(ok:boolean,to:Issue['status'],s:string,title:string,submit:string,done:string):FormSpec=>({title,submit,danger:!ok,done,fields:[{name:'c',label:'Comment',kind:'area',required:!ok}],run:async v=>upd(y=>({...y,status:to,trail:[...y.trail,entry(role,s,ok?(to==='closed'?'closed':'approved'):'returned',v.c)]}))});
  return <section className="nv-glass nv-split-main nv-stack nv-wf-detail" id="nv-detail" aria-label="Issue detail">
   <div><span className="nv-row"><StatusPill label={label(i)} tone={i.status==='closed'?'success':'info'}/><StatusPill label={i.from}/></span><h2 className="text-title-3">{i.ref} · {i.title}</h2></div>

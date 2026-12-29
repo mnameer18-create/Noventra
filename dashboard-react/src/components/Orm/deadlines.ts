@@ -11,10 +11,11 @@ export const KINDS:{value:Kind;label:string;help:string}[]=[
  {value:'shariah',label:'Shariah non-compliance',help:'Possible breach of a Shariah requirement'},
  {value:'other',label:'Other loss or error',help:'Processing errors, penalties, damage'}];
 export const CLASSES:{value:Cls;label:string;help:string}[]=[{value:'actual',label:'Actual',help:'It happened'},{value:'potential',label:'Potential',help:'A loss is likely, not yet certain'},{value:'near_miss',label:'Near miss',help:'It was stopped in time'}];
+let DAYS:string[]|null=null;export const setHolidays=(d:string[])=>{DAYS=d};
 const HOLIDAYS=['12-25','01-01','05-01','08-31','09-16']; // Fixed national dates only in the sample. The client's own calendar replaces this list.
 const at=(d:string)=>new Date(d+'T12:00:00Z'),iso=(d:Date)=>d.toISOString().slice(0,10);
 export function addDays(d:string,n:number){const x=at(d);x.setUTCDate(x.getUTCDate()+n);return iso(x)}
-export function addWorkingDays(d:string,n:number){const x=at(d);while(n>0){x.setUTCDate(x.getUTCDate()+1);if(x.getUTCDay()%6&&!HOLIDAYS.includes(iso(x).slice(5)))n--}return iso(x)}
+export function addWorkingDays(d:string,n:number){const x=at(d);while(n>0){x.setUTCDate(x.getUTCDate()+1);if(x.getUTCDay()%6&&!(DAYS?DAYS.includes(iso(x)):HOLIDAYS.includes(iso(x).slice(5))))n--}return iso(x)}
 export function daysBetween(a:string,b:string){return Math.round((at(b).getTime()-at(a).getTime())/864e5)}
 export function next15(d:string){const x=at(d);return iso(new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,15,12)))}
 export type Rule={why:string;rule:string;date:string|null;ref:string;wait?:string};

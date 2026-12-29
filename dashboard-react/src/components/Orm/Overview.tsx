@@ -21,7 +21,7 @@ export function todos(api:Api):Todo[]{const {db,role}=api,see=(bu:string)=>canSe
  ...db.projects.filter(p=>see(p.bu)&&me(projectHolder(p))).map(p=>({page:'projects',id:p.id,title:p.ref+' · '+p.title,what:'Project risk',due:p.live?null:p.golive})),
  ...db.bras.filter(b=>see(b.bu)&&me(braHolder(b))).map(b=>({page:'bra',id:b.id,title:b.ref+' · '+b.title,what:'Business risk'}))]}
 export default function Overview({api}:{api:Api}){
- const {db,role}=api,own=role==='bu'||role==='hod',ev=db.events.filter(e=>canSee(role,e.bu)),ks=db.kris.filter(k=>canSee(role,k.bu)),rs=db.risks.filter(r=>canSee(role,r.bu)),bnm=bnmItems(db).filter(i=>i.stage!=='submitted'&&(!own||i.kind==='kri'||i.e?.bu===MY_UNIT)),mine=todos(api);
+ const {db,role}=api,own=role==='bu'||role==='hod',ev=db.events.filter(e=>canSee(role,e.bu)),ks=db.kris.filter(k=>canSee(role,k.bu)&&k.status!=='setup'),rs=db.risks.filter(r=>canSee(role,r.bu)),bnm=bnmItems(db).filter(i=>i.stage!=='submitted'&&(!own||i.kind==='kri'||i.e?.bu===MY_UNIT)),mine=todos(api);
  const soon=bnm.filter(i=>i.due&&daysBetween(today(),i.due)<=3),red=ks.filter(k=>colour(k)==='red'),over=rs.filter(r=>r.rl*r.ri>APPETITE),n=soon.length+red.length+over.length;
  const months=periods('monthly',5),inMonth=(d:string,i:number)=>{const x=new Date(today()+'T12:00:00Z');return new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()-(4-i),1)).toISOString().slice(0,7)===d.slice(0,7)};
  const sum=(i:number,f:(e:typeof ev[number])=>number)=>Math.round(ev.filter(e=>e.cls==='actual'&&inMonth(e.detected,i)).reduce((a,e)=>a+f(e),0)/1000);
