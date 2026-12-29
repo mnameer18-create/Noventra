@@ -47,3 +47,12 @@
 @media(max-width:640px){.orm-chain{grid-template-columns:1fr}.orm-scale{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.orm-scale label>span{font-size:11px}.orm-dims li{grid-template-columns:78px 84px 1fr}.orm-imp>div{grid-template-columns:78px repeat(6,minmax(0,1fr));gap:4px}.orm-ctl .nv-row{justify-content:flex-start}}
 .orm-cats>*{align-content:start}.orm-pheat .orm-seg label span{padding-left:6px;padding-right:6px;white-space:nowrap;font-size:13px}.orm-pheat{grid-template-columns:minmax(250px,1fr) minmax(0,1.5fr)}
 @media(max-width:899px){.orm-pheat{grid-template-columns:1fr}}
+.orm-todo{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;display:inline-grid;place-items:center;margin-left:6px;background:var(--warning-soft);color:var(--warning-ink)}
+.orm-sug{gap:10px}.orm-sug h3,.orm-sug p{margin:0}.orm-sugg{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.orm-sugg>div:first-child{display:grid;gap:3px;flex:1 1 280px}
+.orm-brisks{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.orm-rej{font-size:14px}.orm-rej summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link);font-weight:600}
+.orm-bring{display:grid;gap:8px;margin-top:14px}.orm-bring label{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--surface);cursor:pointer;font-size:14px}.orm-bring label>span:nth-child(2){display:grid;flex:1;min-width:0}.orm-bring input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.orm-board{display:grid;gap:12px;padding:24px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}.orm-board h3,.orm-board h4,.orm-board p{margin:0}.orm-board h4{margin-top:8px}
+.orm-pack{display:grid;gap:18px}.orm-pack .orm-packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.orm-pack section{padding:24px;display:grid;gap:10px;align-content:start}.orm-pack h2,.orm-pack p{margin:0}
+@media(max-width:640px){.orm-tabs span{padding-left:4px;padding-right:4px;font-size:13px}.orm-bring .nv-pill{display:none}}
+@media(min-width:641px) and (max-width:800px){.nv-dock button{padding-left:6px;padding-right:6px}}
+.orm-pack{padding-top:var(--space-10)}
