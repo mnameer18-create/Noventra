@@ -430,4 +430,10 @@ begin
   end if;
   return jsonb_build_object('ok',true);
 end $$;
+
+-- Locked here as well, so nothing is open between this migration and 062.
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure sig, p.proname in ('orm_report_event_v1','orm_event_v1','orm_register_kri_v1','orm_kri_v1','orm_bnm_v1','orm_risk_v1','orm_project_v1','orm_business_v1','get_orm_workspace_v1') open_ from pg_proc p where p.pronamespace='public'::regnamespace and (p.proname like 'orm\_%' or p.proname='get_orm_workspace_v1') loop
+    execute format('revoke all on function %s from public, anon, authenticated, service_role',f.sig); if f.open_ then execute format('grant execute on function %s to authenticated',f.sig); end if; end loop;
+end $$;
 commit;
