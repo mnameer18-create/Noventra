@@ -176,3 +176,6 @@ label.nv-wf-check{width:auto;height:auto;flex:0 1 auto;white-space:nowrap}label.
 @media(min-width:360px) and (max-width:640px){.dash-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-filters .nv-select{font-size:13px;padding-left:12px;text-overflow:ellipsis}.dash-filters .nv-segmented span{padding:0 4px}}
 
 .nv-brand{color:var(--ink)}.nv-btn.nv-theme{width:44px;padding:0;justify-content:center}
+
+/* A long chip wraps on a phone instead of making the page wider. */
+@media(max-width:600px){.nv-page .nv-chip,.nv-wf .nv-chip{max-width:100%;height:auto;white-space:normal;text-align:left}}
