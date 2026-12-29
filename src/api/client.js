@@ -14,7 +14,7 @@
     'get_phase8_builder_workspace_v1','save_form_template_v1','publish_form_template_v1',
     'save_workflow_template_v1','publish_workflow_template_v1',
     'get_workflow_errors_v1','acknowledge_workflow_error_v1',
-    'admin_list_users_v1','admin_set_user_role_v1','get_bnm_source_archive_v1',
+    'admin_list_users_v1','save_person_v1','get_bnm_source_archive_v1',
     'get_bnm_source_clause_candidates_v1',
     'get_remediation_workflow_v1','submit_remediation_response_v1','review_remediation_hod_v1','review_remediation_compliance_v1','withdraw_remediation_extension_v1',
     'get_cet_cycle_workspace_v1','submit_cet_evidence_v1','review_cet_test_v1','set_cet_frequency_v1','request_cet_retirement_v1','review_cet_retirement_v1','withdraw_cet_retirement_v1',

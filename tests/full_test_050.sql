@@ -67,8 +67,8 @@ begin; do $$ declare e uuid; b uuid; h uuid; ad uuid; ad2 uuid; mk uuid; hd uuid
   if x is null then x := (select j from jsonb_array_elements(pg_temp.call(h,'public.get_audit_log_v1()')->'events') j where j->>'action'='regulatory_clause_reviewed' limit 1); end if;
   perform pg_temp.want('A-04 item, result, reason',concat_ws(' | ',x->>'item',x->>'result',x->>'comment'),'Fifty PD, clause 1.4 | rejected, applicable | Heading only');
   -- A-05, B-08
-  perform pg_temp.fails('A-05 last Head of Compliance',ad,format('public.admin_set_user_role_v1(%L,''none'')',h),'only Head of Compliance');
-  perform pg_temp.want('A-05 note',pg_temp.call(ad,format('public.admin_set_user_role_v1(%L,''none'')',hd))->>'note','This unit now has no HOD, so the Head of Compliance checks its items');
+  perform pg_temp.fails('A-05 last Head of Compliance',ad,format('public.save_person_v1(%L,null,null,''none'')',h),'only Head of Compliance');
+  perform pg_temp.want('A-05 note',pg_temp.call(ad,format('public.save_person_v1(%L,null,null,''none'')',hd))->>'note','This unit now has no HOD, so the Head of Compliance checks its items');
   -- B-11
   begin update public.remediation_actions set action_description=repeat('x',20001) where id=a; raise exception 'accepted'; exception when others then perform pg_temp.want('B-11 limit',left(sqlerrm,20),'The text is too long'); end;
   -- B-16
