@@ -75,3 +75,12 @@ Reminder automation inside the database, built to replace the n8n Reminder workf
 - Applied to Dev and Live in parts (`064_issue_structure_part1` onwards); parts 1 and 2 change nothing on screen. After running any of `039`–`063` again, run `064` again too.
 - Tests: `tests/issue_structure_064.sql`.
 
+## Shared base (065, 31 Dec 2026)
+
+- Registers of systems, vendors and contracts, and links between BNM paragraphs and controls (DEC-068). On **Dev only** until the owner approves Live.
+- The register tables hold approved records only. New records, changes and removals wait in `register_requests`.
+- New roles: `procurement`, `tech_risk`. The part is off for every client; Noventra switches it on with `select public.set_client_registers_v1(true)`.
+- Reminders: subjects `register_contract` and `register_vendor`, setting `reminders.registers`.
+- AI task `link_suggest` in `functions/noventra-ai`. It writes suggestions only (`mapping_status='proposed'`); a person confirms.
+- After running `060` again, run `065` again too (it adds a module that 060 does not know).
+- Tests: `tests/shared_base_065.sql`.

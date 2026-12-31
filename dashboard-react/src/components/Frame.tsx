@@ -24,15 +24,17 @@ const destinations=[
  {page:'reports',label:'Reports',icon:'reports'}
 ] as const;
 const extras=[
+ {page:'registers',label:'Registers'},
+ {page:'links',label:'Links'},
  {page:'reminders',label:'Reminders'},
  {page:'ai',label:'Intelligence'},
  {page:'builder',label:'Builder'},
  {page:'audit',label:'Audit log'},
  {page:'setup',label:'Setup'}
 ];
-const ICONS:Record<string,string>={setup:'settings',audit:'search',reminders:'bell',builder:'filter',ai:'spark'};
+const ICONS:Record<string,string>={registers:'grid',links:'check',setup:'settings',audit:'search',reminders:'bell',builder:'filter',ai:'spark'};
 /** Pages that belong to one module only. The others (Issues, Reminders, Audit log, Setup) are shared. */
-const COMPLIANCE=['home','regulatory','gap','remediation','cet','reports','ai','builder'];
+const COMPLIANCE=['home','regulatory','gap','remediation','cet','reports','ai','builder','links'];
 const store={get:()=>{try{return sessionStorage.getItem('nv-module')||''}catch{return ''}},set:(m:string)=>{try{sessionStorage.setItem('nv-module',m)}catch{/* private window */}}};
 let lastModule=store.get();
 const remember=(m:string)=>{if(m!==lastModule){lastModule=m;store.set(m)}};

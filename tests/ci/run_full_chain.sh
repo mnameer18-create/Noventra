@@ -17,7 +17,7 @@ fresh() { PGDATABASE=postgres q -c "drop database if exists $1" -c "create datab
 
 fresh noventra_ci
 for f in supabase/migrations/*.sql; do apply "$f"; done
-for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql tests/compliance_workflow_v8.sql tests/dates_reminders_overview.sql tests/client_setup.sql tests/upload_and_assessment.sql tests/review_fixes_047.sql tests/feedback_049.sql tests/full_test_050.sql tests/ai_service_051.sql tests/person_names_057.sql tests/cancelled_058.sql tests/operational_risk_062.sql tests/add_person_063.sql tests/issue_structure_064.sql; do q -f "$t"; echo "PASS $t"; done
+for t in tests/automation_foundation.sql tests/automation_reminder_engine.sql tests/compliance_workflow_v8.sql tests/dates_reminders_overview.sql tests/client_setup.sql tests/upload_and_assessment.sql tests/review_fixes_047.sql tests/feedback_049.sql tests/full_test_050.sql tests/ai_service_051.sql tests/person_names_057.sql tests/cancelled_058.sql tests/operational_risk_062.sql tests/add_person_063.sql tests/issue_structure_064.sql tests/shared_base_065.sql; do q -f "$t"; echo "PASS $t"; done
 
 fresh noventra_ci_upgrade
 for f in supabase/migrations/0[0-2]*.sql supabase/migrations/03[0-5]*.sql; do apply "$f"; done
@@ -32,5 +32,6 @@ q -f tests/ci/upgrade_5_before_038.sql
 for n in 1 2; do apply supabase/migrations/038_*.sql; apply supabase/migrations/039_*.sql; done   # twice: must be re-runnable
 q -f tests/ci/upgrade_6_after_038.sql; echo "PASS 038-039 on existing data"
 q -f tests/ci/upgrade_6b_before_040.sql
-for n in 1 2; do for f in supabase/migrations/0[4-6][0-9]_*.sql; do apply "$f"; done; done
-q -f tests/ci/upgrade_7_after_042.sql; echo "PASS 040-064 on existing data"
+for n in 1 2; do for f in supabase/migrations/0[4-5][0-9]_*.sql supabase/migrations/06[0-4]_*.sql; do apply "$f"; done; done
+for n in 1 2; do apply supabase/migrations/065_*.sql; done   # adds a module that 060 does not know, so it is repeated on its own
+q -f tests/ci/upgrade_7_after_042.sql; echo "PASS 040-065 on existing data"
