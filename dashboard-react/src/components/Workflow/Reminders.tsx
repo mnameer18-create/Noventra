@@ -2,7 +2,7 @@ import {useMemo,useState} from 'react';
 import {Gate,PageHead,SearchBox,StatusPill,States,Tiles,day,moment,useLoad,words,type PageContext} from './lib';
 type Reminder={reminder_id:string;entity_type?:string;action_title?:string;message?:string;business_unit?:string;effective_due_date?:string;escalation_level:number;recipient_role?:string;reminder_status:string;item_done?:boolean;sent_at?:string;created_at:string};
 type Data={reminders:{queue:Reminder[]}};
-const PAGE:Record<string,string>={remediation_action:'remediation',cet_test:'cet',control_issue:'issues'};
+const PAGE:Record<string,string>={remediation_action:'remediation',cet_test:'cet',control_issue:'issues',issue_action:'issues'};
 const WHO:Record<string,string>={bu_maker:'BU owner',bu_head:'HOD',head_compliance:'Head of Compliance'};
 /** Who received it. A unit without a HOD is covered by the Head of Compliance. */
 const to=(r:Reminder)=>r.recipient_role==='head_compliance'?'hoc':r.recipient_role==='bu_head'?'hod':'owner';

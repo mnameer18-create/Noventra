@@ -65,3 +65,13 @@ Reminder automation inside the database, built to replace the n8n Reminder workf
 - The new screens need `036`–`046`. Publish the screens and upgrade the database together.
 - `047`: fixes from the independent review of 045–046: every Business Unit's assessment counts and a confirmed result stays until a newer one is confirmed; a reopened decision needs two people; new link for an unfinished invitation; renaming a unit keeps its history together. After running `044`, `045` or `046` again, run the later ones up to `048` again too.
 - `048`: `current_gap_results()` is the one definition of a clause's current result for a Business Unit; the overview, reports and Dashboard tiles all use it.
+
+## Issue structure (064, 31 Dec 2026)
+- Anyone with the Issues page can open an issue. A self-identified one waits for the HOD of the unit; Risk is told after the approval and may challenge it. Loss event, incident, crisis, Compliance finding and audit finding go straight to the unit. A gap from a gap assessment stays in Remediation.
+- One issue owner and one due date; several action plans (`issue_actions`), each with its own owner and an earlier date. After `register_issue_actions_v1` a trigger blocks any change or removal, whichever function or script tries it.
+- More time (`issue_extensions`): the HOD, then Risk. The first date is kept. Without Operational Risk, Compliance takes the place of Risk.
+- The unit has 5 days to open an issue (was 7). Action plans use the reminder days of `reminders.control_issue`.
+- Older issues: their single plan became action plan 1, due one day before the issue. `open_control_issue_v1` and `submit_control_issue_fix_v1` only answer "refresh the page".
+- Applied to Dev and Live in parts (`064_issue_structure_part1` onwards); parts 1 and 2 change nothing on screen. After running any of `039`–`063` again, run `064` again too.
+- Tests: `tests/issue_structure_064.sql`.
+

@@ -19,7 +19,7 @@
     'get_remediation_workflow_v1','submit_remediation_response_v1','review_remediation_hod_v1','review_remediation_compliance_v1','withdraw_remediation_extension_v1',
     'get_cet_cycle_workspace_v1','submit_cet_evidence_v1','review_cet_test_v1','set_cet_frequency_v1','request_cet_retirement_v1','review_cet_retirement_v1','withdraw_cet_retirement_v1',
     'get_orm_workspace_v1','orm_report_event_v1','orm_event_v1','orm_register_kri_v1','orm_kri_v1','orm_bnm_v1','orm_risk_v1','orm_project_v1','orm_business_v1',
-    'get_control_issues_v1','open_control_issue_v1','submit_control_issue_fix_v1','review_control_issue_hod_v1','review_control_issue_compliance_v1',
+    'get_control_issues_v1','open_control_issue_v1','submit_control_issue_fix_v1','raise_control_issue_v1','accept_control_issue_v1','risk_review_issue_v1','open_control_issue_v2','save_issue_action_v1','remove_issue_action_v1','register_issue_actions_v1','complete_issue_action_v1','request_issue_extension_v1','review_issue_extension_v1','submit_control_issue_v2','review_control_issue_hod_v1','review_control_issue_compliance_v1',
     'get_report_pack_v1','get_audit_log_v1','get_client_setup_v1','save_client_profile_v1','save_business_unit_v1',
     'get_automation_settings_v1','propose_automation_setting_v1','review_automation_setting_v1','confirm_document_effective_date_v1','reopen_gap_finding_v1','import_regulatory_document_v1','confirm_regulatory_clauses_v1','create_manual_gap_assessment_v1','record_gap_assessment_v1','import_internal_document_v1','add_gap_assessment_source_v1','get_document_links_v1','ai_feedback_v1','get_ai_overview_v1','get_ai_gap_suggestions_v1'
   ]);

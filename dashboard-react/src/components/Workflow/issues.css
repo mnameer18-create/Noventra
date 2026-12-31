@@ -1,0 +1,6 @@
+/* Control Issues: action plans and requests for more time. */
+.iss-start{margin-top:16px}.iss-task{color:var(--accent-ink);font-weight:650}.iss-first{display:block}.iss-plans>*{margin:0}
+.iss-lock{display:flex;gap:8px;align-items:center}.iss-lock .nv-icon{flex:none}
+.iss-acts{list-style:none;padding:0;display:grid;gap:10px}.iss-acts>li{display:grid;gap:8px;padding:14px;border-radius:var(--radius-md);background:var(--surface-sunken)}.iss-acts p{margin:0}
+.iss-act-h{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:flex-start;font-size:14px}.iss-act-h>b{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.iss-ext{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:var(--radius-md);background:var(--warning-soft);color:var(--warning-ink)}.iss-ext>span{display:grid;gap:2px;font-size:14px;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.iss-ext--info{background:var(--info-soft);color:var(--info-ink)}

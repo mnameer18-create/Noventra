@@ -59,7 +59,7 @@ export function bRisk(d:Db,b:BRisk):{risk:PRisk;limit:number;from?:string;test:s
  if(b.link){const p=d.projects.find(x=>x.id===b.link!.id),r=p?.cats[b.link.area||''];if(!p||!r)return null;return {limit:LIMITS[b.link.area!],from:p.ref+' '+b.link.area,test:'Controls tested in the project',risk:r}}
  return b.risk?{risk:b.risk,limit:BLIMIT(b.cat),test:b.control?EFF[b.control.works]:'No control yet'}:null}
 export type Issue={id:string;ref:string;title:string;bu:string;severity:'high'|'medium'|'low';from:'KRI breach'|'Loss event'|'CET fail';link:{page:string;id:string;ref:string};verifier:'risk'|'compliance';status:'open'|'hod'|'verify'|'closed';due:string;cause?:string;action?:string;file?:string;trail:TrailEntry[]};
-export type Db={events:LossEvent[];kris:Kri[];reports:Report[];risks:Risk[];projects:Project[];bras:Bra[];issues:Issue[];seq:number;quarter?:{label:string;to_open:number};cets?:{id:string;title:string;bu:string}[]};
+export type Db={events:LossEvent[];kris:Kri[];reports:Report[];risks:Risk[];projects:Project[];bras:Bra[];issues:Issue[];issueTasks?:{id:string;title:string;what:string;due?:string|null}[];seq:number;quarter?:{label:string;to_open:number};cets?:{id:string;title:string;bu:string}[]};
 
 const t=(step:string,decision:string,by:string,ago:number,comment?:string):TrailEntry=>({step,decision,by,at:new Date(Date.now()-ago*864e5).toISOString(),comment});
 const D=(n:number)=>today(n),who=(r:Role)=>ROLES.find(x=>x.value===r)!.who;
@@ -172,13 +172,13 @@ export function openIssue(d:Db,x:Omit<Issue,'id'|'ref'|'status'|'trail'|'due'>,w
 export {next15};
 
 /** The records of get_orm_workspace_v1, in the shape the pages use. */
-type Workspace={role:string;me:string;unit:string|null;units:string[];settings:{appetite:number;project_limits:Record<string,number>;business_limits:Record<string,number>;holidays:string[]};events:(LossEvent&{notices:{key:string;done:string|null}[]})[];kris:(Omit<Kri,'due'>&{due:string})[];reports:(Report&{ready:boolean;ends:string;figures:{id:string;no:string;name:string;unit:string;value:number|null;status:KStatus}[]})[];risks:Risk[];projects:(Omit<Project,'stage'>&{stage_key:string})[];bras:Bra[];issues:Issue[];quarter:{label:string;to_open:number};cets:{id:string;title:string;bu:string}[]};
+type Workspace={issue_tasks?:{id:string;title:string;what:string;due?:string|null}[];role:string;me:string;unit:string|null;units:string[];settings:{appetite:number;project_limits:Record<string,number>;business_limits:Record<string,number>;holidays:string[]};events:(LossEvent&{notices:{key:string;done:string|null}[]})[];kris:(Omit<Kri,'due'>&{due:string})[];reports:(Report&{ready:boolean;ends:string;figures:{id:string;no:string;name:string;unit:string;value:number|null;status:KStatus}[]})[];risks:Risk[];projects:(Omit<Project,'stage'>&{stage_key:string})[];bras:Bra[];issues:Issue[];quarter:{label:string;to_open:number};cets:{id:string;title:string;bu:string}[]};
 export type {Workspace};
 const SERVER:Record<string,Role>={bu_maker:'bu',bu_head:'hod',risk_officer:'risk',compliance_manager:'compliance',head_compliance:'compliance',management_approver:'mgmt',orr_approver:'re',orr_submitter:'so'};
 export const roleOf=(r:string|null):Role=>SERVER[r||'']||'view';
 export function fromServer(w:Workspace):Db{
  LIVE=true;MY_UNIT=w.unit||'';UNITS=w.units;APPETITE=w.settings.appetite;LIMITS=w.settings.project_limits;BLIMITS=w.settings.business_limits;setHolidays(w.settings.holidays);
- return {seq:0,quarter:w.quarter,cets:w.cets,issues:w.issues,risks:w.risks,bras:w.bras.map(b=>({...b,frozen:b.frozen||undefined})),
+ return {seq:0,quarter:w.quarter,cets:w.cets,issues:w.issues,issueTasks:w.issue_tasks,risks:w.risks,bras:w.bras.map(b=>({...b,frozen:b.frozen||undefined})),
   events:w.events.map(e=>({...e,notices:e.notices.map(n=>({...(NOTICE[n.key]),key:n.key,done:n.done}))})),
   kris:w.kris.map(k=>({...k,dueOn:k.due,hist:k.hist||[]} as Kri)),
   reports:w.reports.map(r=>({...r,figures:r.figures.map(f=>({...f,cycle:r.cycle,type:'bnm',bu:'',why:'',limitBy:'company',amber:null,red:null,hist:[],trail:[]} as Kri))})),
