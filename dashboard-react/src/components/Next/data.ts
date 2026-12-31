@@ -10,7 +10,7 @@ export type Bag=Record<string,any>;
 export type Rec={id:string;page:string;ref:string;title:string;bu:string;stage:number;due?:string;trail:TrailEntry[];d:Bag};
 export type Link={id:string;para:string;policy:string;text:string;sg:'S'|'G';control:string;owner:string;why:string;state:'suggested'|'linked'|'none'};
 export type Db={recs:Rec[];links:Link[]};
-export type Step={key:string;role:Who;name:string;note:string;btn:string;fields?:Field[];intro?:string;back?:number;skip?:(r:Rec)=>boolean;done:string;check?:(v:Values)=>string;danger?:(v:Values)=>boolean;fx?:(db:Db,r:Rec,v:Values)=>Db;phase?:number};
+export type Step={key:string;role:Who;name:string;note:string;btn:string;fields?:Field[];intro?:string;back?:number;skip?:(r:Rec)=>boolean;done:string;check?:(v:Values)=>string;ready?:(r:Rec)=>string;danger?:(v:Values)=>boolean;fx?:(db:Db,r:Rec,v:Values)=>Db;phase?:number};
 export type PageSpec={page:string;label:string;icon:string;title:string;text:string;one:string;steps:Step[];phases?:string[];empty?:string};
 export type Module={key:string;name:string;short:string;icon:string;text:string;pages:string[]};
 
@@ -24,10 +24,16 @@ export const LEVELS=['Low','Low to medium','Medium','High','Critical'],TIMES=['1
 const level=(i:number):Field=>({name:'g'+i,label:'Impact after '+TIMES[i],kind:'select',required:true,options:LEVELS.map((l,k)=>({value:String(k+1),label:l}))});
 const patch=(db:Db,id:string,d:Bag):Db=>({...db,recs:db.recs.map(r=>r.id===id?{...r,d:{...r.d,...d}}:r)});
 const add=(db:Db,...x:Rec[]):Db=>({...db,recs:[...x,...db.recs]});
+const pick=(name:string,label:string,o:string[],help?:string):Field=>({name,label,kind:'select',required:true,options:o.map(x=>({value:x,label:x})),help});
 const small=(r:Rec)=>r.d.material===false;
 
-export const DETAILS:Field[]=[{name:'what',label:'What happened?',kind:'area',required:true,help:'In your own words. The reason the system opened it stays as it is.'},{name:'cause',label:'Root cause, if you know it',kind:'area',help:'You can leave it empty now. You confirm it when you send the fix.'},{name:'plan',label:'What will you do to fix it and stop it happening again?',kind:'area',required:true},{name:'by',label:'Target date',kind:'date',required:true,min:today()}];
-export const details=(db:Db,r:Rec,v:Values):Db=>({...db,recs:db.recs.map(x=>x.id===r.id?{...x,due:v.by,d:{...x.d,what:v.what,cause:v.cause,plan:v.plan,by:v.by}}:x)});
+/** One issue has one owner. It can have several action plans, each with its own owner and date. */
+export type Action={id:string;text:string;owner:string;unit:string;due:string;first?:string;done?:string;note?:string;file?:string;ext?:{to:string;why:string}};
+export const STAFF:[string,string][]=[['Aisyah Rahman','Operations'],['Ravi Menon','Technology'],['Tan Hui Min','Technology'],['Zul Ariffin','Finance'],['Grace Wong','Customer Service'],['Kavitha Nair','Procurement']];
+export const acts=(r:Rec):Action[]=>r.d.acts||[];
+export const plansDone=(r:Rec)=>acts(r).filter(a=>a.done).length;
+export const setActs=(db:Db,id:string,f:(a:Action[])=>Action[]):Db=>({...db,recs:db.recs.map(x=>x.id===id?{...x,d:{...x.d,acts:f(acts(x))}}:x)});
+export const newId=()=>uid();
 export const SPECS:PageSpec[]=[
  {page:'bia',label:'Impact',icon:'gap',one:'service',title:'Business impact',text:'What each service can survive, and how fast it must come back.',steps:[
   {key:'prep',role:'bu',name:'Unit sets the targets',note:'Impact, longest outage and target',btn:'Send to my HOD',done:'Sent to the HOD',check:v=>Number.isNaN(num(v.mtd))||Number.isNaN(num(v.rto))?'Write the hours as a number, for example 8.':num(v.rto)>num(v.mtd)?'The target cannot be longer than the outage we can survive.':'',
@@ -144,10 +150,11 @@ export const SPECS:PageSpec[]=[
   {key:'do',phase:2,role:'bu',name:'Do it and upload',note:'PDF proof',btn:'Send the proof',done:'Proof sent',fields:[pdf,note]},
   {key:'ver',phase:2,role:'comp',name:'Verify',note:'Against the new wording',btn:'Verify',back:5,done:'Verified. All modules are updated'}]},
  {page:'issues',label:'Issues',icon:'alert',one:'issue',title:'Control issues',text:'One list for every module. Overdue items go to the HOD first, then to the Head of Risk.',steps:[
-  {key:'open',role:'bu',name:'Unit opens it',note:'What happened, cause, plan, date',btn:'Open this issue',done:'Issue opened. Fix it by the target date',fields:DETAILS,fx:(db,r,v)=>details(db,r,v)},
-  {key:'fix',role:'bu',name:'Unit fixes',note:'Confirm the cause, add the proof',btn:'Send the fix',done:'Sent to the HOD',fields:[{name:'cause',label:'Root cause, confirmed',kind:'area',required:true,help:'Filled from what you wrote at the start. Correct it if you now know more.'},{name:'note',label:'What was fixed?',kind:'area',required:true},pdf],fx:(db,r,v)=>patch(db,r.id,{cause:v.cause,fixed:v.note})},
-  {key:'hod',role:'hod',name:'HOD approves',note:'The fix is complete',btn:'Approve',back:1,done:'Approved'},
-  {key:'risk',role:'risk',name:'Risk verifies',note:'Then it closes',btn:'Close the issue',back:1,done:'Closed'}]}];
+  {key:'open',role:'bu',name:'Issue owner opens it',note:'What happened, and the cause if known',btn:'Open this issue',done:'Issue opened. Now add the action plans',fields:[pick('owner','Issue owner',STAFF.map(x=>x[0]),'Only one person owns the issue.'),{name:'what',label:'What happened?',kind:'area',required:true,help:'In your own words. The reason the system opened it stays as it is.'},{name:'cause',label:'Root cause, if you know it',kind:'area',help:'You can leave it empty now. You confirm it before the issue is closed.'}],fx:(db,r,v)=>patch({...db,recs:db.recs.map(x=>x.id===r.id?{...x,due:today(14)}:x)},r.id,{owner:v.owner,what:v.what,cause:v.cause,acts:[]})},
+  {key:'plan',role:'bu',name:'Action plans registered',note:'One or more, each with an owner',btn:'Register the action plans',intro:'After this, nobody can change or remove a plan. You can still add another one, or ask the HOD for more time.',ready:r=>acts(r).length?'':'Add at least one action plan first',done:'Registered. The owners are told',fx:(db,r)=>{const last=acts(r).map(a=>a.due).sort().pop();return patch({...db,recs:db.recs.map(x=>x.id===r.id?{...x,due:last}:x)},r.id,{locked:today()})}},
+  {key:'fix',role:'bu',name:'Action owners finish',note:'Each one sends proof',btn:'Send for approval',ready:r=>acts(r).some(a=>!a.done)?plansDone(r)+' of '+acts(r).length+' action plans are done':'',done:'Sent to the HOD',fields:[{name:'cause',label:'Root cause, confirmed',kind:'area',required:true,help:'Filled from what you wrote at the start. Correct it if you now know more.'},note],fx:(db,r,v)=>patch(db,r.id,{cause:v.cause})},
+  {key:'hod',role:'hod',name:'HOD approves',note:'Every plan is really done',btn:'Approve',back:2,done:'Approved'},
+  {key:'risk',role:'risk',name:'Risk verifies',note:'Then it closes',btn:'Close the issue',back:2,done:'Closed'}]}];
 export const spec=(p:string)=>SPECS.find(s=>s.page===p);
 /** Pages that are not a list of records. */
 export const OTHER:Record<string,{label:string;icon:string}>={links:{label:'Links',icon:'spark'},bnmfile:{label:'BNM file',icon:'shield'}};
@@ -173,13 +180,14 @@ const dayWord=(n:number)=>day(today(n));
 function rec(page:string,ref:string,title:string,bu:string,stage:number,d:Bag={},due?:number):Rec{
  const st=spec(page)!.steps,base:Rec={id:ref,page,ref,title,bu,stage,due:due===undefined?undefined:today(due),trail:[],d};
  const past=st.slice(0,stage).filter(s=>!s.skip?.(base));
- base.trail=past.map((s,i)=>({step:s.name,decision:'done',by:by(s.role),at:new Date(Date.now()-(d.ago||0)*864e5-(past.length-i)*52*36e5).toISOString()}));return base}
+ base.trail=past.map((s,i)=>({step:s.name,decision:'done',by:by(s.role),at:new Date(Date.now()-(d.ago||0)*864e5-(past.length-i)*52*36e5).toISOString()}));
+ if(d.why==='Yearly review'&&d.next)base.trail.unshift({step:d.why,decision:'opened by itself',by:'Noventra',at:new Date(Date.parse(d.next)-60*864e5).toISOString()});return base}
 const ok=(what:string,where:string)=>({what,where,ok:true}),miss=(what:string,where:string)=>({what,where,ok:false});
 export const LIMIT={one:120,year:240};
 export function seed():Db{return {recs:[
  rec('bia','BIA-01','E-wallet payments','Operations',2,{plain:'Customers pay shops and friends from the app.',why:'Yearly review',prev:[8,4],approved:today(-340),next:today(25),mtd:4,rto:2,sys:['Payment switch',2],ven:['CloudHost Asia',8],grow:[['1 hour',1],['4 hours',3],['1 day',4],['3 days',5]],ai:'Drafted from last year’s answers, 3 incidents and the system list. Payment volume grew 31%, so the impact after 4 hours moved from Medium to High.',src:['BIA 2025','Outage OUT-03','System list']}),
  rec('bia','BIA-02','Card reload','Finance',0,{plain:'Customers add money with a card.',why:'Yearly review',prev:[24,8],approved:today(-330),next:today(35),mtd:24,rto:8,sys:['Card gateway',4],ven:['PayLink',6],grow:[['1 hour',1],['4 hours',2],['1 day',3],['3 days',4]],ai:'Drafted from last year’s answers. Nothing big has changed since then.',src:['BIA 2025']},9),
- rec('bia','BIA-03','Customer hotline','Customer Service',4,{plain:'Customers call us for help, day and night.',ago:285,approved:today(-285),next:today(80),mtd:8,rto:4,sys:['Call system',2],ven:['CallDesk',4],grow:[['1 hour',2],['4 hours',3],['1 day',4],['3 days',4]],ai:'',src:[]}),
+ rec('bia','BIA-03','Customer hotline','Customer Service',4,{plain:'Customers call us for help, day and night.',ago:303,approved:today(-303),next:today(62),mtd:8,rto:4,sys:['Call system',2],ven:['CallDesk',4],grow:[['1 hour',2],['4 hours',3],['1 day',4],['3 days',4]],ai:'',src:[]}),
  rec('bia','BIA-04','Merchant settlement','Finance',1,{plain:'Shops receive their money at the end of the day.',why:'Yearly review',prev:[24,12],approved:today(-345),next:today(20),mtd:24,rto:12,sys:['Settlement engine',16],ven:['CloudHost Asia',8],grow:[['1 hour',1],['4 hours',1],['1 day',4],['3 days',5]],ai:'Drafted from last year’s answers and 1 loss event.',src:['BIA 2025','Loss event LE-14']}),
  rec('plans','DRP-01','Payment switch recovery plan','Technology',2,{kind:'Disaster recovery plan',service:'E-wallet payments',why:'Yearly review',approved:today(-350),next:today(15),doc:{name:'Payment switch recovery plan.pdf',ver:'1.3',date:today(-6),old:[['1.2','In force. Approved '+dayWord(-350)],['1.1','Replaced']],parts:[['When to use this plan',['The payment switch is down and will not be back within 30 minutes.','Goal: payments work again within 2 hours.']],['Who decides and who acts',['Head of Technology decides to move to the second site.','Switch team lead carries out the move.','Head of Customer Service tells customers.']],['Steps to switch to the second site',['1. Stop new payments and show the notice in the app.','2. Check that the copy at the second site is up to date.','3. Ask CloudHost Asia to move the traffic.','4. Make 10 test payments.','5. Open payments again and watch for 1 hour.']],['How to go back',['1. Wait until the first site has been stable for 24 hours.','2. Go back at night, using the same steps.','3. Compare all payments between the two sites.']]],call:[['Head of Technology','Ext. 201'],['Switch team lead','Ext. 214'],['CloudHost Asia, office hours','Support portal'],['CloudHost Asia, outside office hours','']]},parts:[ok('Who decides and who acts','Page 2'),ok('Steps to switch to the second site','Page 5'),ok('How to go back','Page 9'),miss('Vendor contact outside office hours','Not found')]}),
  rec('plans','BCP-02','Hotline continuity plan','Customer Service',0,{kind:'Business continuity plan',service:'Customer hotline',why:'Yearly review',approved:today(-335),next:today(30),doc:{name:'Hotline continuity plan, draft.pdf',ver:'2.1',ai:true,date:today(-2),old:[['2.0','In force. Approved '+dayWord(-335)]],parts:[['When to use this plan',['The hotline office or its phones cannot be used.','Goal: calls are answered again within 4 hours.']],['Who decides and who acts',['Head of Customer Service decides.','Shift leads call their teams.']],['Work from another place',['1. Agents take their laptops home or go to the second office.','2. CallDesk takes the calls until our team is ready.','3. Shift leads check that every line works.']],['Least number of staff',[]]],call:[['Head of Customer Service','Ext. 305'],['CallDesk duty manager','Ext. 390']]},parts:[ok('Who decides and who acts','Draft'),ok('Work from another place','Draft'),miss('Least number of staff','You need to fill this')]},14),
@@ -240,9 +248,17 @@ export function seed():Db{return {recs:[
 
  rec('rules','RUL-01','Penetration tests twice a year','Compliance',1,{policy:'Technology rule, new version',old:['Carry out a penetration test ','at least once a year','.'],neu:['Carry out a penetration test ','at least every six months','.'],page:54,left:62,hits:[['Control','Penetration testing of critical systems','Once a year → every 6 months','Technology','Change'],['SOP','IT Security SOP, section 4.2','Still says “once a year”','Technology','Change'],['Control test','Penetration test evidence','Yearly → half-yearly','Technology','Change'],['Contract','SecureTest, clause 7.1','Pays for one test a year','Procurement','Change'],['Risk','Cyber attack on the payment app','Rate again','Risk','Look again'],['Audit plan','Cyber security audit','Add the new frequency','Internal Audit','Look again'],['KRI','Security tests overdue','The limit still fits','Risk','No change']]}),
  rec('rules','RUL-02','Tell BNM about the first public cloud','Compliance',0,{policy:'Technology rule, new version',old:['Consult the Bank ','before using','  public cloud for critical systems.'],neu:['Consult the Bank ','at least 3 months before using',' public cloud for critical systems.'],page:71,left:62,hits:[['Change','Move app backups to public cloud','Consultation needs an earlier date','Technology','Change'],['SOP','Cloud policy, section 2','No time limit written','Technology','Change']]}),
- rec('issues','ISS-31','Customer app outage above 120 minutes','Technology',0,{from:'Outage OUT-02',why:'The service was down for 140 minutes. The limit for one incident is 120.',src:['outages','OUT-02']},5),
- rec('issues','ISS-28','Settlement engine cannot meet the service target','Finance',2,{from:'Chain check, BIA-04',why:'The settlement engine needs 16 hours. The service is promised back in 12.',src:['bia','BIA-04'],what:'The backup is restored from tape, so it takes too long.',cause:'The engine has no second copy that is ready to run.',plan:'Set up a second copy and test it before the next live run.',fixed:'The second copy is running. The proof is attached.',file:'Settlement second copy.pdf'},14),
- rec('issues','ISS-22','PayLink action plan','Finance',3,{from:'Vendor review VEN-04',why:'Risk decided: continue with an issue. Service was 98.1% against 99.5%.',src:['vendors','VEN-04'],what:'Card reloads failed on three evenings in October.',cause:'PayLink did not add capacity before a campaign.',plan:'PayLink adds capacity and gives us a weekly report.',fixed:'Capacity is added and 4 weekly reports are in.',file:'PayLink weekly reports.pdf'},-2)],
+ rec('issues','ISS-31','Customer app outage above 120 minutes','Technology',0,{from:'Outage OUT-02',why:'The service was down for 140 minutes. The limit for one incident is 120.',src:['outages','OUT-02']},4),
+ rec('issues','ISS-29','An expired certificate stopped payments','Technology',2,{from:'Outage OUT-01',why:'The payment switch was down for 95 minutes.',src:['outages','OUT-01'],owner:'Ravi Menon',what:'A security certificate ran out at night, so the switch refused every payment.',cause:'Nobody was watching the end dates.',locked:today(-40),acts:[
+  {id:'a1',text:'List every certificate with its end date',owner:'Tan Hui Min',unit:'Technology',due:today(-20),done:today(-24),note:'All 46 certificates are listed.',file:'Certificate list.pdf'},
+  {id:'a2',text:'Send an alert 60 days before a certificate ends',owner:'Ravi Menon',unit:'Technology',due:today(6)},
+  {id:'a3',text:'Ask vendors for the end dates of their certificates',owner:'Kavitha Nair',unit:'Procurement',due:today(-2),ext:{to:today(12),why:'Two of nine vendors have not replied.'}}]},6),
+ rec('issues','ISS-28','Settlement engine cannot meet the service target','Finance',3,{from:'Chain check, BIA-04',why:'The settlement engine needs 16 hours. The service is promised back in 12.',src:['bia','BIA-04'],owner:'Zul Ariffin',what:'The backup is restored from tape, so it takes too long.',cause:'The engine has no second copy that is ready to run.',locked:today(-60),acts:[
+  {id:'a1',text:'Set up a second copy of the engine',owner:'Ravi Menon',unit:'Technology',due:today(-10),done:today(-12),note:'The second copy is running.',file:'Second copy.pdf'},
+  {id:'a2',text:'Test the settlement from the second copy',owner:'Zul Ariffin',unit:'Finance',due:today(-3),done:today(-4),note:'It took 7.5 hours.',file:'Settlement test.pdf'}]},14),
+ rec('issues','ISS-22','PayLink action plan','Finance',4,{from:'Vendor review VEN-04',why:'Risk decided: continue with an issue. Service was 98.1% against 99.5%.',src:['vendors','VEN-04'],owner:'Zul Ariffin',what:'Card reloads failed on three evenings in October.',cause:'PayLink did not add capacity before a campaign.',locked:today(-70),acts:[
+  {id:'a1',text:'PayLink adds capacity before each campaign',owner:'Kavitha Nair',unit:'Procurement',due:today(-15),done:today(-16),note:'Agreed in writing.',file:'PayLink letter.pdf'},
+  {id:'a2',text:'Check a weekly service report',owner:'Zul Ariffin',unit:'Finance',due:today(-8),done:today(-9),note:'4 weekly reports are in.',file:'Weekly reports.pdf'}]},-2)],
  links:[
  {id:'L1',policy:'Risk Management in Technology',para:'10.32',sg:'S',text:'Limits on unplanned downtime of critical systems',control:'Downtime monitoring of critical systems',owner:'Technology',why:'Both speak about minutes of downtime for critical systems.',state:'suggested'},
  {id:'L2',policy:'Risk Management in Technology',para:'11.16',sg:'S',text:'A cyber drill every year',control:'Yearly cyber drill',owner:'Technology',why:'Same activity and same frequency.',state:'suggested'},
@@ -254,8 +270,7 @@ export function seed():Db{return {recs:[
 
 /* ---------- starting a new record ---------- */
 const UNITS=['Operations','Finance','Customer Service','Technology','Risk','Procurement'];
-const opt=(x:string[])=>x.map(v=>({value:v,label:v}));
-const pick=(name:string,label:string,o:string[],help?:string,required=true):Field=>({name,label,kind:'select',required,options:opt(o),help});
+
 const names=(db:Db,page:string)=>[...new Set(db.recs.filter(r=>r.page===page).map(r=>r.title))];
 const make=(page:string,pre:string,title:string,bu:string,due:number|undefined,d:Bag):Rec=>{const id=uid();return {id,page,ref:pre+'-'+(n%100+10),title,bu,stage:0,due:due===undefined?undefined:today(due),trail:[],d}};
 const NONE='None',LATER='Not in the list yet';
@@ -275,6 +290,18 @@ export const START:Record<string,Start>={
  issues:{btn:'Report an issue',text:'Anyone can report one. The unit that owns it then adds the cause and the plan.',any:true,fields:()=>[{name:'title',label:'Issue',kind:'text',required:true},{name:'what',label:'What happened?',kind:'area',required:true},pick('bu','Unit that must fix it',UNITS)],make:(_,v)=>make('issues','ISS',v.title,v.bu,5,{from:'Reported by hand',what:v.what})}};
 /** Opens an approved impact assessment or plan again. The approved one stays in force until the new one is approved. */
 export const REVIEW:Record<string,{btn:string;done:string}>={bia:{btn:'Start the review',done:'Review started. Update the impact and the targets'},plans:{btn:'Update the plan',done:'New version started. The approved one stays in force'}};
-export const WHY=['Yearly review','Big change','After an incident'];
+export const WHY=['Yearly review','Big change','After an incident','Another reason'];
+/** Opens a review 60 days before its date, without anyone asking. */
+export const wake=(db:Db):Db=>db.recs.filter(r=>REVIEW[r.page]&&!current(r)&&r.d.next&&r.d.next<=today(60)).reduce((a,r)=>{const o=reopen(a,r,WHY[0]);return {...o,recs:o.recs.map(x=>x.id===r.id?{...x,trail:[...x.trail,{step:WHY[0],decision:'opened by itself',by:'Noventra',at:new Date().toISOString()}]}:x)}},db);
 export function reopen(db:Db,r:Rec,why:string):Db{const up=(x:string)=>{const [a,b]=x.split('.').map(Number);return a+'.'+(b+1)};
  return patch({...db,recs:db.recs.map(x=>x.id===r.id?{...x,stage:0,due:today(30)}:x)},r.id,r.page==='bia'?{why,prev:[r.d.mtd,r.d.rto]}:{why,doc:{...r.d.doc,ver:up(r.d.doc.ver),date:today(),old:[[r.d.doc.ver,'In force. Approved '+day(r.d.approved)],...(r.d.doc.old||[]).map((o:string[])=>[o[0],'Replaced'])]}})}
+/* ---------- reminders ---------- */
+const plus=(d:string,n:number)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+export type Note={on:string;who:string;what:string};
+/** Who is told, and when. Every date can be set by the client in Setup. */
+export function reminders(r:Rec):Note[]{
+ const chase=(due:string,who:string,what:string,before:number[]):Note[]=>[...before.map(n=>({on:plus(due,-n),who,what:what+': '+n+(n===1?' day left':' days left')})),{on:due,who,what:what+': due today'},{on:plus(due,1),who:'Head of department',what:what+': overdue'},{on:plus(due,15),who:'Head of Risk',what:what+': still overdue'}];
+ if(REVIEW[r.page]&&r.d.next)return [{on:plus(r.d.next,-60),who:'Business unit and HOD',what:'The review opened by itself'},...chase(r.d.next,'Business unit','Yearly review',[30,14,7])];
+ if(r.page!=='issues'||!current(r))return [];
+ if(r.stage===0)return r.due?[{on:plus(r.due,-5),who:'Business unit',what:'New issue. Open it within 5 days'},...chase(r.due,'Business unit','Open the issue',[2])]:[];
+ return r.stage===2?acts(r).filter(a=>!a.done).flatMap(a=>chase(a.due,a.owner,a.text,[14,7,1])).sort((a,b)=>a.on.localeCompare(b.on)):[]}
