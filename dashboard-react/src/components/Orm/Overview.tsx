@@ -15,7 +15,7 @@ type Todo={page:string;id:string;title:string;what:string;due?:string|null};
 export function todos(api:Api):Todo[]{const {db,role}=api,see=(bu:string)=>canSee(role,bu),me=(r:Role|null)=>r===role;return [
  ...db.events.filter(e=>see(e.bu)&&myEvent(e,role)).map(e=>({page:role==='re'||role==='so'?'bnm':'events',id:e.id,title:e.ref+' · '+e.title,what:'Loss event'})),
  ...(role==='re'||role==='so'?bnmItems(db).filter(i=>i.kind==='kri'&&i.stage===role).map(i=>({page:'bnm',id:i.id,title:i.title,what:'KRI report',due:i.due})):[]),
- ...db.issues.filter(i=>see(i.bu)&&me(issueHolder(i))).map(i=>({page:'issues',id:i.id,title:i.ref+' · '+i.title,what:'Control Issue',due:i.due})),
+ ...(db.issueTasks?.map(t=>({page:'issues',id:t.id,title:t.title,what:'Control Issue: '+t.what.replace(/^./,c=>c.toLowerCase()),due:t.due}))||db.issues.filter(i=>see(i.bu)&&me(issueHolder(i))).map(i=>({page:'issues',id:i.id,title:i.ref+' · '+i.title,what:'Control Issue',due:i.due}))),
  ...db.kris.filter(k=>see(k.bu)&&me(kriHolder(k))).map(k=>({page:'kri',id:k.id,title:k.no+' · '+k.name,what:'KRI figure'})),
  ...db.risks.filter(r=>see(r.bu)&&me(riskHolder(r))).map(r=>({page:'rcsa',id:r.id,title:r.ref+' · '+r.title,what:'RCSA'})),
  ...db.projects.filter(p=>see(p.bu)&&me(projectHolder(p))).map(p=>({page:'projects',id:p.id,title:p.ref+' · '+p.title,what:'Project risk',due:p.live?null:p.golive})),

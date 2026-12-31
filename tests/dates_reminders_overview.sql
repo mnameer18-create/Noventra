@@ -153,11 +153,11 @@ end $$; rollback;
 
 begin; do $$ declare i uuid; j uuid; mk uuid; begin  -- 5. Control issue: opening deadline, then its own due date; no HOD in the unit
   mk := pg_temp.usr('bu_maker','OPS'); perform pg_temp.usr('head_compliance',null);
-  i := pg_temp.iss('OPS','awaiting_bu',null,'2027-03-01',mk); perform pg_temp.run('2027-03-01','2027-03-09');   -- must be opened by 8 March
-  perform pg_temp.want('5 unopened',pg_temp.log(i),'owner_pre@7 owner_due@0 owner_repeat@-1 hod_overdue@-1');
-  if (select payload->>'message' from public.reminders where entity_id=i and stage='hod_overdue') not like 'Escalated to HOD: Opening of control issue CIM-%: Late review was due on 08 Mar 2027 and is overdue. Sent to the Head of Compliance because the business unit has no active HOD.' then raise exception '5 text %',(select payload->>'message' from public.reminders where entity_id=i and stage='hod_overdue'); end if;
+  i := pg_temp.iss('OPS','awaiting_bu',null,'2027-03-01',mk); perform pg_temp.run('2027-03-01','2027-03-07');   -- must be opened by 6 March
+  perform pg_temp.want('5 unopened',pg_temp.log(i),'owner_pre@5 owner_due@0 owner_repeat@-1 hod_overdue@-1');
+  if (select payload->>'message' from public.reminders where entity_id=i and stage='hod_overdue') not like 'Escalated to HOD: Opening of control issue CIM-%: Late review was due on 06 Mar 2027 and is overdue. Sent to the Head of Compliance because the business unit has no active HOD.' then raise exception '5 text %',(select payload->>'message' from public.reminders where entity_id=i and stage='hod_overdue'); end if;
   update public.control_issues set status='open', due_date='2027-04-10' where id=i; perform pg_temp.run('2027-03-10','2027-04-11');
-  perform pg_temp.want('5 opened',pg_temp.log(i),'owner_pre@7 owner_due@0 owner_repeat@-1 hod_overdue@-1 owner_pre@7 owner_due@0 owner_repeat@-1 hod_overdue@-1');
+  perform pg_temp.want('5 opened',pg_temp.log(i),'owner_pre@5 owner_due@0 owner_repeat@-1 hod_overdue@-1 owner_pre@7 owner_due@0 owner_repeat@-1 hod_overdue@-1');
   update public.control_issues set status='hod_review' where id=i; perform pg_temp.run('2027-04-12','2027-05-30');
   if pg_temp.log(i) like '%-2%' or pg_temp.log(i) like '%hoc%' then raise exception '5 chased while under review: %', pg_temp.log(i); end if;
   -- a unit with only a HOD: the HOD gets the owner reminder, and is told why
