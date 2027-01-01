@@ -1,0 +1,9 @@
+/* Registers and Links: layout only. Colours and type come from the design system. */
+.reg-tabs{margin-top:16px;max-width:460px}.reg-start{margin:16px 0 0}.reg-line{display:grid;gap:8px}.reg-line-track{position:relative;height:12px;border-radius:99px;background:var(--neutral-soft);overflow:hidden}
+.reg-line-track i{position:absolute;top:0;bottom:0;display:block}.reg-line-track .is-past{background:var(--accent)}.reg-line-track .is-alert{background:var(--sev-medium)}.reg-line-dates{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink-secondary)}.reg-line-dates b{color:var(--ink)}
+.reg-diff{margin:0;display:grid;gap:8px}.reg-diff>div{display:grid;grid-template-columns:minmax(110px,160px) minmax(0,1fr);gap:4px 14px;font-size:14px}.reg-diff dt{color:var(--ink-secondary)}.reg-diff dd{margin:0;overflow-wrap:anywhere}.reg-diff s{color:var(--ink-secondary)}
+.reg-text{white-space:pre-line;overflow-wrap:anywhere}.reg-uses{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lnk-top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;justify-content:space-between}.lnk-top .nv-field{flex:1 1 280px;min-width:0;max-width:520px}.lnk-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--neutral-soft);margin-top:16px}.lnk-bar i{display:block}.lnk-bar .is-linked{background:var(--success)}.lnk-bar .is-partly{background:var(--sev-medium)}.lnk-bar .is-suggested{background:var(--accent)}
+.lnk-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}.lnk-list>li{display:grid;gap:8px;padding:14px;border-radius:var(--radius-md);background:var(--surface-sunken)}.lnk-list p{margin:0}.lnk-list b{overflow-wrap:anywhere}
+.lnk-act{display:grid;gap:12px;justify-items:start;margin-top:16px}
+@media(max-width:560px){.reg-diff>div{grid-template-columns:1fr}.reg-tabs{max-width:none}}
