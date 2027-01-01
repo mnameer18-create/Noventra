@@ -84,3 +84,12 @@ Reminder automation inside the database, built to replace the n8n Reminder workf
 - AI task `link_suggest` in `functions/noventra-ai`. It writes suggestions only (`mapping_status='proposed'`); a person confirms.
 - After running `060` again, run `065` again too (it adds a module that 060 does not know).
 - Tests: `tests/shared_base_065.sql`.
+
+## Continuity and technology risk (066, 1 Jan 2027)
+
+- On **Dev only** (DEC-069). Needs 065 and the registers switched on. Off for every client until `select public.set_client_continuity_v1(true,true)` (continuity, technology risk).
+- `continuity_services` and `continuity_plans` hold approved versions. Everything in progress is a row in `resilience_items`, moved by `act_resilience_v1`.
+- `resilience_actions(item)` decides who may do what, for the page and for the server.
+- The limits and dates are in the setting `reminders.continuity`. They can be stricter than BNM's, not looser.
+- After running 060 or 065 again, run 066 again too.
+- Tests: `tests/continuity_technology_066.sql`.

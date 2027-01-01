@@ -38,10 +38,18 @@ const COMPLIANCE=['home','regulatory','gap','remediation','cet','reports','ai','
 const store={get:()=>{try{return sessionStorage.getItem('nv-module')||''}catch{return ''}},set:(m:string)=>{try{sessionStorage.setItem('nv-module',m)}catch{/* private window */}}};
 let lastModule=store.get();
 const remember=(m:string)=>{if(m!==lastModule){lastModule=m;store.set(m)}};
+type Mod='compliance'|'orm'|'continuity'|'technology';
+const MODULES:{key:Mod;label:string;icon:string;on:(p:FrameProps)=>boolean;has:(page:string)=>boolean}[]=[
+ {key:'compliance',label:'Compliance',icon:'library',on:p=>COMPLIANCE.some(x=>allowed(p,x)),has:x=>COMPLIANCE.includes(x)},
+ {key:'orm',label:'Operational Risk',icon:'bolt',on:p=>allowed(p,'orm'),has:isOrmPage},
+ {key:'continuity',label:'Continuity',icon:'shield',on:p=>allowed(p,'continuity'),has:x=>x==='continuity'},
+ {key:'technology',label:'Technology Risk',icon:'clock',on:p=>allowed(p,'technology'),has:x=>x==='technology'}];
 /** Which module is open: the page decides, and a shared page stays in the module the person came from. */
-function moduleOf(p:FrameProps):'orm'|'compliance'{const orm=allowed(p,'orm'),comp=COMPLIANCE.some(x=>allowed(p,x));if(!orm)return 'compliance';if(!comp)return 'orm';if(isOrmPage(p.activePage))remember('orm');else if(COMPLIANCE.includes(p.activePage))remember('compliance');return lastModule==='orm'?'orm':'compliance'}
-function ModuleSwitch({props}:{props:FrameProps}){if(!allowed(props,'orm')||!COMPLIANCE.some(x=>allowed(props,x)))return null;const now=moduleOf(props);
- return <div className="nv-segmented orm-switch" role="radiogroup" aria-label="Module">{([['compliance','Compliance'],['orm','Operational Risk']] as const).map(([k,l])=><label key={k}><input type="radio" name="nv-module" checked={now===k} onChange={()=>{remember(k);props.onNavigate(k==='orm'?'orm':[...destinations.map(d=>d.page as string)].find(p=>p!=='issues'&&allowed(props,p))||'issues')}}/><span>{l}</span></label>)}</div>}
+function moduleOf(p:FrameProps):Mod{const on=MODULES.filter(m=>m.on(p)),own=on.find(m=>m.has(p.activePage));if(own)remember(own.key);return on.find(m=>m.key===lastModule)?.key||on[0]?.key||'compliance'}
+function ModuleSwitch({props}:{props:FrameProps}){const on=MODULES.filter(m=>m.on(props));if(on.length<2)return null;const now=moduleOf(props);
+ const open=(k:Mod)=>{remember(k);props.onNavigate(k==='compliance'?([...destinations.map(d=>d.page as string)].find(p=>p!=='issues'&&allowed(props,p))||'issues'):k)};
+ if(on.length>2)return <div className="nv-select-wrap orm-switch nv-module"><select className="nv-select" aria-label="Module" value={now} onChange={e=>open(e.target.value as Mod)}>{on.map(m=><option key={m.key} value={m.key}>{m.label}</option>)}</select></div>;
+ return <div className="nv-segmented orm-switch" role="radiogroup" aria-label="Module">{on.map(m=><label key={m.key}><input type="radio" name="nv-module" checked={now===m.key} onChange={()=>open(m.key)}/><span>{m.label}</span></label>)}</div>}
 function allowed(props:FrameProps,page:string){
  const list=props.pages||[];const keys=list.map(p=>typeof p==='string'?p:typeof p==='object'&&p!==null?String((p as {key?:string;page?:string;page_key?:string}).key||(p as {page?:string}).page||(p as {page_key?:string}).page_key||''):'').filter(Boolean);
  return props.permissions.includes('page:'+page)&&(!keys.length||keys.includes(page));
@@ -63,9 +71,11 @@ export function AppBar({props}:{props:FrameProps}){
 export function Dock({props}:{props:FrameProps}){
  const [showMore,setShowMore]=useState(false);
  useEffect(()=>{if(!showMore)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setShowMore(false)};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[showMore]);
- const orm=!props.dock&&moduleOf(props)==='orm',main=(props.dock||(orm?ORM_PAGES.filter(x=>x.page!=='issues'||allowed(props,'issues')):null)||destinations.filter(x=>allowed(props,x.page))).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string}));
+ const mod=props.dock?'compliance':moduleOf(props),orm=mod!=='compliance',own=MODULES.find(m=>m.key===mod)!;
+ const few=[{page:mod as string,label:own.label,icon:own.icon},{page:'registers',label:'Registers',icon:'grid'},{page:'issues',label:'Issues',icon:'alert'}].filter(x=>allowed(props,x.page));
+ const main=(props.dock||(mod==='orm'?ORM_PAGES.filter(x=>x.page!=='issues'||allowed(props,'issues')):orm?few:null)||destinations.filter(x=>allowed(props,x.page))).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string}));
  // People with few pages (such as the administrator) get them directly in the dock.
- const spare=props.dock?[]:extras.filter(x=>allowed(props,x.page)&&!(orm&&COMPLIANCE.includes(x.page)));const direct=!!props.dock||main.length+spare.length<=5;
+ const spare=props.dock?[]:extras.filter(x=>allowed(props,x.page)&&!(orm&&COMPLIANCE.includes(x.page))&&!main.some(m=>m.page===x.page));const direct=!!props.dock||main.length+spare.length<=5;
  const permitted=direct?[...main,...spare.map(x=>({...x,icon:ICONS[x.page]||'info'}))]:main;
  // CET and Reports are in the dock on wide screens and in this menu on phones.
  const other=[...permitted.slice(4).map(x=>({page:x.page as string,label:x.label as string,icon:x.icon as string,narrow:true})),...(direct?[]:spare.map(x=>({...x,icon:ICONS[x.page]||'info',narrow:false})))];
